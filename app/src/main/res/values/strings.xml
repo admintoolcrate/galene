@@ -39,7 +39,7 @@
     <string name="about_private_title">Private</string>
     <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last colour, volume and timer.</string>
     <string name="about_family_title">The family</string>
-    <string name="about_family">Galene is one of a small family of quiet, private tools from ToolCrate, alongside Stagira for habits, Lyceum for a daily journal, Telos for tasks and goals, and Kairos for hard moments. All free, all offline.</string>
+    <string name="about_family">Galene is one of a small family of quiet, private tools from ToolCrate, alongside Stagira for habits, Lyceum for a daily journal, Telos for tasks and goals, and Kairos for hard moments. All free, all private.</string>
     <string name="about_licences_title">Licences</string>
     <string name="about_licences">EB Garamond and Inter are used under the SIL Open Font License 1.1.</string>
     <string name="about_version">Version %1$s</string>

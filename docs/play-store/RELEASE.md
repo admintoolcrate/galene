@@ -1,0 +1,98 @@
+# Getting Galene into Internal testing on Google Play
+
+Items marked **(you)** need your accounts or decisions; everything else is set up in this repo.
+This follows Stagira's `docs/play-store/RELEASE.md` (same developer account, ToolCrate) and the
+Play rules it cites as of October 2026. Re-check anything marked *verify* in Play Console itself.
+
+Internal testing is the right first step: a release reaches the testers you list within minutes,
+without store review, and the store listing doesn't have to be finished. It's also the first time
+Galene runs on real phones, so use it for the on-device checks at the end.
+
+## 1. Create the app (you)
+
+In [Play Console](https://play.google.com/console) (the ToolCrate account): **Create app** →
+name *Galene – Calm Noise*, **App**, **Free**. The package name `cc.toolcrate.galene` is fixed
+forever once the first bundle is uploaded.
+
+## 2. Upload key (you, once)
+
+On your own computer:
+
+```sh
+keytool -genkeypair -v -keystore upload-keystore.jks -alias upload \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Keep the file and passwords in your password manager; never commit them (`.gitignore` blocks
+`*.jks` and `keystore.properties`). Then either build locally (copy `keystore.properties.example`
+to `keystore.properties`, run `./gradlew bundleRelease`) or add these GitHub secrets
+(**Settings → Secrets and variables → Actions**) so CI builds it:
+
+- `UPLOAD_KEYSTORE_BASE64` — output of `base64 -w0 upload-keystore.jks`
+- `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS` (`upload`), `UPLOAD_KEY_PASSWORD`
+
+## 3. First release, by hand (you)
+
+Play's upload API can't make an app's very first release, so the first bundle goes in manually:
+
+1. **Actions → Build → Run workflow**, tick **release**. Download the `galene-play-bundle` artifact.
+2. Play Console → **Testing → Internal testing → Create new release**, accept **Play App Signing**,
+   upload `app-release.aab`, save, roll out.
+3. **Testers** tab: create an email list (up to 100 people), copy the **opt-in link** and send it.
+
+### Later releases, automatically (optional)
+
+Create a Google Cloud service account, invite it in Play Console (**Users and permissions**) with
+release rights for Galene, and add its JSON key as the secret `PLAY_SERVICE_ACCOUNT_JSON`. After
+that, pushing a tag like `v0.1.1` builds, signs and uploads to Internal testing on its own.
+Nothing goes further than Internal testing without you pressing **Promote release**.
+
+## 4. App content (you, before testers can install — about 20 minutes)
+
+Play asks for these even for internal tests. Suggested answers:
+
+| Section | Answer |
+|---|---|
+| Privacy policy | Public URL of `privacy-policy.md` (step 5) |
+| Ads | No |
+| App access | All functionality available without special access |
+| Content rating | All other app types; no violence, no user-to-user content, no purchases |
+| Target audience | **18 and over** (keeps it out of the Families programme; your call) |
+| Data safety | See [`data-safety.md`](data-safety.md) |
+| Health apps | None: Galene plays noise and makes no health claims |
+| Foreground service | `mediaPlayback`; description and a short video, see [`data-safety.md`](data-safety.md) |
+| Government, financial features, news | No |
+
+## 5. Privacy policy URL (you)
+
+Play needs it at a public web address. `docs/` is the Galene website (galene.toolcrate.cc), which
+also carries the policy:
+
+1. In this repo, **Settings → Pages → Deploy from a branch**, branch `main`, folder `/docs`.
+   This needs the work merged into `main`.
+   GitHub Pages on a **private** repository needs a paid GitHub plan; the sibling repos are public.
+2. In Cloudflare (the `galene` record already exists), make it a `CNAME` to
+   `admintoolcrate.github.io`, DNS only (grey cloud) so GitHub can issue the certificate.
+   (`docs/CNAME` already names the domain.) Once it resolves, tick **Enforce HTTPS** under Pages.
+3. The policy is then at `https://galene.toolcrate.cc/privacy/`, and the delete-your-data page at
+   `https://galene.toolcrate.cc/delete-data/`.
+
+## 6. On-device checks for testers
+
+These can't be done in CI:
+
+- Play brown noise, lock the phone, wait ten minutes: it is still playing, with no gaps or clicks.
+- Pause, play, stop and previous/next from the notification and from the lock screen.
+- Pull headphones out while it plays: it pauses. Take a phone call: it pauses, then resumes.
+- Set a 15 minute timer, pause halfway for a while, resume: it stops 15 minutes of playing after
+  it started, fading out over the last twenty seconds.
+- Switch colours while playing: one fades into the next, at the same loudness.
+- TalkBack: every control is read with its name and state; largest font: nothing clipped.
+
+## Before closed testing or production
+
+- New **personal** developer accounts must run a closed test with **at least 12 testers opted in
+  for 14 days** before production access (organisation accounts are exempt). Internal testing
+  doesn't count toward it.
+- Store listing text: [`store-listing.md`](store-listing.md); graphics in `graphics/` and
+  `screenshots/`.

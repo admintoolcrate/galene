@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -241,7 +242,7 @@ private fun VolumeRow(volume: Int, actions: HomeActions) {
             modifier = Modifier.weight(1f).semantics { stateDescription = label },
         )
         Spacer(Modifier.width(16.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(48.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 48.dp))
     }
 }
 

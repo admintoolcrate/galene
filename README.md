@@ -1,0 +1,24 @@
+# Galene
+
+Steady noise for focus and sleep. A free noise machine for Android, in the ToolCrate family
+with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
+
+- Five colours of noise (white, pink, brown, blue, violet), made live on the phone so they never
+  loop, all at the same loudness, crossfading when you switch.
+- Plays with the screen locked; play, pause, stop and colour in the notification and on the lock
+  screen. Pauses when headphones come out or a call comes in.
+- A sleep timer (15 to 90 minutes) that counts only while playing and fades out at the end.
+- No ads, no accounts. Everything stays on your phone. No internet permission at all.
+
+Galene (γαλήνη) is the ancient Greek word for a calm sea.
+
+## Build
+
+```sh
+./gradlew assembleDebug testDebugUnitTest
+```
+
+Kotlin, Jetpack Compose (Material 3), DataStore, AndroidX Media. Min SDK 26, target 36.
+Conventions are in `CLAUDE.md`; releasing is in `docs/play-store/RELEASE.md`.
+
+Fonts: EB Garamond and Inter, SIL Open Font License 1.1 (`third_party/`).
