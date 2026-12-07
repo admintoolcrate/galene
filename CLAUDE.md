@@ -5,6 +5,21 @@ nature sounds (sea, rain, wind and bubbles synthesized; brook, birds, crickets a
 with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
 
+## Design language (ToolCrate family)
+- One design language covers this app **and its website**: `docs/family-look.md`, the same file in
+  Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
+  change, and change it in all five repos together.
+- In short: black on white, or white on true black; Galene's own colours are its cover's, night cloth
+  `#181B21` and moonlight foil `#E6D3A3`, and nothing else. By day the accent is the cloth with foil on it, at night
+  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
+  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
+  gradients, glows, red or exclamation marks.
+- Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
+  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
+  section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+  the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+
 ## Principles (non-negotiable)
 - Free. No ads, no accounts, no analytics, no crash reporting, no tracking SDKs.
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
@@ -57,7 +72,8 @@ with a sleep timer. It is the toolcrate.cc noise generator
 ## Look
 Galene follows the ToolCrate family look shared with Stagira, Lyceum, Telos and Kairos:
 **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
-Mono palette (`ui/theme/Color.kt`), EB Garamond only for display moments (the name, the playing
+Palette in `ui/theme/Color.kt` (black on white, true black at night; the cover's night cloth #181B21
+by day and moonlight foil #E6D3A3 at night as the accent), EB Garamond only for display moments (the name, the playing
 sound, passages, `ScreenTitle`), Inter for everything else, 24 dp cards, pill buttons, hairlines.
 Mark: a low moon over a level sea line. Play icon and feature graphic:
 `python3 tools/family_graphics.py Galene "THE NOISE MACHINE" "Steady noise for focus and sleep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
@@ -87,6 +103,6 @@ pause, sound crossfades, TalkBack and the largest font.
   with the README, store listing and privacy policy where they say the same thing.
 - The phone on the home page shows `docs/play-store/screenshots/` directly; when you redraw the
   store screenshots, check each slide's alt text and caption (`data-name`, `data-desc`) still fits.
-- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos,
-  Kairos and Galene; change them in all four. Preview: `cd docs && jekyll build`, then look at
+- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Stagira, Lyceum, Telos,
+  Kairos and Galene; change them in all five. Preview: `cd docs && jekyll build`, then look at
   the home page in light, dark and at phone width.

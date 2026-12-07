@@ -1,5 +1,6 @@
 package cc.toolcrate.galene.ui.components
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,13 +27,30 @@ import androidx.compose.ui.unit.dp
 /** A section heading: small, quiet, a heading to screen readers. */
 @Composable
 fun SectionHeading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.padding(top = 32.dp, bottom = 12.dp).semantics { heading() },
-    )
+    // A short accent rule above it, as on the family's covers (docs/family-look.md).
+    androidx.compose.foundation.layout.Column(modifier.padding(top = 32.dp, bottom = 12.dp)) {
+        AccentRule(Modifier.width(20.dp), strong = true)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
 }
+
+/**
+ * An accent line (docs/family-look.md, "Accent lines"): under the name, above a section's name.
+ * Brass by day, moonlight at night; dividers between items stay [Hairline]s.
+ */
+@Composable
+fun AccentRule(modifier: Modifier = Modifier, strong: Boolean = false) =
+    HorizontalDivider(
+        modifier,
+        thickness = if (strong) 1.5.dp else 0.75.dp,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = if (strong) 1f else 0.6f),
+    )
 
 @Composable
 fun Hairline(modifier: Modifier = Modifier) =

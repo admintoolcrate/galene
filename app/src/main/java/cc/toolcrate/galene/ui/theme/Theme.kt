@@ -27,11 +27,11 @@ val GaleneShapes = Shapes(
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
 private val LightColors = lightColorScheme(
-    primary = Mono.Ink, onPrimary = Mono.Page,
-    primaryContainer = Mono.Raised, onPrimaryContainer = Mono.Ink,
+    primary = Mono.Accent, onPrimary = Mono.OnAccent,
+    primaryContainer = Mono.Tint, onPrimaryContainer = Mono.Ink,
     secondary = Mono.Ink, onSecondary = Mono.Page,
     secondaryContainer = Mono.Tint, onSecondaryContainer = Mono.Ink,
-    tertiary = Mono.Gold, onTertiary = Mono.Card,
+    tertiary = Mono.Accent, onTertiary = Mono.OnAccent,
     tertiaryContainer = Mono.Tint, onTertiaryContainer = Mono.Ink,
     background = Mono.Page, onBackground = Mono.Ink,
     surface = Mono.Page, onSurface = Mono.Ink,
@@ -41,16 +41,16 @@ private val LightColors = lightColorScheme(
     outline = Mono.Line, outlineVariant = Mono.Hairline,
     // No red: an error is said in words, in ink.
     error = Mono.Ink, onError = Mono.Page, errorContainer = Mono.Tint, onErrorContainer = Mono.Ink,
-    inverseSurface = Mono.Ink, inverseOnSurface = Mono.Page, inversePrimary = Mono.NightInk,
+    inverseSurface = Mono.Ink, inverseOnSurface = Mono.Page, inversePrimary = Mono.NightAccent,
     surfaceTint = Mono.Page, scrim = Mono.Ink,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Mono.NightInk, onPrimary = Mono.NightPage,
-    primaryContainer = Mono.NightRaised, onPrimaryContainer = Mono.NightInk,
+    primary = Mono.NightAccent, onPrimary = Mono.NightOnAccent,
+    primaryContainer = Mono.NightTint, onPrimaryContainer = Mono.NightInk,
     secondary = Mono.NightInk, onSecondary = Mono.NightPage,
     secondaryContainer = Mono.NightTint, onSecondaryContainer = Mono.NightInk,
-    tertiary = Mono.NightGold, onTertiary = Mono.NightPage,
+    tertiary = Mono.NightAccent, onTertiary = Mono.NightOnAccent,
     tertiaryContainer = Mono.NightTint, onTertiaryContainer = Mono.NightInk,
     background = Mono.NightPage, onBackground = Mono.NightInk,
     surface = Mono.NightPage, onSurface = Mono.NightInk,
@@ -59,7 +59,7 @@ private val DarkColors = darkColorScheme(
     surfaceContainer = Mono.NightPage, surfaceContainerHigh = Mono.NightHigh, surfaceContainerHighest = Mono.NightRaised,
     outline = Mono.NightLine, outlineVariant = Mono.NightHairline,
     error = Mono.NightInk, onError = Mono.NightPage, errorContainer = Mono.NightTint, onErrorContainer = Mono.NightInk,
-    inverseSurface = Mono.NightInk, inverseOnSurface = Mono.NightPage, inversePrimary = Mono.Ink,
+    inverseSurface = Mono.NightInk, inverseOnSurface = Mono.NightPage, inversePrimary = Mono.Accent,
     surfaceTint = Mono.NightPage, scrim = Mono.NightPage,
 )
 
