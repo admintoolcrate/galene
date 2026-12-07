@@ -15,6 +15,16 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
 
 Galene (γαλήνη) is the ancient Greek word for a calm sea.
 
+## The family
+
+Galene is one of five quiet, private Android apps from [ToolCrate](https://toolcrate.cc/other-crates.html),
+with the same look and the same promise: free, no ads, no accounts. The others:
+
+- [Stagira](https://stagira.toolcrate.cc), a habit tracker
+- [Lyceum](https://lyceum.toolcrate.cc), a daily journal
+- [Telos](https://telos.toolcrate.cc), tasks and goals
+- [Kairos](https://kairos.toolcrate.cc), calm tools for urges and panic
+
 ## Build
 
 ```sh
