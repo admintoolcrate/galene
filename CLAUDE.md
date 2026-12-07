@@ -19,7 +19,8 @@ with a sleep timer. It is the toolcrate.cc noise generator
 ## Layout (`app/src/main/java/cc/toolcrate/galene/`)
 - `sound/`: pure Kotlin, no Android imports, always unit-tested. `Sound` (every sound, in two
   `Category`s, Noise and Nature), `NoiseSource` (the colour filters, same as the web tool),
-  `NatureSources` (sea, rain, wind, stream, fire, built from `Dsp`: `Svf`, `OnePole`, `Drift`),
+  `NatureSources` (sea, rain, wind, stream, fire, in stereo, built from `Dsp`: `Svf`, `OnePole`,
+  `Drift`, `Bubbles` for water, `Ticks` for drops and crackles),
   `Ramp`, `Mixer` (crossfades and fades), `SleepTimer` (counts only while playing),
   `formatDuration`.
 - `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `Playback` (the
@@ -34,7 +35,10 @@ with a sleep timer. It is the toolcrate.cc noise generator
 - Keep every sound at `NoiseSource.TARGET_RMS`; `NoiseSourceTest` checks the colours' slopes
   (±1 dB/octave of 0, -3, -6, +3, +6) and loudness (±1 dB); `NatureSourcesTest` checks nature
   loudness (±1.5 dB), clipping, that the sea swells, rain is steady, fire crackles and nothing
-  repeats. If you touch a source, re-measure its `GAIN` (the test prints the offsets).
+  repeats, that nature is stereo and that it isn't hissy (little energy above 6 kHz). If you
+  touch a source, re-measure its `GAIN` (the test prints the offsets).
+- Water is made of bubbles (a decaying, rising sine per drop), not filtered noise: filtered
+  noise alone sounds like static. Keep the top end soft; harshness reads as artificial.
 - **No recordings.** Every sound is synthesized live, so nothing loops and the app stays small
   and offline. If recordings are ever added: CC0 only, bundled in the APK (never downloaded),
   with a credits list in the app and on the site.

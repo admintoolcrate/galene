@@ -1,15 +1,16 @@
 package cc.toolcrate.galene.sound
 
-import kotlin.math.PI
-import kotlin.math.exp
 import kotlin.math.pow
-import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Nature sounds, made live from random numbers. Each is built from a few simple ideas:
- * slow swells for the sea, thousands of tiny drops for rain, moving resonances for wind and
- * water, sudden short bursts for a fire's crackle. None is a recording, so none ever loops.
+ * Nature sounds, made live from random numbers: never recordings, so never a loop.
+ *
+ * They are made in stereo, each ear with its own texture (drops, ripples and crackles land at
+ * different places), around shared slow movements (a wave, a gust, the fire's flicker). Most
+ * start from pink rather than white noise, and each ends in a gentle low-pass, so none is
+ * hissy: real water, wind and fire heard from a few metres away have little top end.
  *
  * Every source is scaled to [NoiseSource.TARGET_RMS] by its gain (measured; see
  * NatureSourcesTest), so switching sound never jumps in loudness.
@@ -28,266 +29,260 @@ object NatureSources {
     internal const val CONTROL_EVERY = 32
 }
 
-private fun Float.out(gain: Float) = (this * gain).coerceIn(-1f, 1f)
+/** The shared tail of every nature source: a gentle low-pass per ear, a gain, a safe range. */
+private abstract class StereoSource(rate: Int, topHz: Float, private val gain: Float) : Source {
+    private val topL = Svf(rate, topHz, 0.6f)
+    private val topR = Svf(rate, topHz, 0.6f)
+    final override var left = 0f; private set
+    final override var right = 0f; private set
 
-/** Index of the smallest value: the slot to reuse for a new drop or click. No allocation. */
-private fun quietest(a: FloatArray): Int {
-    var best = 0
-    for (i in 1 until a.size) if (a[i] < a[best]) best = i
-    return best
+    protected fun emit(l: Float, r: Float) {
+        // A little of each ear in the other, as with any natural recording: fully separate
+        // ears sound odd on headphones.
+        val ll = l + CROSSFEED * r
+        val rr = r + CROSSFEED * l
+        left = (topL.process(ll) * gain).coerceIn(-1f, 1f)
+        right = (topR.process(rr) * gain).coerceIn(-1f, 1f)
+    }
+
+    private companion object { const val CROSSFEED = 0.2f }
 }
 
+/** Equal-power pan: -1 left, 0 centre, 1 right. */
+private fun panL(p: Float) = sqrt((1f - p) * 0.5f)
+private fun panR(p: Float) = sqrt((1f + p) * 0.5f)
+
 /**
- * Waves: each one builds slowly, breaks (louder and brighter, as the filter opens) and
- * washes out. Two waves overlap, each with its own random length and strength, over a low
- * steady rumble of the sea further out.
+ * The sea. Waves of irregular length and strength build, break (louder and brighter, with a
+ * fizz of foam) and wash back out; two overlap, each somewhere a little left or right. Under
+ * them, the steady low roar of the sea further out.
  */
-private class SeaSource(private val rate: Int, private val random: Random) : Source {
+private class SeaSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 4500f, GAIN) {
+
     private inner class Wave(startAt: Float) {
         private var length = 0; private var peak = 0; private var t = 0
         private var strength = 0f
-        private val filter = Svf(rate, 300f, 0.6f)
+        var pan = 0f; private set
         var env = 0f; private set
+        /** How much foam: rises as the wave breaks, then fades as it washes out. */
+        var foam = 0f; private set
 
         init { begin(); t = (length * startAt).toInt() }
 
         private fun begin() {
-            length = (rate * (7f + 6f * random.nextFloat())).toInt()
-            peak = (length * (0.35f + 0.15f * random.nextFloat())).toInt()
-            strength = 0.55f + 0.45f * random.nextFloat()
+            // Mostly middling waves, sometimes a small one, now and then a big one.
+            length = (rate * (6f + 10f * random.nextFloat())).toInt()
+            peak = (length * (0.3f + 0.25f * random.nextFloat())).toInt()
+            val r = random.nextFloat()
+            strength = 0.3f + 0.7f * r * sqrt(r)
+            pan = random.nextFloat() * 1.2f - 0.6f
             t = 0
         }
 
-        fun next(): Float {
+        fun next() {
             if (t >= length) begin()
-            env = if (t < peak) {
+            if (t < peak) {
                 val x = t.toFloat() / peak
-                x * x * (3 - 2 * x) // smooth build
+                env = x * x * (3 - 2 * x) * strength
+                foam = env * x * x * x
             } else {
-                exp(-4f * (t - peak).toFloat() / (length - peak)) // wash out
-            } * strength
-            if (t % NatureSources.CONTROL_EVERY == 0) filter.set(220f + 2600f * env.pow(1.6f), 0.6f)
+                val x = (t - peak).toFloat() / (length - peak)
+                env = kotlin.math.exp(-3.5f * x) * strength
+                foam = kotlin.math.exp(-2.2f * x) * strength
+            }
             t++
-            return filter.process(random.white()) * env
         }
     }
 
-    private val a = Wave(0f)
-    private val b = Wave(0.5f)
-    private val far = Brownian()
-    private val farFilter = OnePole(rate, 400f)
-
-    override fun next(): Float {
-        val rumble = farFilter.process(far.process(random.white())) * 1.2f
-        return ((a.next() + b.next()) * 3f + rumble).out(GAIN)
-    }
-
-    companion object { const val GAIN = 0.599f }
-}
-
-/**
- * Rain: a soft bed of pink noise for rain further off, and close drops on top: many small
- * ticks and the odd heavier drip, each a tiny burst that dies away in a few milliseconds.
- */
-private class RainSource(private val rate: Int, private val random: Random) : Source {
-    private val pink = Pink()
-    private val bed = OnePole(rate, 5000f)
-    private val heaviness = Drift(rate, random, 0.75f, 1f, 0.15f, 0.2f)
-
-    // A pool of drops in flight: amplitude and per-sample decay.
-    private val amp = FloatArray(MAX)
-    private val decay = FloatArray(MAX)
-    private val dropColour = Svf(rate, 3500f, 0.7f)
-
-    // Heavier drips: a short, falling ping.
-    private val dripAmp = FloatArray(4)
-    private val dripPhase = FloatArray(4)
-    private val dripStep = FloatArray(4)
-    private val dripDecay = FloatArray(4)
-
-    override fun next(): Float {
-        val h = heaviness.next()
-        if (random.happens(DROPS_PER_SECOND * h, rate)) spawnDrop()
-        if (random.happens(DRIPS_PER_SECOND, rate)) spawnDrip()
-
-        var drops = 0f
-        for (i in 0 until MAX) {
-            if (amp[i] > 1e-4f) {
-                drops += random.white() * amp[i]
-                amp[i] *= decay[i]
-            }
-        }
-        dropColour.process(drops)
-        var drips = 0f
-        for (i in dripAmp.indices) {
-            if (dripAmp[i] > 1e-4f) {
-                drips += sin(dripPhase[i]) * dripAmp[i]
-                dripPhase[i] += dripStep[i]
-                dripStep[i] *= 0.99995f // the pitch falls a little, like a real drip
-                dripAmp[i] *= dripDecay[i]
-            }
-        }
-        val soft = bed.process(pink.process(random.white())) * 0.35f * h
-        return (soft + dropColour.band * 1.6f + dropColour.high * 0.5f + drips * 0.25f).out(GAIN)
-    }
-
-    private fun spawnDrop() {
-        val i = quietest(amp)
-        val r = random.nextFloat()
-        amp[i] = 0.15f + 0.85f * r * r * r // mostly small, a few loud
-        decay[i] = exp(-1f / (rate * (0.0008f + 0.003f * random.nextFloat())))
-    }
-
-    private fun spawnDrip() {
-        val i = quietest(dripAmp)
-        dripAmp[i] = 0.3f + 0.5f * random.nextFloat()
-        dripPhase[i] = 0f
-        dripStep[i] = (2 * PI * (900f + 1400f * random.nextFloat()) / rate).toFloat()
-        dripDecay[i] = exp(-1f / (rate * 0.012f))
-    }
-
-    companion object {
-        const val MAX = 48
-        const val DROPS_PER_SECOND = 420f
-        const val DRIPS_PER_SECOND = 2.5f
-        const val GAIN = 0.28f
-    }
-}
-
-/**
- * Wind: pink noise through a resonance that wanders in pitch, with gusts that rise and fall
- * over a few seconds, and a faint higher whistle that comes in with the strongest gusts.
- */
-private class WindSource(private val rate: Int, private val random: Random) : Source {
-    private val pink = Pink()
-    private val body = Svf(rate, 500f, 1.4f)
-    private val whistle = Svf(rate, 1200f, 7f)
-    private val pitch = Drift(rate, random, 280f, 850f, 0.35f, 0.25f)
-    private val whistlePitch = Drift(rate, random, 900f, 1700f, 0.5f, 0.4f)
-    private val gust = Drift(rate, random, 0.2f, 1f, 0.22f, 0.18f)
-    private val rumble = OnePole(rate, 120f)
-    private var n = 0
-    private var g = 0.5f
-
-    override fun next(): Float {
-        val p = pitch.next(); val wp = whistlePitch.next()
-        g = gust.next()
-        if (n++ % NatureSources.CONTROL_EVERY == 0) {
-            body.set(p * (0.8f + 0.4f * g), 1.2f + g)
-            whistle.set(wp, 7f)
-        }
-        val x = pink.process(random.white())
-        body.process(x); whistle.process(x)
-        val low = rumble.process(x) * 0.6f
-        return (body.band * g + whistle.band * g * g * g * 0.5f + low * g).out(GAIN)
-    }
-
-    companion object { const val GAIN = 0.204f }
-}
-
-/**
- * A stream: narrow resonances that jump about quickly, each swelling and fading like a
- * bubble or ripple, over a soft rush of water.
- */
-private class StreamSource(private val rate: Int, private val random: Random) : Source {
-    private val voices = 5
-    private val filters = Array(voices) { Svf(rate, 800f, 9f) }
-    private val pitches = Array(voices) { Drift(rate, random, 380f, 2300f, 14f, 35f) }
-    private val levels = Array(voices) { Drift(rate, random, 0f, 1f, 11f, 22f) }
-    private val pink = Pink()
-    private val rush = OnePole(rate, 1400f)
-    private val rushHigh = Svf(rate, 3000f, 0.7f)
+    private val waves = arrayOf(Wave(0f), Wave(0.45f))
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val bodyL = Array(2) { Svf(rate, 300f, 0.5f) }
+    private val bodyR = Array(2) { Svf(rate, 300f, 0.5f) }
+    private val farL = Brownian(); private val farR = Brownian()
+    private val farLowL = OnePole(rate, 350f); private val farLowR = OnePole(rate, 350f)
+    private val foamL = Bubbles(rate, 40); private val foamR = Bubbles(rate, 40)
     private var n = 0
 
-    override fun next(): Float {
-        val w = random.white()
+    override fun step() {
         val control = n++ % NatureSources.CONTROL_EVERY == 0
-        var ripples = 0f
-        for (i in 0 until voices) {
-            val p = pitches[i].next()
-            val l = levels[i].next()
-            if (control) filters[i].set(p, 9f)
-            filters[i].process(w)
-            ripples += filters[i].band * l * l
+        val wl = random.white(); val wr = random.white()
+        val pl = pinkL.process(wl); val pr = pinkR.process(wr)
+        var l = farLowL.process(farL.process(wl)) * 2.2f
+        var r = farLowR.process(farR.process(wr)) * 2.2f
+        var foam = 0f
+        var foamPan = 0f
+        for (k in waves.indices) {
+            val w = waves[k]
+            w.next()
+            if (control) {
+                val hz = 160f + 1500f * w.env.pow(1.4f)
+                bodyL[k].set(hz, 0.5f); bodyR[k].set(hz * 1.07f, 0.5f)
+            }
+            l += bodyL[k].process(pl) * w.env * panL(w.pan)
+            r += bodyR[k].process(pr) * w.env * panR(w.pan)
+            if (w.foam > foam) { foam = w.foam; foamPan = w.pan }
         }
-        val r = rush.process(pink.process(w))
-        rushHigh.process(w)
-        return (ripples * 1.6f + r * 0.25f + rushHigh.band * 0.05f).out(GAIN)
+        // Foam: many tiny bubbles bursting as the wave breaks and runs up the shore.
+        val perSecond = 900f * foam
+        if (random.happens(perSecond * panL(foamPan), rate)) foamL.spawn(random.logBetween(1800f, 6000f), 0.02f + 0.05f * random.nextFloat())
+        if (random.happens(perSecond * panR(foamPan), rate)) foamR.spawn(random.logBetween(1800f, 6000f), 0.02f + 0.05f * random.nextFloat())
+        emit(l + foamL.next(), r + foamR.next())
     }
 
-    companion object { const val GAIN = 0.133f }
+    companion object { const val GAIN = 0.205f }
 }
 
 /**
- * Fire: a low, flickering roar, a faint hiss, and crackles: little clusters of sharp clicks,
- * with now and then a softer, deeper pop.
+ * Rain: a soft, steady patter. Thousands of tiny ticks, darker and quieter the further off
+ * they are, the odd closer drop, and little bubbles where drops land in puddles; under it, the
+ * even hush of rain across a wide area.
  */
-private class FireSource(private val rate: Int, private val random: Random) : Source {
-    private val brown = Brownian()
-    private val roar = OnePole(rate, 260f)
-    private val flicker = Drift(rate, random, 0.55f, 1f, 1.2f, 2.5f)
-    private val hiss = Svf(rate, 4500f, 0.7f)
+private class RainSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 6000f, GAIN) {
 
-    // Clicks in flight.
-    private val amp = FloatArray(16)
-    private val decay = FloatArray(16)
-    private val clickTone = Svf(rate, 2500f, 0.8f)
-    // A cluster: more clicks due shortly.
-    private var pendingClicks = 0
-    private var nextClickIn = 0
+    private val heaviness = Drift(rate, random, 0.8f, 1f, 0.12f, 0.15f)
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val hushL = Svf(rate, 1800f, 0.6f); private val hushR = Svf(rate, 1800f, 0.6f)
+    private val farTicksL = Ticks(random, 48); private val farTicksR = Ticks(random, 48)
+    private val farToneL = Svf(rate, 2200f, 0.8f); private val farToneR = Svf(rate, 2200f, 0.8f)
+    private val nearL = Ticks(random, 8); private val nearR = Ticks(random, 8)
+    private val nearToneL = Svf(rate, 1100f, 1.2f); private val nearToneR = Svf(rate, 1100f, 1.2f)
+    private val puddleL = Bubbles(rate, 24); private val puddleR = Bubbles(rate, 24)
 
-    // A pop: a short, low thump.
-    private var popAmp = 0f
-    private var popPhase = 0f
-    private var popStep = 0f
-    private val popDecay = exp(-1f / (rate * 0.009f))
+    override fun step() {
+        val h = heaviness.next()
+        if (random.happens(1100f * h, rate)) farTicksL.spawn(0.05f + 0.25f * random.nextFloat().pow(3), decayFor(0.0004f + 0.0012f * random.nextFloat(), rate))
+        if (random.happens(1100f * h, rate)) farTicksR.spawn(0.05f + 0.25f * random.nextFloat().pow(3), decayFor(0.0004f + 0.0012f * random.nextFloat(), rate))
+        if (random.happens(5f, rate)) nearL.spawn(0.3f + 0.5f * random.nextFloat(), decayFor(0.002f + 0.003f * random.nextFloat(), rate))
+        if (random.happens(5f, rate)) nearR.spawn(0.3f + 0.5f * random.nextFloat(), decayFor(0.002f + 0.003f * random.nextFloat(), rate))
+        if (random.happens(35f * h, rate)) puddleL.spawn(random.logBetween(1200f, 4000f), 0.03f + 0.06f * random.nextFloat())
+        if (random.happens(35f * h, rate)) puddleR.spawn(random.logBetween(1200f, 4000f), 0.03f + 0.06f * random.nextFloat())
 
-    override fun next(): Float {
-        if (random.happens(CRACKLES_PER_SECOND, rate)) {
-            pendingClicks = 1 + random.nextInt(5)
-            nextClickIn = 0
-        }
-        if (pendingClicks > 0 && --nextClickIn <= 0) {
-            click()
-            pendingClicks--
-            nextClickIn = (rate * (0.004f + 0.025f * random.nextFloat())).toInt()
-        }
-        if (random.happens(POPS_PER_SECOND, rate)) {
-            popAmp = 0.5f + 0.5f * random.nextFloat()
-            popPhase = 0f
-            popStep = (2 * PI * (110f + 120f * random.nextFloat()) / rate).toFloat()
-        }
-
-        var clicks = 0f
-        for (i in amp.indices) {
-            if (amp[i] > 1e-4f) {
-                clicks += random.white() * amp[i]
-                amp[i] *= decay[i]
-            }
-        }
-        clickTone.process(clicks)
-        var pop = 0f
-        if (popAmp > 1e-4f) {
-            pop = sin(popPhase) * popAmp
-            popPhase += popStep
-            popAmp *= popDecay
-        }
-        val w = random.white()
-        val low = roar.process(brown.process(w)) * 4f * flicker.next()
-        hiss.process(w)
-        return (low + hiss.band * 0.04f + clickTone.high * 1.1f + clickTone.band * 0.7f + pop * 0.5f).out(GAIN)
+        hushL.process(pinkL.process(random.white())); hushR.process(pinkR.process(random.white()))
+        farToneL.process(farTicksL.next()); farToneR.process(farTicksR.next())
+        nearToneL.process(nearL.next()); nearToneR.process(nearR.next())
+        val l = hushL.low * 0.22f * h + farToneL.band * 0.9f + nearToneL.band * 0.6f + puddleL.next()
+        val r = hushR.low * 0.22f * h + farToneR.band * 0.9f + nearToneR.band * 0.6f + puddleR.next()
+        emit(l, r)
     }
 
-    private fun click() {
-        val i = quietest(amp)
+    companion object { const val GAIN = 0.46f }
+}
+
+/**
+ * Wind: broad bands of pink noise rising and falling with gusts that come and go over
+ * several seconds, moving a little from side to side, with a soft low rumble in the strongest.
+ */
+private class WindSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 2800f, GAIN) {
+
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val bodyL = Svf(rate, 400f, 0.9f); private val bodyR = Svf(rate, 400f, 0.9f)
+    private val airL = Svf(rate, 1200f, 1.6f); private val airR = Svf(rate, 1200f, 1.6f)
+    private val lowL = OnePole(rate, 110f); private val lowR = OnePole(rate, 110f)
+    private val gust = Drift(rate, random, 0.15f, 1f, 0.2f, 0.16f)
+    private val pitch = Drift(rate, random, 220f, 620f, 0.3f, 0.2f)
+    private val sway = Drift(rate, random, -0.5f, 0.5f, 0.15f, 0.12f)
+    private var n = 0
+
+    override fun step() {
+        val g = gust.next(); val p = pitch.next(); val s = sway.next()
+        if (n++ % NatureSources.CONTROL_EVERY == 0) {
+            val hz = p * (0.75f + 0.5f * g)
+            bodyL.set(hz, 0.8f + 0.6f * g); bodyR.set(hz * 1.09f, 0.8f + 0.6f * g)
+            airL.set(hz * 2.6f, 1.6f); airR.set(hz * 2.8f, 1.6f)
+        }
+        val xl = pinkL.process(random.white()); val xr = pinkR.process(random.white())
+        bodyL.process(xl); bodyR.process(xr); airL.process(xl); airR.process(xr)
+        val l = (bodyL.band + airL.band * 0.25f * g + lowL.process(xl) * 0.5f) * g * panL(s)
+        val r = (bodyR.band + airR.band * 0.25f * g + lowR.process(xr) * 0.5f) * g * panR(s)
+        emit(l, r)
+    }
+
+    companion object { const val GAIN = 0.48f }
+}
+
+/**
+ * A stream: water running over stones, made of bubbles: hundreds a second, mostly small and
+ * high in the shallows, some deeper, each ringing briefly and rising in pitch as it bursts.
+ * Under them, a low rush of moving water. The flow swells and eases a little.
+ */
+private class StreamSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 5000f, GAIN) {
+
+    private val bubblesL = Bubbles(rate, 64); private val bubblesR = Bubbles(rate, 64)
+    private val flow = Drift(rate, random, 0.7f, 1.15f, 0.6f, 0.5f)
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val rushL = Svf(rate, 700f, 0.6f); private val rushR = Svf(rate, 700f, 0.6f)
+
+    private fun bubble(b: Bubbles) {
+        val hz = random.logBetween(320f, 2600f)
+        // Bigger (lower) bubbles are louder; most are quiet.
         val r = random.nextFloat()
-        amp[i] = 0.2f + 0.8f * r * r
-        decay[i] = exp(-1f / (rate * (0.0003f + 0.0015f * random.nextFloat())))
+        b.spawn(hz, (0.04f + 0.16f * r * r) * (900f / hz).pow(0.6f))
     }
 
-    companion object {
-        const val CRACKLES_PER_SECOND = 7f
-        const val POPS_PER_SECOND = 0.35f
-        const val GAIN = 0.92f
+    override fun step() {
+        val f = flow.next()
+        if (random.happens(260f * f, rate)) bubble(bubblesL)
+        if (random.happens(260f * f, rate)) bubble(bubblesR)
+        rushL.process(pinkL.process(random.white())); rushR.process(pinkR.process(random.white()))
+        emit(bubblesL.next() + rushL.low * 0.18f * f, bubblesR.next() + rushR.low * 0.18f * f)
     }
+
+    companion object { const val GAIN = 0.547f }
+}
+
+/**
+ * Fire: a low, uneven roar and the soft breath of the flames, both flickering; crackles in
+ * little clusters, each landing somewhere left or right; and now and then a deeper pop as
+ * a pocket of sap bursts.
+ */
+private class FireSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 6500f, GAIN) {
+
+    private val flicker = Drift(rate, random, 0.5f, 1f, 1.5f, 3f)
+    private val brownL = Brownian(); private val brownR = Brownian()
+    private val roarL = OnePole(rate, 200f); private val roarR = OnePole(rate, 200f)
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val breathL = Svf(rate, 500f, 0.8f); private val breathR = Svf(rate, 500f, 0.8f)
+
+    private val crackL = Ticks(random, 12); private val crackR = Ticks(random, 12)
+    private val crackToneL = Svf(rate, 1900f, 0.9f); private val crackToneR = Svf(rate, 1900f, 0.9f)
+    private var pending = 0; private var nextIn = 0; private var clusterPan = 0f
+
+    private val popL = Ticks(random, 2); private val popR = Ticks(random, 2)
+    private val popToneL = Svf(rate, 260f, 1.5f); private val popToneR = Svf(rate, 260f, 1.5f)
+
+    override fun step() {
+        if (random.happens(6f, rate)) {
+            pending = 1 + random.nextInt(6)
+            nextIn = 0
+            clusterPan = random.nextFloat() * 1.6f - 0.8f
+        }
+        if (pending > 0 && --nextIn <= 0) {
+            val r = random.nextFloat()
+            val level = 0.15f + 0.85f * r * r
+            val d = decayFor(0.0003f + 0.0012f * random.nextFloat(), rate)
+            crackL.spawn(level * panL(clusterPan), d); crackR.spawn(level * panR(clusterPan), d)
+            pending--
+            nextIn = (rate * (0.006f + 0.03f * random.nextFloat())).toInt()
+        }
+        if (random.happens(0.3f, rate)) {
+            val p = random.nextFloat() * 1.2f - 0.6f
+            val level = 0.6f + 0.4f * random.nextFloat()
+            popL.spawn(level * panL(p), decayFor(0.012f, rate)); popR.spawn(level * panR(p), decayFor(0.012f, rate))
+        }
+        val f = flicker.next()
+        val wl = random.white(); val wr = random.white()
+        breathL.process(pinkL.process(wl)); breathR.process(pinkR.process(wr))
+        crackToneL.process(crackL.next()); crackToneR.process(crackR.next())
+        popToneL.process(popL.next()); popToneR.process(popR.next())
+        val l = roarL.process(brownL.process(wl)) * 3f * f + breathL.band * 0.06f * f + crackToneL.band * 1.2f + popToneL.band * 1.5f
+        val r = roarR.process(brownR.process(wr)) * 3f * f + breathR.band * 0.06f * f + crackToneR.band * 1.2f + popToneR.band * 1.5f
+        emit(l, r)
+    }
+
+    companion object { const val GAIN = 1.36f }
 }

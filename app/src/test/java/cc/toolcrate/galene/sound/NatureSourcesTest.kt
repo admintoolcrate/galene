@@ -14,10 +14,15 @@ class NatureSourcesTest {
     private val rate = 48_000
     private val nature = Sound.of(Category.Nature)
 
-    private fun render(sound: Sound, seconds: Int, seed: Int = 5): FloatArray {
+    /** [seconds] of the left channel. */
+    private fun render(sound: Sound, seconds: Int, seed: Int = 5): FloatArray = renderStereo(sound, seconds, seed).first
+
+    private fun renderStereo(sound: Sound, seconds: Int, seed: Int = 5): Pair<FloatArray, FloatArray> {
         val src = sound.source(rate, Random(seed))
-        repeat(rate) { src.next() } // settle
-        return FloatArray(rate * seconds) { src.next() }
+        repeat(rate) { src.step() } // settle
+        val l = FloatArray(rate * seconds); val r = FloatArray(rate * seconds)
+        for (i in l.indices) { src.step(); l[i] = src.left; r[i] = src.right }
+        return l to r
     }
 
     private fun rms(x: FloatArray, from: Int = 0, to: Int = x.size): Double {
@@ -82,6 +87,32 @@ class NatureSourcesTest {
         }
     }
 
+    @Test fun natureIsStereo() {
+        // Each ear has its own texture: the channels are far from identical.
+        for (s in nature) {
+            val (l, r) = renderStereo(s, 20)
+            var dot = 0.0
+            for (i in l.indices) dot += l[i] * r[i]
+            val corr = dot / (rms(l) * rms(r) * l.size)
+            println("$s left/right correlation $corr")
+            assertTrue("$s is too nearly mono ($corr)", corr < 0.6)
+        }
+    }
+
+    @Test fun natureIsNotHissy() {
+        // Little energy above 6 kHz: real water, wind and fire a few metres off are soft on top.
+        for (s in nature) {
+            val src = s.source(rate, Random(9))
+            val p = Spectrum.power({ src.step(); src.left }, n = 4096, blocks = 200)
+            val binHz = rate.toDouble() / 4096
+            val total = p.sum()
+            val top = p.withIndex().filter { it.index * binHz > 6000 }.sumOf { it.value }
+            val share = 10 * log10(top / total)
+            println("$s: energy above 6 kHz is ${"%.1f".format(share)} dB of the total")
+            assertTrue("$s is hissy ($share dB above 6 kHz)", share < -15)
+        }
+    }
+
     @Test fun nextAndPreviousStayInTheCategory() {
         assertEquals(Sound.Rain, Sound.Sea.next())
         assertEquals(Sound.Sea, Sound.Fire.next())
@@ -94,16 +125,17 @@ class NatureSourcesTest {
     @Test fun writeSamples() {
         if (System.getProperty("screenshots") != "true") return
         val dir = File("build/sounds").apply { mkdirs() }
-        for (s in Sound.entries) writeWav(File(dir, "${s.key}.wav"), render(s, 30))
+        for (s in Sound.entries) renderStereo(s, 30).let { (l, r) -> writeWav(File(dir, "${s.key}.wav"), l, r) }
     }
 
-    private fun writeWav(f: File, x: FloatArray) {
+    private fun writeWav(f: File, l: FloatArray, r: FloatArray) {
+        val x = FloatArray(l.size * 2) { if (it % 2 == 0) l[it / 2] else r[it / 2] }
         RandomAccessFile(f, "rw").use { out ->
             out.setLength(0)
             fun i32(v: Int) = out.write(byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte()))
             fun i16(v: Int) = out.write(byteArrayOf(v.toByte(), (v shr 8).toByte()))
             out.writeBytes("RIFF"); i32(36 + x.size * 2); out.writeBytes("WAVEfmt ")
-            i32(16); i16(1); i16(1); i32(rate); i32(rate * 2); i16(2); i16(16)
+            i32(16); i16(1); i16(2); i32(rate); i32(rate * 4); i16(4); i16(16)
             out.writeBytes("data"); i32(x.size * 2)
             val buf = ByteArray(x.size * 2)
             for (i in x.indices) {

@@ -32,8 +32,16 @@ class NoiseSource(val sound: Sound, private val random: Random = Random.Default)
         return out
     }
 
+    /** Noise colours are the same in both ears, as in the web tool. */
+    override var left = 0f; private set
+    override var right = 0f; private set
+
+    override fun step() {
+        left = next(); right = left
+    }
+
     /** One sample, roughly in -1..1 (clamped there). */
-    override fun next(): Float {
+    fun next(): Float {
         val w = white()
         val raw = when (sound) {
             Sound.White -> w

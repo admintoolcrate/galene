@@ -78,7 +78,7 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
 
     private fun loop(t: AudioTrack, m: Mixer) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
-        val buf = FloatArray(CHUNK)
+        val buf = FloatArray(CHUNK * 2) // stereo, interleaved
         try {
             while (running) {
                 var finished: (() -> Unit)? = null
@@ -105,10 +105,10 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
     }
 
     private fun buildTrack(): AudioTrack {
-        val min = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
+        val min = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT)
         // About a quarter of a second queued: enough to ride out a busy moment with the screen
         // off, short enough that pause and volume feel immediate.
-        val bytes = maxOf(min, sampleRate / 4 * 4)
+        val bytes = maxOf(min, sampleRate / 4 * 8) // a quarter second of stereo float
         return AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -120,7 +120,7 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
                 AudioFormat.Builder()
                     .setSampleRate(sampleRate)
                     .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                     .build(),
             )
             .setBufferSizeInBytes(bytes)

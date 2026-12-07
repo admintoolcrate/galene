@@ -14,7 +14,12 @@ class MixerTest {
     private var seed = 1
     private fun mixer(c: Sound = Sound.Pink) = Mixer(rate, c) { Random(seed++) }
 
-    private fun render(m: Mixer, ms: Int): FloatArray = FloatArray(m.samples(ms)).also { m.render(it) }
+    /** Renders [ms] of stereo and returns the left channel. */
+    private fun render(m: Mixer, ms: Int): FloatArray {
+        val frames = m.samples(ms)
+        val st = FloatArray(frames * 2).also { m.render(it) }
+        return FloatArray(frames) { st[2 * it] }
+    }
 
     private fun rmsDb(x: FloatArray, from: Int, to: Int): Double {
         var s = 0.0

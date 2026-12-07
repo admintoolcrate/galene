@@ -54,7 +54,18 @@ enum class Sound(
     }
 }
 
-/** An endless stream of samples, roughly in -1..1, at about [NoiseSource.TARGET_RMS]. */
-fun interface Source {
-    fun next(): Float
+/**
+ * An endless stereo stream, roughly in -1..1, at about [NoiseSource.TARGET_RMS] per channel.
+ * Call [step] for each frame, then read [left] and [right].
+ */
+interface Source {
+    fun step()
+    val left: Float
+    val right: Float
+}
+
+/** One frame, both channels averaged: for tests and measurements. */
+fun Source.nextMono(): Float {
+    step()
+    return (left + right) * 0.5f
 }

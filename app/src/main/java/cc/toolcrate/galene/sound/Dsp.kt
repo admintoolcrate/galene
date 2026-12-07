@@ -121,3 +121,88 @@ internal fun Random.white(): Float = nextFloat() * 2f - 1f
 
 /** True with probability [perSecond]/[sampleRate]: a Poisson process, one sample at a time. */
 internal fun Random.happens(perSecond: Float, sampleRate: Int): Boolean = nextFloat() < perSecond / sampleRate
+
+/**
+ * Bubbles: the sound of water. Each bubble is a short ping whose pitch rises a little as it
+ * dies away, the model of a real air bubble in water (after K. van den Doel, "Physically-based
+ * models for liquid sounds", 2005): a bubble of radius r rings at about 3/r Hz, damped at
+ * δ = 0.043 f + 0.0014 f^1.5 per second, its pitch rising as f(t) = f0 (1 + 0.1 δ t).
+ * Many of them together make a stream, rain on a puddle, or the fizz of a breaking wave.
+ *
+ * Pings run on rotating phasors, retuned every [NatureSources.CONTROL_EVERY] samples: no sin()
+ * per sample, no allocation.
+ */
+class Bubbles(private val sampleRate: Int, max: Int) {
+    private val x = FloatArray(max); private val y = FloatArray(max)
+    private val cr = FloatArray(max); private val sr = FloatArray(max)
+    private val amp = FloatArray(max); private val decay = FloatArray(max)
+    private val freq = FloatArray(max); private val rise = FloatArray(max)
+    private var n = 0
+
+    /** Start a bubble ringing at [hz] with peak level [level]. Replaces the quietest. */
+    fun spawn(hz: Float, level: Float) {
+        var i = 0
+        for (k in 1 until amp.size) if (amp[k] < amp[i]) i = k
+        val damping = 0.043f * hz + 0.0014f * hz * kotlin.math.sqrt(hz)
+        freq[i] = hz
+        rise[i] = hz * 0.1f * damping / sampleRate // Hz added per sample
+        decay[i] = exp(-damping / sampleRate)
+        amp[i] = level
+        x[i] = 1f; y[i] = 0f
+        tune(i)
+    }
+
+    private fun tune(i: Int) {
+        val w = 2.0 * PI * freq[i] / sampleRate
+        cr[i] = kotlin.math.cos(w).toFloat(); sr[i] = kotlin.math.sin(w).toFloat()
+    }
+
+    fun next(): Float {
+        val retune = n++ % NatureSources.CONTROL_EVERY == 0
+        var out = 0f
+        for (i in amp.indices) {
+            val a = amp[i]
+            if (a < 1e-5f) continue
+            val nx = x[i] * cr[i] - y[i] * sr[i]
+            val ny = x[i] * sr[i] + y[i] * cr[i]
+            x[i] = nx; y[i] = ny
+            out += ny * a
+            amp[i] = a * decay[i]
+            if (retune) {
+                freq[i] += rise[i] * NatureSources.CONTROL_EVERY
+                tune(i)
+            }
+        }
+        return out
+    }
+}
+
+/** A short burst of noise that dies away in a few milliseconds: a tick, a drop, a crackle. */
+class Ticks(private val random: Random, max: Int) {
+    private val amp = FloatArray(max)
+    private val decay = FloatArray(max)
+
+    fun spawn(level: Float, decayPerSample: Float) {
+        var i = 0
+        for (k in 1 until amp.size) if (amp[k] < amp[i]) i = k
+        amp[i] = level; decay[i] = decayPerSample
+    }
+
+    fun next(): Float {
+        var out = 0f
+        for (i in amp.indices) {
+            val a = amp[i]
+            if (a < 1e-5f) continue
+            out += random.white() * a
+            amp[i] = a * decay[i]
+        }
+        return out
+    }
+}
+
+/** Per-sample decay factor for a time constant of [seconds]. */
+internal fun decayFor(seconds: Float, sampleRate: Int): Float = exp(-1f / (sampleRate * seconds))
+
+/** A random pitch between [lo] and [hi], spread evenly on a musical (log) scale. */
+internal fun Random.logBetween(lo: Float, hi: Float): Float =
+    lo * kotlin.math.exp(nextFloat() * kotlin.math.ln(hi / lo))

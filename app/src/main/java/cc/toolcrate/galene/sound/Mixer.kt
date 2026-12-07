@@ -28,7 +28,6 @@ class Mixer(
     /** A source and the sound it makes. */
     private inner class Playing(val sound: Sound) {
         val source = sound.source(sampleRate, random())
-        fun next() = source.next()
     }
 
     val sound: Sound get() = incoming?.sound ?: current.sound
@@ -52,22 +51,29 @@ class Mixer(
         xfadeLength = samples(ms).coerceAtLeast(1)
     }
 
-    fun render(out: FloatArray, count: Int = out.size) {
-        for (i in 0 until count) {
+    /** Fill [out] with [frames] stereo frames, interleaved left, right. */
+    fun render(out: FloatArray, frames: Int = out.size / 2) {
+        for (i in 0 until frames) {
+            val cur = current.source
+            cur.step()
+            var l = cur.left
+            var r = cur.right
             val inc = incoming
-            val s = if (inc == null) {
-                current.next()
-            } else {
-                // Unrelated noises crossfaded with sin/cos keep a steady power (sin² + cos² = 1).
+            if (inc != null) {
+                // Unrelated sounds crossfaded with sin/cos keep a steady power (sin² + cos² = 1).
                 val t = xfadeAt.toFloat() / xfadeLength
                 val a = (PI / 2 * t).toFloat()
-                val v = current.next() * cos(a) + inc.next() * sin(a)
+                val fo = cos(a); val fi = sin(a)
+                inc.source.step()
+                l = l * fo + inc.source.left * fi
+                r = r * fo + inc.source.right * fi
                 if (++xfadeAt >= xfadeLength) {
                     current = inc; incoming = null
                 }
-                v
             }
-            out[i] = s * envelope.next()
+            val g = envelope.next()
+            out[2 * i] = l * g
+            out[2 * i + 1] = r * g
         }
     }
 
