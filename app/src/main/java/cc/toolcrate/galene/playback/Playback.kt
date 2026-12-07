@@ -48,7 +48,7 @@ data class PlayerState(
 class Playback(
     private val context: Context,
     private val prefs: Prefs?,
-    private val engine: Output = EngineSound(NoiseEngine()),
+    private val engine: Output = EngineSound(NoiseEngine(AssetClips(context.assets))),
     private val ticker: Ticker = Ticker { SystemClock.elapsedRealtime() },
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     private val startService: (Context) -> Unit = ::startPlaybackService,

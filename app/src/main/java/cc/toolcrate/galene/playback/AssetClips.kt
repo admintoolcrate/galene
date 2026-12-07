@@ -1,0 +1,107 @@
+package cc.toolcrate.galene.playback
+
+import android.content.res.AssetManager
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.os.Process
+import cc.toolcrate.galene.sound.Clip
+import cc.toolcrate.galene.sound.ClipLibrary
+import cc.toolcrate.galene.sound.Sound
+import java.nio.ByteOrder
+import java.util.concurrent.Executors
+
+/**
+ * Decodes the bundled recordings (`assets/sounds/`) on a background thread, the first time
+ * each is wanted. A decoded minute and a half takes about 17 MB, so only the two most recent
+ * are kept: enough for a crossfade from one to the other.
+ */
+class AssetClips(private val assets: AssetManager) : ClipLibrary {
+    private val cache = LinkedHashMap<Sound, Clip>(4, 0.75f, true)
+    private val worker = Executors.newSingleThreadExecutor { r ->
+        Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "galene-decode")
+    }
+
+    @Synchronized
+    override fun clip(sound: Sound): Clip {
+        cache[sound]?.let { return it }
+        val clip = Clip()
+        cache[sound] = clip
+        while (cache.size > KEEP) cache.remove(cache.keys.first())
+        val file = sound.recording?.file
+        worker.execute {
+            clip.frames = runCatching { decode("sounds/$file") }.getOrElse { ShortArray(0) }
+        }
+        return clip
+    }
+
+    /** The whole file as interleaved stereo 16-bit frames, trailing padding trimmed. */
+    private fun decode(path: String): ShortArray {
+        val extractor = MediaExtractor()
+        assets.openFd(path).use { fd -> extractor.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+        try {
+            extractor.selectTrack(0)
+            val format = extractor.getTrackFormat(0)
+            var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
+            var out = ShortArray(((durationUs * 48_000 / 1_000_000) * 2 + 48_000).toInt().coerceAtLeast(96_000))
+            var size = 0
+            fun append(v: Short) {
+                if (size == out.size) out = out.copyOf(out.size * 3 / 2)
+                out[size++] = v
+            }
+            val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
+            try {
+                codec.configure(format, null, null, 0)
+                codec.start()
+                val info = MediaCodec.BufferInfo()
+                var inputDone = false
+                while (true) {
+                    if (!inputDone) {
+                        val i = codec.dequeueInputBuffer(TIMEOUT_US)
+                        if (i >= 0) {
+                            val n = extractor.readSampleData(codec.getInputBuffer(i)!!, 0)
+                            if (n < 0) {
+                                codec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputDone = true
+                            } else {
+                                codec.queueInputBuffer(i, 0, n, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                    val o = codec.dequeueOutputBuffer(info, TIMEOUT_US)
+                    if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    } else if (o >= 0) {
+                        val buf = codec.getOutputBuffer(o)!!
+                        buf.position(info.offset); buf.limit(info.offset + info.size)
+                        val s = buf.order(ByteOrder.nativeOrder()).asShortBuffer()
+                        while (s.hasRemaining()) {
+                            val l = s.get()
+                            if (channels == 1) { append(l); append(l) } else {
+                                append(l); append(s.get())
+                                repeat(channels - 2) { if (s.hasRemaining()) s.get() }
+                            }
+                        }
+                        codec.releaseOutputBuffer(o, false)
+                        if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
+                    }
+                }
+            } finally {
+                runCatching { codec.stop() }
+                codec.release()
+            }
+            // A decoder may pad the end with silence, which would be a gap at the loop point.
+            while (size >= 2 && out[size - 1] == 0.toShort() && out[size - 2] == 0.toShort()) size -= 2
+            return out.copyOf(size)
+        } finally {
+            extractor.release()
+        }
+    }
+
+    private companion object {
+        const val KEEP = 2
+        const val TIMEOUT_US = 10_000L
+    }
+}

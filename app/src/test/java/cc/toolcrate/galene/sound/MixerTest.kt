@@ -12,7 +12,7 @@ import org.junit.Test
 class MixerTest {
     private val rate = 48_000
     private var seed = 1
-    private fun mixer(c: Sound = Sound.Pink) = Mixer(rate, c) { Random(seed++) }
+    private fun mixer(c: Sound = Sound.Pink) = Mixer(rate, c, random = { Random(seed++) })
 
     /** Renders [ms] of stereo and returns the left channel. */
     private fun render(m: Mixer, ms: Int): FloatArray {

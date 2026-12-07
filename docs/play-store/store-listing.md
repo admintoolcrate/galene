@@ -18,16 +18,17 @@ sleep", "treats tinnitus", "clinically"). Say what the app does.
 > White, pink, brown, blue and violet noise. Brown is a deep rumble, pink is like steady rain,
 > white is an even hiss; blue and violet are brighter.
 >
-> **Five sounds of nature**
-> The sea, rain, wind, a stream and a fire. They aren't recordings: they're shaped from noise
-> as they play, into waves that build and break, drops, gusts, ripples and crackles.
+> **Eight sounds of nature**
+> The sea, rain, wind and bubbles, shaped from noise as they play: waves that build and break,
+> drops, gusts. And four recordings: a brook, birds at dawn, crickets at night and a wood fire,
+> carried inside the app and joined so you can't hear where they repeat.
 >
 > Every sound is set to the same loudness, so switching never jumps, and one fades into the
 > next.
 >
 > **No loop, no seam**
-> Every sound is made live on your phone from random numbers. It never repeats, so there is
-> no join to listen for.
+> The noise colours and most nature sounds are made live on your phone from random numbers.
+> They never repeat, so there is no join to listen for.
 >
 > **Plays with the screen off**
 > It keeps going while the phone is locked or another app is open. Play, pause and stop are in

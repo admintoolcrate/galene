@@ -1,7 +1,7 @@
 # Galene: working conventions
 
 Galene is a free noise machine for Android: white, pink, brown, blue and violet noise, and
-synthesized nature sounds (sea, rain, wind, stream, fire), for focus, sleep or masking sound,
+nature sounds (sea, rain, wind and bubbles synthesized; brook, birds, crickets and fire recorded), for focus, sleep or masking sound,
 with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
 
@@ -19,11 +19,13 @@ with a sleep timer. It is the toolcrate.cc noise generator
 ## Layout (`app/src/main/java/cc/toolcrate/galene/`)
 - `sound/`: pure Kotlin, no Android imports, always unit-tested. `Sound` (every sound, in two
   `Category`s, Noise and Nature), `NoiseSource` (the colour filters, same as the web tool),
-  `NatureSources` (sea, rain, wind, stream, fire, in stereo, built from `Dsp`: `Svf`, `OnePole`,
-  `Drift`, `Bubbles` for water, `Ticks` for drops and crackles),
+  `NatureSources` (sea, rain, wind, bubbles, in stereo, built from `Dsp`: `Svf`, `OnePole`,
+  `Drift`, `Bubbles` for water, `Ticks` for drops), `Recordings` (`Recording` credits, `Clip`,
+  `LoopSource`),
   `Ramp`, `Mixer` (crossfades and fades), `SleepTimer` (counts only while playing),
   `formatDuration`.
-- `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `Playback` (the
+- `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `AssetClips`
+  (decodes the bundled recordings with MediaCodec in the background, keeps the last two), `Playback` (the
   single controller: state, sleep timer, audio focus), `PlaybackService` (mediaPlayback
   foreground service, MediaSession, notification, wake lock, becoming-noisy).
 - `data/Prefs`: DataStore.
@@ -34,16 +36,19 @@ with a sleep timer. It is the toolcrate.cc noise generator
 ## Sound rules
 - Keep every sound at `NoiseSource.TARGET_RMS`; `NoiseSourceTest` checks the colours' slopes
   (±1 dB/octave of 0, -3, -6, +3, +6) and loudness (±1 dB); `NatureSourcesTest` checks nature
-  loudness (±1.5 dB), clipping, that the sea swells, rain is steady, fire crackles and nothing
-  repeats, that nature is stereo and that it isn't hissy (little energy above 6 kHz). If you
+  loudness (±1.5 dB), clipping, that the sea swells, rain is steady and nothing repeats, that nature is stereo and that it isn't hissy (little energy above 6 kHz). If you
   touch a source, re-measure its `GAIN` (the test prints the offsets).
 - Water is made of bubbles (a decaying, rising sine per drop), not filtered noise: filtered
   noise alone sounds like static. Keep the top end soft; harshness reads as artificial.
-- **No recordings.** Every sound is synthesized live, so nothing loops and the app stays small
-  and offline. If recordings are ever added: CC0 only, bundled in the APK (never downloaded),
-  with a credits list in the app and on the site.
-- Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each sound to
-  `app/build/sounds/*.wav`.
+- Synthesize when it sounds right; record when it can't (birds, crickets, a real fire).
+  Recordings are **CC0 only**, bundled in the APK under `assets/sounds/` (never downloaded),
+  credited in `Sound` (shown in About) and on the site's FAQ. Make them with
+  `tools/prepare_recordings.py` (cut, high/low-pass, level to `TARGET_RMS`, look-ahead limit
+  peaks to 4x that, crossfade end into start, 48 kHz stereo Vorbis q3, under 2 MB each);
+  `RecordingsTest` checks they're all bundled and credited. Keep the APK small: think twice
+  before a fifth.
+- Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each synthesized sound
+  to `app/build/sounds/*.wav` (the recordings are the `.ogg` files themselves).
 - Previous/next in media controls cycle within the current category, in `Sound` order.
 - The sleep timer counts only while playing; the last `Mixer.SLEEP_FADE_MS` fades out.
 - Pause on audio-focus loss and on headphones out; resume only after a transient loss.

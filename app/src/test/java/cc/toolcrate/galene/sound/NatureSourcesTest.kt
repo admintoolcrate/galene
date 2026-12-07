@@ -12,7 +12,8 @@ import org.junit.Test
 
 class NatureSourcesTest {
     private val rate = 48_000
-    private val nature = Sound.of(Category.Nature)
+    /** The synthesized ones; recordings are checked in RecordingsTest. */
+    private val nature = Sound.of(Category.Nature).filter { it.recording == null }
 
     /** [seconds] of the left channel. */
     private fun render(sound: Sound, seconds: Int, seed: Int = 5): FloatArray = renderStereo(sound, seconds, seed).first
@@ -64,16 +65,6 @@ class NatureSourcesTest {
         assertTrue("rain should be steady (was $rain dB)", rain < 4)
     }
 
-    @Test fun fireCrackles() {
-        // Crackles are short, sharp peaks: the loudest 1 ms windows stand far above the average.
-        val x = render(Sound.Fire, 30)
-        val w = rate / 1000
-        val peaks = (0 until x.size / w).map { rms(x, it * w, (it + 1) * w) }.sortedDescending()
-        val crest = db(peaks[peaks.size / 1000] / rms(x))
-        println("fire: top 0.1% of 1 ms windows are $crest dB above average")
-        assertTrue(crest > 8)
-    }
-
     @Test fun natureSoundsNeverRepeat() {
         // Two stretches of the same sound a minute apart are unrelated: no loop.
         for (s in nature) {
@@ -100,7 +91,7 @@ class NatureSourcesTest {
     }
 
     @Test fun natureIsNotHissy() {
-        // Little energy above 6 kHz: real water, wind and fire a few metres off are soft on top.
+        // Little energy above 6 kHz: real water and wind a few metres off are soft on top.
         for (s in nature) {
             val src = s.source(rate, Random(9))
             val p = Spectrum.power({ src.step(); src.left }, n = 4096, blocks = 200)
@@ -115,17 +106,18 @@ class NatureSourcesTest {
 
     @Test fun nextAndPreviousStayInTheCategory() {
         assertEquals(Sound.Rain, Sound.Sea.next())
-        assertEquals(Sound.Sea, Sound.Fire.next())
-        assertEquals(Sound.Fire, Sound.Sea.previous())
+        assertEquals(Sound.Sea, Sound.Bubbles.next())
+        assertEquals(Sound.Bubbles, Sound.Sea.previous())
+        assertEquals(Sound.Fire, Sound.Crickets.next())
         assertEquals(Sound.White, Sound.Violet.next())
-        assertEquals(Category.Nature, Sound.fromKey("stream").category)
+        assertEquals(Sound.Bubbles, Sound.fromKey("stream")) // its name before 0.3
     }
 
     /** With -Pscreenshots=true, writes 30 s of each sound to build/sounds to listen to. */
     @Test fun writeSamples() {
         if (System.getProperty("screenshots") != "true") return
         val dir = File("build/sounds").apply { mkdirs() }
-        for (s in Sound.entries) renderStereo(s, 30).let { (l, r) -> writeWav(File(dir, "${s.key}.wav"), l, r) }
+        for (s in Sound.entries.filter { it.recording == null }) renderStereo(s, 30).let { (l, r) -> writeWav(File(dir, "${s.key}.wav"), l, r) }
     }
 
     private fun writeWav(f: File, l: FloatArray, r: FloatArray) {

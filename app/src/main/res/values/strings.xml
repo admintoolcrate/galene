@@ -35,7 +35,10 @@
     <string name="about_colours_title">The colours</string>
     <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. The little line beside each colour shows which way it leans.</string>
     <string name="about_nature_title">Nature</string>
-    <string name="about_nature">The sea, rain, wind, a stream and a fire are made in the same way. They are not recordings: they are random numbers shaped into waves, drops, gusts, ripples and crackles. So they never loop either, and each is as loud as the noise colours, so switching never jumps.</string>
+    <string name="about_nature">The sea, rain, wind and bubbles are made in the same way: random numbers shaped into waves, drops, gusts and bubbles, so they never loop either. The brook, birds, crickets and fire are recordings, carried inside the app, cleaned and joined end to start so you can\'t hear where they repeat. Every sound is as loud as the noise colours, so switching never jumps.</string>
+    <string name="about_recordings_title">Recordings</string>
+    <string name="about_recordings">The recordings were given to the public domain (CC0) by their makers on Freesound. Thank you to them.</string>
+    <string name="about_recording_credit">%1$s: “%2$s” by %3$s, %4$s</string>
     <string name="about_playing_title">How it plays</string>
     <string name="about_playing">The noise is made on your phone, live, from random numbers. It never loops or repeats, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next change the sound. It pauses by itself when headphones come out or a call comes in.</string>
     <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. Over the last twenty seconds the noise fades away. You can change the timer at any point.</string>

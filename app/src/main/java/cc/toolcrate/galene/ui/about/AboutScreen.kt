@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cc.toolcrate.galene.BuildConfig
 import cc.toolcrate.galene.R
+import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.ui.components.Gap
 import cc.toolcrate.galene.ui.components.SectionHeading
 import cc.toolcrate.galene.ui.theme.GaleneType
@@ -62,6 +63,18 @@ fun AboutScreen(onBack: () -> Unit) {
 
                 SectionHeading(stringResource(R.string.about_nature_title))
                 Paragraph(R.string.about_nature)
+
+                SectionHeading(stringResource(R.string.about_recordings_title))
+                Paragraph(R.string.about_recordings)
+                for (sound in Sound.recorded) {
+                    val r = sound.recording ?: continue
+                    Text(
+                        stringResource(R.string.about_recording_credit, sound.label, r.title, r.author, r.url.removePrefix("https://")),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
 
                 SectionHeading(stringResource(R.string.about_playing_title))
                 Paragraph(R.string.about_playing)

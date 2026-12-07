@@ -16,6 +16,7 @@ class Mixer(
     val sampleRate: Int,
     sound: Sound,
     private val random: () -> Random = { Random.Default },
+    private val clips: ClipLibrary = ClipLibrary.None,
 ) {
     private var current = Playing(sound)
     private var incoming: Playing? = null
@@ -27,7 +28,7 @@ class Mixer(
 
     /** A source and the sound it makes. */
     private inner class Playing(val sound: Sound) {
-        val source = sound.source(sampleRate, random())
+        val source = sound.source(sampleRate, random(), clips)
     }
 
     val sound: Sound get() = incoming?.sound ?: current.sound

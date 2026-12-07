@@ -90,7 +90,9 @@ These can't be done in CI:
 - Switch sounds while playing, within and across Noise and Nature: one fades into the next, at
   the same loudness.
 - Listen to each nature sound for a few minutes, on headphones and on the speaker: nothing
-  harsh, no clicks, nothing that sounds like a loop.
+  harsh, no clicks, nothing that sounds like a loop. For the recordings (brook, birds, crickets,
+  fire), listen across the loop point (about a minute and a half in): no gap or click, and a
+  first start takes under a second while it decodes.
 - TalkBack: every control is read with its name and state; largest font: nothing clipped.
 
 ## Before closed testing or production

@@ -93,7 +93,34 @@ fun SoundGlyph(sound: Sound, color: Color, modifier: Modifier = Modifier, size: 
                     cubicTo(w * 0.95f, h * 0.62f, w * 0.95f, h * 0.88f, w * 0.76f, h * 0.86f)
                 }, color, style = stroke)
             }
-            Sound.Stream -> {
+            Sound.Bubbles -> for ((x, y, r) in listOf(Triple(0.32f, 0.7f, 0.13f), Triple(0.62f, 0.5f, 0.1f), Triple(0.42f, 0.28f, 0.07f), Triple(0.7f, 0.18f, 0.05f))) {
+                drawCircle(color, r * w, Offset(x * w, y * h), style = stroke)
+            }
+            Sound.Birds -> {
+                // Two birds in flight, the far one smaller.
+                fun bird(cx: Float, cy: Float, s: Float) = Path().apply {
+                    moveTo(cx - s * w, cy * h)
+                    quadraticTo(cx - s * w * 0.5f, cy * h - s * h * 0.7f, cx, cy * h)
+                    quadraticTo(cx + s * w * 0.5f, cy * h - s * h * 0.7f, cx + s * w, cy * h)
+                }
+                drawPath(bird(w * 0.38f, 0.6f, 0.26f), color, style = stroke)
+                drawPath(bird(w * 0.74f, 0.32f, 0.15f), color, style = stroke)
+            }
+            Sound.Crickets -> {
+                // Grass at night: three blades under a crescent moon.
+                drawPath(Path().apply {
+                    moveTo(w * 0.22f, h * 0.9f); quadraticTo(w * 0.24f, h * 0.6f, w * 0.14f, h * 0.42f)
+                    moveTo(w * 0.4f, h * 0.9f); quadraticTo(w * 0.42f, h * 0.55f, w * 0.5f, h * 0.36f)
+                    moveTo(w * 0.58f, h * 0.9f); quadraticTo(w * 0.6f, h * 0.68f, w * 0.7f, h * 0.56f)
+                }, color, style = stroke)
+                drawPath(Path().apply {
+                    moveTo(w * 0.8f, h * 0.08f)
+                    cubicTo(w * 0.62f, h * 0.12f, w * 0.62f, h * 0.36f, w * 0.82f, h * 0.38f)
+                    cubicTo(w * 0.72f, h * 0.32f, w * 0.72f, h * 0.14f, w * 0.8f, h * 0.08f)
+                    close()
+                }, color, style = stroke)
+            }
+            Sound.Brook -> {
                 drawPath(wave(h * 0.3f, h * 0.08f, humps = 3), color, style = stroke)
                 drawPath(wave(h * 0.52f, h * 0.08f, humps = 3), color, style = stroke)
                 drawPath(wave(h * 0.74f, h * 0.08f, humps = 3), color, style = stroke)

@@ -6,15 +6,19 @@ import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import cc.toolcrate.galene.sound.ClipLibrary
 import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
 
 /**
- * Streams noise to the speaker. It's made live, a little at a time, so it never loops, never
- * repeats and has no seam. One [AudioTrack] and one thread exist only while there's sound;
+ * Streams sound to the speaker, made a little at a time (recordings come decoded from
+ * [clips]). One [AudioTrack] and one thread exist only while there's sound;
  * pausing and stopping fade out, then release both.
  */
-class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
+class NoiseEngine(
+    private val clips: ClipLibrary = ClipLibrary.None,
+    private val sampleRate: Int = SAMPLE_RATE,
+) {
     private val lock = Object()
     private val main = Handler(Looper.getMainLooper())
     private var mixer: Mixer? = null
@@ -36,7 +40,7 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
                 m.fadeTo(1f, fadeMs)
                 return
             }
-            val fresh = Mixer(sampleRate, sound).also { it.fadeTo(1f, fadeMs) }
+            val fresh = Mixer(sampleRate, sound, clips = clips).also { it.fadeTo(1f, fadeMs) }
             mixer = fresh
             val t = buildTrack()
             t.setVolume(volume)
@@ -129,6 +133,7 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
     }
 
     companion object {
+        /** The recordings are prepared at this rate too. */
         const val SAMPLE_RATE = 48_000
         private const val CHUNK = 1024
     }

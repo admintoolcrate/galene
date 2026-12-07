@@ -36,7 +36,7 @@ android {
         // CI numbers each build from its run (run 7 is versionCode 1007), so every upload to Play
         // is newer than the last. Builds made elsewhere use the fixed fallback.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 1000 + it } ?: 1
-        versionName = "0.2.0"
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -74,6 +74,10 @@ android {
     }
     lint {
         abortOnError = false
+    }
+    androidResources {
+        // The recordings are read straight from the APK (AssetManager.openFd), so they stay stored.
+        noCompress += "ogg"
     }
 }
 
