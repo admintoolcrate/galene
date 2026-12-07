@@ -1,0 +1,117 @@
+package cc.toolcrate.galene.playback
+
+import androidx.test.core.app.ApplicationProvider
+import cc.toolcrate.galene.sound.Mixer
+import cc.toolcrate.galene.sound.NoiseColour
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class PlaybackTest {
+    private class FakeSound : Playback.Sound {
+        val log = mutableListOf<String>()
+        var pendingDone: (() -> Unit)? = null
+        var level = -1f
+        override fun start(colour: NoiseColour, fadeMs: Int) { log += "start $colour"; pendingDone = null }
+        override fun setColour(colour: NoiseColour) { log += "colour $colour" }
+        override fun setVolume(level: Float) { this.level = level }
+        override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
+        override fun release() {}
+    }
+
+    private var now = 0L
+    private val sound = FakeSound()
+    private var serviceStarts = 0
+    // A scope whose job is never run: Playback's once-a-second loop is stepped by hand.
+    private val scope = CoroutineScope(Job().apply { cancel() })
+    private val p = Playback(
+        ApplicationProvider.getApplicationContext(), prefs = null, engine = sound,
+        ticker = { now }, scope = scope, startService = { serviceStarts++ },
+    )
+
+    @Test fun playPauseStop() {
+        p.play()
+        assertEquals(Status.Playing, p.state.value.status)
+        assertEquals("start ${NoiseColour.Default}", sound.log.last())
+        assertEquals(1, serviceStarts)
+        p.pause()
+        assertEquals(Status.Paused, p.state.value.status)
+        p.toggle()
+        assertEquals(Status.Playing, p.state.value.status)
+        p.stop()
+        assertEquals(Status.Stopped, p.state.value.status)
+        assertTrue(sound.log.last().startsWith("fade"))
+    }
+
+    @Test fun colourChangesReachTheSoundOnlyWhilePlaying() {
+        p.selectColour(NoiseColour.White)
+        assertFalse(sound.log.any { it.startsWith("colour") })
+        p.play()
+        assertEquals("start White", sound.log.last())
+        p.nextColour()
+        assertEquals(NoiseColour.Pink, p.state.value.colour)
+        assertEquals("colour Pink", sound.log.last())
+        p.previousColour()
+        assertEquals(NoiseColour.White, p.state.value.colour)
+    }
+
+    @Test fun volumeIsShapedForTheEar() {
+        p.setVolume(50)
+        assertEquals(0.25f, sound.level, 1e-6f)
+        p.setVolume(150)
+        assertEquals(100, p.state.value.volume)
+        assertEquals(1f, sound.level, 1e-6f)
+    }
+
+    @Test fun sleepTimerCountsWhilePlayingThenFadesAndStops() {
+        p.setTimer(15)
+        assertEquals(15, p.state.value.timerMinutes)
+        p.play()
+        now += 5 * 60_000; p.onTick()
+        assertEquals(10 * 60_000L, p.state.value.timerLeftMs)
+        p.pause()
+        now += 60 * 60_000 // a long pause doesn't use the timer up
+        p.play()
+        now += 10 * 60_000 - Mixer.SLEEP_FADE_MS; p.onTick()
+        assertTrue(p.state.value.fadingOut)
+        assertEquals("fade ${Mixer.SLEEP_FADE_MS}", sound.log.last())
+        sound.pendingDone!!.invoke()
+        assertEquals(Status.Stopped, p.state.value.status)
+        assertFalse(p.state.value.fadingOut)
+        assertEquals(15, p.state.value.timerMinutes) // kept for next time
+    }
+
+    @Test fun playingDuringTheFadeBringsItBack() {
+        p.setTimer(15)
+        p.play()
+        now += 15 * 60_000 - 5_000; p.onTick()
+        assertTrue(p.state.value.fadingOut)
+        val done = sound.pendingDone!!
+        p.play()
+        assertFalse(p.state.value.fadingOut)
+        assertEquals(Status.Playing, p.state.value.status)
+        assertEquals(15 * 60_000L, p.state.value.timerLeftMs)
+        done() // the old fade's callback arriving late must not stop the new session
+        assertEquals(Status.Playing, p.state.value.status)
+    }
+
+    @Test fun pauseDuringTheFadeStops() {
+        p.setTimer(15)
+        p.play()
+        now += 15 * 60_000 - 5_000; p.onTick()
+        p.pause()
+        assertEquals(Status.Stopped, p.state.value.status)
+    }
+
+    @Test fun headphonesOutPauses() {
+        p.play()
+        p.becomingNoisy()
+        assertEquals(Status.Paused, p.state.value.status)
+    }
+}

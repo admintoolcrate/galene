@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Galene</string>
+
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="next_colour">Next colour</string>
+    <string name="previous_colour">Previous colour</string>
+    <string name="back">Back</string>
+
+    <string name="status_ready">Ready</string>
+    <string name="status_playing">Playing</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_fading">Fading out</string>
+    <string name="status_stops_in">Stops in %1$s</string>
+
+    <string name="colour">Colour</string>
+    <string name="volume">Volume</string>
+    <string name="volume_percent">%1$d%%</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_minutes">%1$d min</string>
+    <string name="timer_ready">Stops %1$d minutes after you press play.</string>
+    <string name="timer_held">Timer held at %1$s while paused.</string>
+    <string name="timer_note">The timer counts only while the noise is playing. Near the end it fades out gently.</string>
+    <string name="privacy_line">No ads, no accounts. Everything stays on your phone.</string>
+
+    <string name="about">About</string>
+    <string name="about_galene">About Galene</string>
+    <string name="about_name">Galene (γαλήνη) is the ancient Greek word for a calm sea.</string>
+    <string name="about_what">Galene plays steady noise for focus, for sleep, or to soften the sounds around you. Choose a colour, set the volume, and let it run as long as you like.</string>
+    <string name="about_colours_title">The colours</string>
+    <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. The little line beside each colour shows which way it leans.</string>
+    <string name="about_playing_title">How it plays</string>
+    <string name="about_playing">The noise is made on your phone, live, from random numbers. It never loops or repeats, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next change the colour. It pauses by itself when headphones come out or a call comes in.</string>
+    <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. Over the last twenty seconds the noise fades away. You can change the timer at any point.</string>
+    <string name="about_private_title">Private</string>
+    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last colour, volume and timer.</string>
+    <string name="about_family_title">The family</string>
+    <string name="about_family">Galene is one of a small family of quiet, private tools from ToolCrate, alongside Stagira for habits, Lyceum for a daily journal, Telos for tasks and goals, and Kairos for hard moments. All free, all offline.</string>
+    <string name="about_licences_title">Licences</string>
+    <string name="about_licences">EB Garamond and Inter are used under the SIL Open Font License 1.1.</string>
+    <string name="about_version">Version %1$s</string>
+
+    <string name="channel_playing">Playing</string>
+    <string name="channel_playing_description">Controls for the noise while it plays.</string>
+</resources>
