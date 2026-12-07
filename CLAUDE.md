@@ -4,6 +4,21 @@ Galene is a free noise machine for Android: white, pink, brown, blue and violet 
 sleep or masking sound, with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
 
+## Design language (ToolCrate family)
+- One design language covers this app **and its website**: `docs/family-look.md`, the same file in
+  Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
+  change, and change it in all five repos together.
+- In short: black on white, or white on true black; Galene's own colours are its cover's, night cloth
+  `#181B21` and moonlight foil `#E6D3A3`, and nothing else. By day the accent is the cloth with foil on it, at night
+  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
+  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
+  gradients, glows, red or exclamation marks.
+- Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
+  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
+  section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+  the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+
 ## Principles (non-negotiable)
 - Free. No ads, no accounts, no analytics, no crash reporting, no tracking SDKs.
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
@@ -68,6 +83,6 @@ pause, colour crossfades, TalkBack and the largest font.
   with the README, store listing and privacy policy where they say the same thing.
 - The phone on the home page shows `docs/play-store/screenshots/` directly; when you redraw the
   store screenshots, check each slide's alt text and caption (`data-name`, `data-desc`) still fits.
-- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos,
-  Kairos and Galene; change them in all four. Preview: `cd docs && jekyll build`, then look at
+- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Stagira, Lyceum, Telos,
+  Kairos and Galene; change them in all five. Preview: `cd docs && jekyll build`, then look at
   the home page in light, dark and at phone width.
