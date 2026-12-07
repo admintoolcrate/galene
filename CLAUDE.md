@@ -44,7 +44,8 @@ with a sleep timer. It is the toolcrate.cc noise generator
   Recordings are **CC0 only**, bundled in the APK under `assets/sounds/` (never downloaded),
   credited in `Sound` (shown in About) and on the site's FAQ. Make them with
   `tools/prepare_recordings.py` (cut, high/low-pass, level to `TARGET_RMS`, look-ahead limit
-  peaks to 4x that, crossfade end into start, 48 kHz stereo Vorbis q3, under 2 MB each);
+  peaks to 4x that (sparse crackles: only near full scale, or the quiet between them
+  becomes a hiss), crossfade end into start, 48 kHz stereo Vorbis q3, under 2 MB each);
   `RecordingsTest` checks they're all bundled and credited. Keep the APK small: think twice
   before a fifth.
 - Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each synthesized sound

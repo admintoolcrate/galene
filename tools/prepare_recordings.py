@@ -16,9 +16,11 @@ TARGET_RMS = 0.14
 PEAK = 4.0  # times TARGET_RMS
 SEAM = 6.0  # seconds of crossfade at the loop point
 
-# name: (Freesound preview, start s, length s, high-pass Hz, low-pass Hz)
+# name: (Freesound preview, start s, length s, high-pass Hz, low-pass Hz[, level dB, peak ceiling])
+# Sharp, sparse sounds (crackles) keep their peaks: they're limited only near full scale. Levelled and limited like the steady sounds, the quiet
+# between crackles would be pushed up into a background hiss.
 SOUNDS = {
-    "fire": ("https://cdn.freesound.org/previews/501/501417_10869493-hq.ogg", 60, 100, 60, 8000),
+    "fire": ("https://cdn.freesound.org/previews/138/138018_464357-hq.ogg", 8, 90, 80, 10000, 0.0, 0.65),
     "birds": ("https://cdn.freesound.org/previews/573/573080_1149179-hq.ogg", 90, 100, 150, 11000),
     "crickets": ("https://cdn.freesound.org/previews/522/522299_9084007-hq.ogg", 30, 100, 300, 9000),
     "brook": ("https://cdn.freesound.org/previews/337/337614_2774517-hq.ogg", 6, 90, 60, 10000),
@@ -31,10 +33,10 @@ def pcm(path, start, length, hp, lp):
                        check=True, capture_output=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, 2).astype(np.float64)
 
-def limit(x, ceiling):
+def limit(x, ceiling, attack=2, release=80):
     """A look-ahead limiter (ffmpeg alimiter): turns peaks down smoothly instead of clipping them."""
     b = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-",
-                        "-af", f"alimiter=limit={ceiling:.4f}:attack=2:release=80:level=false:asc=1",
+                        "-af", f"alimiter=limit={ceiling:.4f}:attack={attack}:release={release}:level=false:asc={int(release > 20)}",
                         "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), check=True,
                        capture_output=True).stdout
     return np.frombuffer(b, np.float32).reshape(-1, 2).astype(np.float64)
@@ -49,18 +51,26 @@ def seamless(x):
 
 def main(out="app/src/main/assets/sounds", cache=os.path.join(tempfile.gettempdir(), "galene-recordings")):
     os.makedirs(out, exist_ok=True); os.makedirs(cache, exist_ok=True)
-    for name, (url, start, length, hp, lp) in SOUNDS.items():
+    for name, (url, start, length, hp, lp, *rest) in SOUNDS.items():
+        level_db, ceiling = rest if rest else (0.0, PEAK * TARGET_RMS)
+        target = TARGET_RMS * 10 ** (level_db / 20)
         src = os.path.join(cache, os.path.basename(url))
         if not os.path.exists(src):
             subprocess.run(["curl", "-sSfL", "-m", "600", "-o", src, url], check=True)
         x = seamless(pcm(src, start, length, hp, lp))
         x -= x.mean(0)
-        x *= TARGET_RMS / np.sqrt((x ** 2).mean())
+        x *= target / np.sqrt((x ** 2).mean())
         # Round off sharp peaks (a loud crackle, a close bird) so nothing startles and the
-        # encoder has headroom: nothing above PEAK times the average level.
-        for _ in range(3):
-            x = limit(x, PEAK * TARGET_RMS)
-            x *= TARGET_RMS / np.sqrt((x ** 2).mean())
+        # encoder has headroom.
+        if rest:
+            # Once, fast (only the crackle itself is turned down), and no levelling back up
+            # after: that would lift the quiet between crackles. So these end up a few dB
+            # under TARGET_RMS, which sparse clicks don't notice.
+            x = limit(x, ceiling, attack=0.5, release=5)
+        else:
+            for _ in range(3):
+                x = limit(x, ceiling)
+                x *= target / np.sqrt((x ** 2).mean())
         raw = os.path.join(cache, name + ".f32")
         x.astype(np.float32).tofile(raw)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", raw,
