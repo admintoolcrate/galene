@@ -36,7 +36,7 @@ android {
         // CI numbers each build from its run (run 7 is versionCode 1007), so every upload to Play
         // is newer than the last. Builds made elsewhere use the fixed fallback.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 1000 + it } ?: 1
-        versionName = "0.1.0"
+        versionName = "0.2.0"
     }
 
     signingConfigs {
@@ -87,6 +87,7 @@ tasks.withType<Test>().configureEach {
     val screenshots = providers.gradleProperty("screenshots").getOrElse("false")
     systemProperty("screenshots", screenshots)
     if (screenshots != "true") exclude("**/screenshots/**")
+    testLogging { showStandardStreams = true }
     maxHeapSize = "3g"
     // Robolectric fetches Android's runtime jars itself; use the same Maven Central mirror.
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")

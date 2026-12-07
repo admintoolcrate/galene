@@ -60,6 +60,9 @@ fun AboutScreen(onBack: () -> Unit) {
                 SectionHeading(stringResource(R.string.about_colours_title))
                 Paragraph(R.string.about_colours)
 
+                SectionHeading(stringResource(R.string.about_nature_title))
+                Paragraph(R.string.about_nature)
+
                 SectionHeading(stringResource(R.string.about_playing_title))
                 Paragraph(R.string.about_playing)
 

@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 /**
  * Keeps the noise going with the screen locked or another app open, and gives it the usual
  * media controls: the notification, the lock screen, headphone and car buttons. Previous and
- * next switch colour. It exists only while something is playing or paused.
+ * next switch sound. It exists only while something is playing or paused.
  */
 class PlaybackService : Service() {
     private val scope = MainScope()
@@ -58,8 +58,8 @@ class PlaybackService : Service() {
                 override fun onPlay() = playback.play()
                 override fun onPause() = playback.pause()
                 override fun onStop() = playback.stop()
-                override fun onSkipToNext() = playback.nextColour()
-                override fun onSkipToPrevious() = playback.previousColour()
+                override fun onSkipToNext() = playback.nextSound()
+                override fun onSkipToPrevious() = playback.previousSound()
                 override fun onCustomAction(action: String, extras: android.os.Bundle?) {
                     if (action == ACTION_STOP) playback.stop()
                 }
@@ -76,8 +76,8 @@ class PlaybackService : Service() {
             ACTION_PLAY -> playback.play()
             ACTION_PAUSE -> playback.pause()
             ACTION_STOP -> playback.stop()
-            ACTION_NEXT -> playback.nextColour()
-            ACTION_PREVIOUS -> playback.previousColour()
+            ACTION_NEXT -> playback.nextSound()
+            ACTION_PREVIOUS -> playback.previousSound()
         }
         if (playback.state.value.status == Status.Stopped) finish()
         return START_NOT_STICKY
@@ -116,7 +116,7 @@ class PlaybackService : Service() {
 
         session.setMetadata(
             MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, state.colour.label)
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, state.sound.label)
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getString(R.string.app_name))
                 .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, subtitle(state))
                 .build(),
@@ -175,7 +175,7 @@ class PlaybackService : Service() {
         val playing = state.status == Status.Playing && !state.fadingOut
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(state.colour.label)
+            .setContentTitle(state.sound.label)
             .setContentText(subtitle(state))
             .setContentIntent(openApp())
             .setDeleteIntent(command(ACTION_STOP))
@@ -185,13 +185,13 @@ class PlaybackService : Service() {
             .setOngoing(state.status == Status.Playing)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
-            .addAction(R.drawable.ic_previous, getString(R.string.previous_colour), command(ACTION_PREVIOUS))
+            .addAction(R.drawable.ic_previous, getString(R.string.previous_sound), command(ACTION_PREVIOUS))
             .addAction(
                 if (playing) R.drawable.ic_pause else R.drawable.ic_play,
                 getString(if (playing) R.string.pause else R.string.play),
                 command(if (playing) ACTION_PAUSE else ACTION_PLAY),
             )
-            .addAction(R.drawable.ic_next, getString(R.string.next_colour), command(ACTION_NEXT))
+            .addAction(R.drawable.ic_next, getString(R.string.next_sound), command(ACTION_NEXT))
             .addAction(R.drawable.ic_stop, getString(R.string.stop), command(ACTION_STOP))
             .setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle()

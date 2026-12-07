@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import cc.toolcrate.galene.sound.Mixer
-import cc.toolcrate.galene.sound.NoiseColour
+import cc.toolcrate.galene.sound.Sound
 
 /**
  * Streams noise to the speaker. It's made live, a little at a time, so it never loops, never
@@ -26,17 +26,17 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
 
     val isRunning: Boolean get() = running
 
-    /** Start (or keep going) with [colour], fading in over [fadeMs]. */
-    fun start(colour: NoiseColour, fadeMs: Int = Mixer.FADE_MS) {
+    /** Start (or keep going) with [sound], fading in over [fadeMs]. */
+    fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS) {
         synchronized(lock) {
             onSilent = null
             val m = mixer
             if (running && m != null) {
-                m.setColour(colour)
+                m.setSound(sound)
                 m.fadeTo(1f, fadeMs)
                 return
             }
-            val fresh = Mixer(sampleRate, colour).also { it.fadeTo(1f, fadeMs) }
+            val fresh = Mixer(sampleRate, sound).also { it.fadeTo(1f, fadeMs) }
             mixer = fresh
             val t = buildTrack()
             t.setVolume(volume)
@@ -47,8 +47,8 @@ class NoiseEngine(private val sampleRate: Int = SAMPLE_RATE) {
         }
     }
 
-    fun setColour(colour: NoiseColour) {
-        synchronized(lock) { mixer?.setColour(colour) }
+    fun setSound(sound: Sound) {
+        synchronized(lock) { mixer?.setSound(sound) }
     }
 
     /** Speaker level, 0..1 (already shaped for the ear by the caller). Takes effect at once. */

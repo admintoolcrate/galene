@@ -6,25 +6,32 @@ sleep", "treats tinnitus", "clinically"). Say what the app does.
 **App name** (max 30): `Galene – Calm Noise` (family format, docs/family-look.md)
 
 **Short description** (max 80):
-`Steady noise for focus and sleep. Free, no ads, no accounts, no internet.`
+`Noise and nature sounds for focus and sleep. Free, no ads, no internet.`
 
 **Full description** (max 4000):
 
-> Galene plays steady noise for focus, for sleep, or to soften the sounds around you. Choose a
-> colour, set the volume and, if you like, a sleep timer. Then put the phone down.
+> Galene plays steady noise and the sounds of nature, for focus, for sleep, or to soften the
+> sounds around you. Choose a sound, set the volume and, if you like, a sleep timer. Then put
+> the phone down.
 >
 > **Five colours**
-> White, pink, brown, blue and violet noise, all at the same loudness. Brown is a deep rumble,
-> pink is like steady rain, white is an even hiss; blue and violet are brighter. Switch any
-> time, and one fades into the next.
+> White, pink, brown, blue and violet noise. Brown is a deep rumble, pink is like steady rain,
+> white is an even hiss; blue and violet are brighter.
+>
+> **Five sounds of nature**
+> The sea, rain, wind, a stream and a fire. They aren't recordings: they're shaped from noise
+> as they play, into waves that build and break, drops, gusts, ripples and crackles.
+>
+> Every sound is set to the same loudness, so switching never jumps, and one fades into the
+> next.
 >
 > **No loop, no seam**
-> The noise is made live on your phone from random numbers. It never repeats, so there is no
-> join to listen for.
+> Every sound is made live on your phone from random numbers. It never repeats, so there is
+> no join to listen for.
 >
 > **Plays with the screen off**
 > It keeps going while the phone is locked or another app is open. Play, pause and stop are in
-> the notification and on the lock screen, where previous and next change the colour. It pauses
+> the notification and on the lock screen, where previous and next change the sound. It pauses
 > when headphones come out or a call comes in.
 >
 > **A gentle sleep timer**

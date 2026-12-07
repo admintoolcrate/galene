@@ -1,0 +1,116 @@
+package cc.toolcrate.galene.sound
+
+import java.io.File
+import java.io.RandomAccessFile
+import kotlin.math.abs
+import kotlin.math.log10
+import kotlin.math.sqrt
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NatureSourcesTest {
+    private val rate = 48_000
+    private val nature = Sound.of(Category.Nature)
+
+    private fun render(sound: Sound, seconds: Int, seed: Int = 5): FloatArray {
+        val src = sound.source(rate, Random(seed))
+        repeat(rate) { src.next() } // settle
+        return FloatArray(rate * seconds) { src.next() }
+    }
+
+    private fun rms(x: FloatArray, from: Int = 0, to: Int = x.size): Double {
+        var s = 0.0
+        for (i in from until to) s += x[i] * x[i]
+        return sqrt(s / (to - from))
+    }
+
+    private fun db(v: Double) = 20 * log10(v)
+
+    @Test fun natureSoundsAreAsLoudAsTheNoise() {
+        val target = db(NoiseSource.TARGET_RMS.toDouble())
+        val report = nature.associateWith { db(rms(render(it, 60))) - target }
+        println("Nature loudness against the noise colours (dB): $report")
+        report.forEach { (s, off) -> assertTrue("$s is ${"%.1f".format(off)} dB off", abs(off) < 1.5) }
+    }
+
+    @Test fun samplesStayInRangeAndRarelyClip() {
+        for (s in nature) {
+            val x = render(s, 20)
+            val clipped = x.count { abs(it) >= 0.999f }
+            println("$s clipped $clipped"); assertTrue("$s clipped $clipped times", clipped < x.size / 5_000)
+            assertTrue(x.all { it in -1f..1f && !it.isNaN() })
+        }
+    }
+
+    /** Spread (dB) between the quietest and loudest of its one-second stretches. */
+    private fun swell(x: FloatArray, windowMs: Int = 1000): Double {
+        val w = rate * windowMs / 1000
+        val levels = (0 until x.size / w).map { db(rms(x, it * w, (it + 1) * w)) }
+        return levels.max() - levels.min()
+    }
+
+    @Test fun theSeaRisesAndFallsButRainStaysSteady() {
+        val sea = swell(render(Sound.Sea, 60))
+        val rain = swell(render(Sound.Rain, 60))
+        println("swell: sea $sea dB, rain $rain dB")
+        assertTrue("sea should swell (was $sea dB)", sea > 8)
+        assertTrue("rain should be steady (was $rain dB)", rain < 4)
+    }
+
+    @Test fun fireCrackles() {
+        // Crackles are short, sharp peaks: the loudest 1 ms windows stand far above the average.
+        val x = render(Sound.Fire, 30)
+        val w = rate / 1000
+        val peaks = (0 until x.size / w).map { rms(x, it * w, (it + 1) * w) }.sortedDescending()
+        val crest = db(peaks[peaks.size / 1000] / rms(x))
+        println("fire: top 0.1% of 1 ms windows are $crest dB above average")
+        assertTrue(crest > 8)
+    }
+
+    @Test fun natureSoundsNeverRepeat() {
+        // Two stretches of the same sound a minute apart are unrelated: no loop.
+        for (s in nature) {
+            val x = render(s, 70)
+            val a = x.copyOfRange(rate * 2, rate * 4)
+            val b = x.copyOfRange(rate * 62, rate * 64)
+            var dot = 0.0
+            for (i in a.indices) dot += a[i] * b[i]
+            val corr = dot / (rms(a) * rms(b) * a.size)
+            assertTrue("$s repeats? correlation $corr", abs(corr) < 0.1)
+        }
+    }
+
+    @Test fun nextAndPreviousStayInTheCategory() {
+        assertEquals(Sound.Rain, Sound.Sea.next())
+        assertEquals(Sound.Sea, Sound.Fire.next())
+        assertEquals(Sound.Fire, Sound.Sea.previous())
+        assertEquals(Sound.White, Sound.Violet.next())
+        assertEquals(Category.Nature, Sound.fromKey("stream").category)
+    }
+
+    /** With -Pscreenshots=true, writes 30 s of each sound to build/sounds to listen to. */
+    @Test fun writeSamples() {
+        if (System.getProperty("screenshots") != "true") return
+        val dir = File("build/sounds").apply { mkdirs() }
+        for (s in Sound.entries) writeWav(File(dir, "${s.key}.wav"), render(s, 30))
+    }
+
+    private fun writeWav(f: File, x: FloatArray) {
+        RandomAccessFile(f, "rw").use { out ->
+            out.setLength(0)
+            fun i32(v: Int) = out.write(byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte()))
+            fun i16(v: Int) = out.write(byteArrayOf(v.toByte(), (v shr 8).toByte()))
+            out.writeBytes("RIFF"); i32(36 + x.size * 2); out.writeBytes("WAVEfmt ")
+            i32(16); i16(1); i16(1); i32(rate); i32(rate * 2); i16(2); i16(16)
+            out.writeBytes("data"); i32(x.size * 2)
+            val buf = ByteArray(x.size * 2)
+            for (i in x.indices) {
+                val v = (x[i].coerceIn(-1f, 1f) * 32767).toInt()
+                buf[2 * i] = v.toByte(); buf[2 * i + 1] = (v shr 8).toByte()
+            }
+            out.write(buf)
+        }
+    }
+}

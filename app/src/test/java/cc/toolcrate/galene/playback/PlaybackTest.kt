@@ -2,7 +2,7 @@ package cc.toolcrate.galene.playback
 
 import androidx.test.core.app.ApplicationProvider
 import cc.toolcrate.galene.sound.Mixer
-import cc.toolcrate.galene.sound.NoiseColour
+import cc.toolcrate.galene.sound.Sound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import org.junit.Assert.assertEquals
@@ -14,12 +14,12 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class PlaybackTest {
-    private class FakeSound : Playback.Sound {
+    private class FakeSound : Playback.Output {
         val log = mutableListOf<String>()
         var pendingDone: (() -> Unit)? = null
         var level = -1f
-        override fun start(colour: NoiseColour, fadeMs: Int) { log += "start $colour"; pendingDone = null }
-        override fun setColour(colour: NoiseColour) { log += "colour $colour" }
+        override fun start(sound: Sound, fadeMs: Int) { log += "start $sound"; pendingDone = null }
+        override fun setSound(sound: Sound) { log += "sound $sound" }
         override fun setVolume(level: Float) { this.level = level }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
         override fun release() {}
@@ -38,7 +38,7 @@ class PlaybackTest {
     @Test fun playPauseStop() {
         p.play()
         assertEquals(Status.Playing, p.state.value.status)
-        assertEquals("start ${NoiseColour.Default}", sound.log.last())
+        assertEquals("start ${Sound.Default}", sound.log.last())
         assertEquals(1, serviceStarts)
         p.pause()
         assertEquals(Status.Paused, p.state.value.status)
@@ -50,15 +50,15 @@ class PlaybackTest {
     }
 
     @Test fun colourChangesReachTheSoundOnlyWhilePlaying() {
-        p.selectColour(NoiseColour.White)
-        assertFalse(sound.log.any { it.startsWith("colour") })
+        p.selectSound(Sound.White)
+        assertFalse(sound.log.any { it.startsWith("sound") })
         p.play()
         assertEquals("start White", sound.log.last())
-        p.nextColour()
-        assertEquals(NoiseColour.Pink, p.state.value.colour)
-        assertEquals("colour Pink", sound.log.last())
-        p.previousColour()
-        assertEquals(NoiseColour.White, p.state.value.colour)
+        p.nextSound()
+        assertEquals(Sound.Pink, p.state.value.sound)
+        assertEquals("sound Pink", sound.log.last())
+        p.previousSound()
+        assertEquals(Sound.White, p.state.value.sound)
     }
 
     @Test fun volumeIsShapedForTheEar() {

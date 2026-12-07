@@ -13,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import cc.toolcrate.galene.sound.Sound
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,8 +42,8 @@ fun Hairline(modifier: Modifier = Modifier) =
 fun Gap(height: Dp) = Spacer(Modifier.height(height))
 
 /**
- * How a colour's power changes with pitch, as a line: flat for white, falling for pink and
- * brown, rising for blue and violet. A shape cue, so colours are never told apart by name alone.
+ * How a sound's power changes with pitch, as a line: flat for white, falling for pink and
+ * brown, rising for blue and violet. A shape cue, so sounds are never told apart by name alone.
  */
 @Composable
 fun SlopeGlyph(slopeDbPerOctave: Int, color: Color, modifier: Modifier = Modifier, size: Dp = 28.dp) {
@@ -52,5 +56,67 @@ fun SlopeGlyph(slopeDbPerOctave: Int, color: Color, modifier: Modifier = Modifie
         val mid = h / 2
         drawLine(color, Offset(w * 0.1f, mid + rise), Offset(w * 0.9f, mid - rise), stroke, StrokeCap.Round)
         drawLine(color.copy(alpha = 0.35f), Offset(w * 0.1f, h * 0.9f), Offset(w * 0.9f, h * 0.9f), 1.dp.toPx())
+    }
+}
+
+/** The small mark beside each sound: a slope for noise colours, a line drawing for nature. */
+@Composable
+fun SoundGlyph(sound: Sound, color: Color, modifier: Modifier = Modifier, size: Dp = 28.dp) {
+    sound.slopeDbPerOctave?.let { SlopeGlyph(it, color, modifier, size); return }
+    Canvas(modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        fun wave(y: Float, amp: Float, x0: Float = 0.1f, x1: Float = 0.9f, humps: Int = 2) = Path().apply {
+            val step = (x1 - x0) * w / (humps * 2)
+            moveTo(x0 * w, y)
+            for (i in 0 until humps * 2) {
+                val sx = x0 * w + i * step
+                quadraticTo(sx + step / 2, y + if (i % 2 == 0) -amp else amp, sx + step, y)
+            }
+        }
+        when (sound) {
+            Sound.Sea -> {
+                drawPath(wave(h * 0.42f, h * 0.16f), color, style = stroke)
+                drawPath(wave(h * 0.72f, h * 0.12f, 0.25f, 0.75f, 1), color, style = stroke)
+            }
+            Sound.Rain -> for ((x, y) in listOf(0.25f to 0.2f, 0.55f to 0.1f, 0.4f to 0.55f, 0.72f to 0.48f, 0.2f to 0.7f)) {
+                drawLine(color, Offset(x * w + w * 0.08f, y * h), Offset(x * w, y * h + h * 0.22f), 2.dp.toPx(), StrokeCap.Round)
+            }
+            Sound.Wind -> {
+                drawPath(Path().apply {
+                    moveTo(w * 0.1f, h * 0.38f); lineTo(w * 0.62f, h * 0.38f)
+                    cubicTo(w * 0.85f, h * 0.38f, w * 0.85f, h * 0.12f, w * 0.68f, h * 0.14f)
+                }, color, style = stroke)
+                drawPath(Path().apply {
+                    moveTo(w * 0.1f, h * 0.62f); lineTo(w * 0.72f, h * 0.62f)
+                    cubicTo(w * 0.95f, h * 0.62f, w * 0.95f, h * 0.88f, w * 0.76f, h * 0.86f)
+                }, color, style = stroke)
+            }
+            Sound.Stream -> {
+                drawPath(wave(h * 0.3f, h * 0.08f, humps = 3), color, style = stroke)
+                drawPath(wave(h * 0.52f, h * 0.08f, humps = 3), color, style = stroke)
+                drawPath(wave(h * 0.74f, h * 0.08f, humps = 3), color, style = stroke)
+            }
+            Sound.Fire -> {
+                // A flame leaning a little, with a smaller tongue inside it.
+                drawPath(Path().apply {
+                    moveTo(w * 0.55f, h * 0.08f)
+                    cubicTo(w * 0.58f, h * 0.3f, w * 0.82f, h * 0.4f, w * 0.8f, h * 0.64f)
+                    cubicTo(w * 0.78f, h * 0.86f, w * 0.62f, h * 0.92f, w * 0.5f, h * 0.92f)
+                    cubicTo(w * 0.36f, h * 0.92f, w * 0.2f, h * 0.84f, w * 0.2f, h * 0.64f)
+                    cubicTo(w * 0.2f, h * 0.5f, w * 0.3f, h * 0.42f, w * 0.34f, h * 0.32f)
+                    cubicTo(w * 0.38f, h * 0.42f, w * 0.42f, h * 0.46f, w * 0.46f, h * 0.48f)
+                    cubicTo(w * 0.44f, h * 0.32f, w * 0.48f, h * 0.18f, w * 0.55f, h * 0.08f)
+                    close()
+                }, color, style = stroke)
+                drawPath(Path().apply {
+                    moveTo(w * 0.5f, h * 0.9f)
+                    cubicTo(w * 0.38f, h * 0.88f, w * 0.38f, h * 0.72f, w * 0.52f, h * 0.6f)
+                    cubicTo(w * 0.62f, h * 0.72f, w * 0.62f, h * 0.88f, w * 0.5f, h * 0.9f)
+                }, color, style = stroke)
+            }
+            else -> {}
+        }
     }
 }

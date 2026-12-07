@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat
 import cc.toolcrate.galene.data.Prefs
 import cc.toolcrate.galene.data.Settings
 import cc.toolcrate.galene.sound.Mixer
-import cc.toolcrate.galene.sound.NoiseColour
+import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.sound.Ticker
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +29,7 @@ enum class Status { Stopped, Playing, Paused }
 
 data class PlayerState(
     val status: Status = Status.Stopped,
-    val colour: NoiseColour = NoiseColour.Default,
+    val sound: Sound = Sound.Default,
     /** 0..100, as the slider shows it. */
     val volume: Int = Settings.DEFAULT_VOLUME,
     /** The sleep timer's length; 0 is off. */
@@ -48,15 +48,15 @@ data class PlayerState(
 class Playback(
     private val context: Context,
     private val prefs: Prefs?,
-    private val engine: Sound = EngineSound(NoiseEngine()),
+    private val engine: Output = EngineSound(NoiseEngine()),
     private val ticker: Ticker = Ticker { SystemClock.elapsedRealtime() },
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     private val startService: (Context) -> Unit = ::startPlaybackService,
 ) {
     /** What [Playback] needs from the audio side; tests swap in a fake. */
-    interface Sound {
-        fun start(colour: NoiseColour, fadeMs: Int = Mixer.FADE_MS)
-        fun setColour(colour: NoiseColour)
+    interface Output {
+        fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS)
+        fun setSound(sound: Sound)
         fun setVolume(level: Float)
         fun fadeOutAndStop(fadeMs: Int = Mixer.FADE_MS, done: () -> Unit = {})
         fun release()
@@ -79,7 +79,7 @@ class Playback(
             if (!loaded) {
                 loaded = true
                 timer.set(s.timerMinutes, ticker.now())
-                _state.update { it.copy(colour = s.colour, volume = s.volume, timerMinutes = s.timerMinutes) }
+                _state.update { it.copy(sound = s.sound, volume = s.volume, timerMinutes = s.timerMinutes) }
                 engine.setVolume(shaped(s.volume))
             }
         }
@@ -93,7 +93,7 @@ class Playback(
         resumeOnFocus = false
         if (st.status == Status.Stopped) timer.set(st.timerMinutes, ticker.now())
         if (st.fadingOut) timer.set(st.timerMinutes, ticker.now()) // play again: a fresh timer
-        engine.start(st.colour)
+        engine.start(st.sound)
         timer.resume(ticker.now())
         _state.update { it.copy(status = Status.Playing, fadingOut = false) }
         refreshTimer()
@@ -124,15 +124,15 @@ class Playback(
 
     fun toggle() = if (_state.value.status == Status.Playing && !_state.value.fadingOut) pause() else play()
 
-    fun selectColour(colour: NoiseColour) {
+    fun selectSound(sound: Sound) {
         loaded = true
-        _state.update { it.copy(colour = colour) }
-        if (_state.value.status == Status.Playing) engine.setColour(colour)
+        _state.update { it.copy(sound = sound) }
+        if (_state.value.status == Status.Playing) engine.setSound(sound)
         save()
     }
 
-    fun nextColour() = selectColour(_state.value.colour.next())
-    fun previousColour() = selectColour(_state.value.colour.previous())
+    fun nextSound() = selectSound(_state.value.sound.next())
+    fun previousSound() = selectSound(_state.value.sound.previous())
 
     fun setVolume(volume: Int) {
         loaded = true
@@ -152,7 +152,7 @@ class Playback(
         _state.update { it.copy(timerMinutes = timer.minutes) }
         if (st.fadingOut) {
             // A new choice during the sleep fade: bring the noise back and start again.
-            engine.start(st.colour)
+            engine.start(st.sound)
             _state.update { it.copy(fadingOut = false) }
         }
         refreshTimer()
@@ -195,7 +195,7 @@ class Playback(
     private fun save() {
         val p = prefs ?: return
         val st = _state.value
-        scope.launch { p.save(Settings(st.colour, st.volume, st.timerMinutes)) }
+        scope.launch { p.save(Settings(st.sound, st.volume, st.timerMinutes)) }
     }
 
     // Audio focus: another app's sound (a call, a video) pauses Galene; a short interruption
@@ -256,9 +256,9 @@ class Playback(
     }
 }
 
-private class EngineSound(private val e: NoiseEngine) : Playback.Sound {
-    override fun start(colour: NoiseColour, fadeMs: Int) = e.start(colour, fadeMs)
-    override fun setColour(colour: NoiseColour) = e.setColour(colour)
+private class EngineSound(private val e: NoiseEngine) : Playback.Output {
+    override fun start(sound: Sound, fadeMs: Int) = e.start(sound, fadeMs)
+    override fun setSound(sound: Sound) = e.setSound(sound)
     override fun setVolume(level: Float) = e.setVolume(level)
     override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) = e.fadeOutAndStop(fadeMs, done)
     override fun release() = e.release()

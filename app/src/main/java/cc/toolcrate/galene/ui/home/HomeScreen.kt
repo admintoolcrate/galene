@@ -27,6 +27,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -39,6 +43,11 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -51,20 +60,21 @@ import androidx.compose.ui.unit.dp
 import cc.toolcrate.galene.R
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
-import cc.toolcrate.galene.sound.NoiseColour
+import cc.toolcrate.galene.sound.Category
+import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.sound.formatDuration
 import cc.toolcrate.galene.ui.components.Gap
 import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
-import cc.toolcrate.galene.ui.components.SlopeGlyph
+import cc.toolcrate.galene.ui.components.SoundGlyph
 import cc.toolcrate.galene.ui.theme.GaleneType
 import cc.toolcrate.galene.ui.theme.capped
 
 class HomeActions(
     val toggle: () -> Unit = {},
     val stop: () -> Unit = {},
-    val selectColour: (NoiseColour) -> Unit = {},
+    val selectSound: (Sound) -> Unit = {},
     val setVolume: (Int) -> Unit = {},
     val volumeSettled: () -> Unit = {},
     val setTimer: (Int) -> Unit = {},
@@ -90,8 +100,13 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
             }
             Gap(20.dp)
             NowCard(state, actions)
-            SectionHeading(stringResource(R.string.colour))
-            ColourList(state.colour, actions.selectColour)
+            Gap(32.dp)
+            var tab by rememberSaveable { mutableStateOf(state.sound.category) }
+            // When the sound changes from elsewhere (the notification), show its tab.
+            LaunchedEffect(state.sound.category) { tab = state.sound.category }
+            CategorySwitch(tab) { tab = it }
+            Gap(12.dp)
+            SoundList(tab, state.sound, actions.selectSound)
             SectionHeading(stringResource(R.string.volume))
             VolumeRow(state.volume, actions)
             SectionHeading(stringResource(R.string.sleep_timer))
@@ -130,10 +145,10 @@ private fun NowCard(state: PlayerState, actions: HomeActions) {
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             Gap(8.dp)
-            Text(state.colour.label, style = GaleneType.nowPlaying.capped())
+            Text(state.sound.label, style = GaleneType.nowPlaying.capped())
             Gap(4.dp)
             Text(
-                state.colour.description,
+                state.sound.description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -190,10 +205,38 @@ private fun timerLine(state: PlayerState): String? = when {
     else -> stringResource(R.string.status_stops_in, formatDuration(state.timerLeftMs))
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ColourList(selected: NoiseColour, onSelect: (NoiseColour) -> Unit) {
+private fun CategorySwitch(selected: Category, onSelect: (Category) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Category.entries.forEachIndexed { i, c ->
+            SegmentedButton(
+                selected = c == selected,
+                onClick = { onSelect(c) },
+                shape = SegmentedButtonDefaults.itemShape(i, Category.entries.size),
+                icon = {},
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                    inactiveContainerColor = MaterialTheme.colorScheme.background,
+                    activeBorderColor = MaterialTheme.colorScheme.primary,
+                    inactiveBorderColor = MaterialTheme.colorScheme.outline,
+                ),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(if (c == Category.Noise) R.string.noise else R.string.nature),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SoundList(category: Category, selected: Sound, onSelect: (Sound) -> Unit) {
     Column(Modifier.selectableGroup()) {
-        NoiseColour.entries.forEach { c ->
+        Sound.of(category).forEach { c ->
             val on = c == selected
             Row(
                 Modifier
@@ -207,7 +250,7 @@ private fun ColourList(selected: NoiseColour, onSelect: (NoiseColour) -> Unit) {
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SlopeGlyph(c.slopeDbPerOctave, MaterialTheme.colorScheme.onSurface)
+                SoundGlyph(c, MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(c.label, style = MaterialTheme.typography.titleMedium)

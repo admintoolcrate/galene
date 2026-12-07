@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
-import cc.toolcrate.galene.sound.NoiseColour
+import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.ui.about.AboutScreen
 import cc.toolcrate.galene.ui.home.HomeActions
 import cc.toolcrate.galene.ui.home.HomeScreen
@@ -43,7 +43,7 @@ internal fun shoot(
 }
 
 internal val playing = PlayerState(
-    status = Status.Playing, colour = NoiseColour.Brown, volume = 60, timerMinutes = 30, timerLeftMs = 28 * 60_000L + 14_000,
+    status = Status.Playing, sound = Sound.Brown, volume = 60, timerMinutes = 30, timerLeftMs = 28 * 60_000L + 14_000,
 )
 
 /**
@@ -66,10 +66,12 @@ class Screenshots {
     @Test fun dark() { RuntimeEnvironment.setQualifiers("+night"); set("dark") }
     @Test fun big() { RuntimeEnvironment.setFontScale(2f); set("big") }
 
-    @Test fun stopped() = shoot(rule, dir, "light-home-ready", { HomeScreen(PlayerState(colour = NoiseColour.Pink), HomeActions()) })
+    @Test fun stopped() = shoot(rule, dir, "light-home-ready", { HomeScreen(PlayerState(sound = Sound.Pink), HomeActions()) })
     @Test fun paused() = shoot(rule, dir, "light-home-paused", {
         HomeScreen(playing.copy(status = Status.Paused, timerLeftMs = 12 * 60_000L), HomeActions())
     })
+    @Test fun nature() = shoot(rule, dir, "light-home-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) })
+    @Test fun natureDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-home-nature", { HomeScreen(playing.copy(sound = Sound.Fire), HomeActions()) }) }
     @Test fun about() = shoot(rule, dir, "light-about", { AboutScreen {} })
     @Test fun aboutDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-about", { AboutScreen {} }) }
 }
@@ -87,12 +89,15 @@ class StoreScreenshots {
     private val dir = "build/store-screenshots"
 
     @Test fun s1() = shoot(rule, dir, "1-playing", { HomeScreen(playing, HomeActions()) })
-    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(colour = NoiseColour.Pink), HomeActions()) }) {
+    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(sound = Sound.Pink), HomeActions()) }) {
         rule.onNodeWithText("Violet noise").performScrollTo()
     }
-    @Test fun s3() = shoot(rule, dir, "3-timer", { HomeScreen(playing, HomeActions()) }) {
+    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) }) {
+        rule.onNodeWithText("Fire").performScrollTo()
+    }
+    @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }) {
         rule.onNodeWithText("No ads, no accounts. Everything stays on your phone.").performScrollTo()
     }
-    @Test fun s4() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "4-night", { HomeScreen(playing, HomeActions()) }) }
-    @Test fun s5() = shoot(rule, dir, "5-about", { AboutScreen {} })
+    @Test fun s5() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "5-night", { HomeScreen(playing.copy(sound = Sound.Rain), HomeActions()) }) }
+    @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
 }

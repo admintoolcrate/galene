@@ -3,18 +3,20 @@ package cc.toolcrate.galene.sound
 import kotlin.random.Random
 
 /**
- * Endless noise of one colour, made sample by sample from random numbers. The filters are the
+ * Endless noise of one sound, made sample by sample from random numbers. The filters are the
  * same ones toolcrate.cc's noise generator uses (Paul Kellet's pink filter, a leaky integrator
  * for brown, a first difference for blue and violet). [gain] evens out loudness, so switching
- * colour doesn't jump: every colour comes out at about the same RMS level ([TARGET_RMS]).
+ * sound doesn't jump: every sound comes out at about the same RMS level ([TARGET_RMS]).
  */
-class NoiseSource(val colour: NoiseColour, private val random: Random = Random.Default) {
+class NoiseSource(val sound: Sound, private val random: Random = Random.Default) : Source {
+    init { require(sound.category == Category.Noise) { "$sound is not a noise colour" } }
+
     private var b0 = 0f; private var b1 = 0f; private var b2 = 0f; private var b3 = 0f
     private var b4 = 0f; private var b5 = 0f; private var b6 = 0f
     private var prevPink = 0f
     private var prevWhite = 0f
     private var brown = 0f
-    private val gain = GAINS.getValue(colour)
+    private val gain = GAINS.getValue(sound)
 
     private fun white(): Float = random.nextFloat() * 2f - 1f
 
@@ -31,27 +33,28 @@ class NoiseSource(val colour: NoiseColour, private val random: Random = Random.D
     }
 
     /** One sample, roughly in -1..1 (clamped there). */
-    fun next(): Float {
+    override fun next(): Float {
         val w = white()
-        val raw = when (colour) {
-            NoiseColour.White -> w
-            NoiseColour.Pink -> pink(w)
-            NoiseColour.Blue -> {
+        val raw = when (sound) {
+            Sound.White -> w
+            Sound.Pink -> pink(w)
+            Sound.Blue -> {
                 // Differencing shifts the slope by +6 dB/octave: pink (-3) becomes blue (+3).
                 val p = pink(w)
                 val d = p - prevPink
                 prevPink = p
                 d
             }
-            NoiseColour.Brown -> {
+            Sound.Brown -> {
                 brown = (brown + 0.02f * w) / 1.02f
                 brown
             }
-            NoiseColour.Violet -> {
+            Sound.Violet -> {
                 val d = w - prevWhite
                 prevWhite = w
                 d
             }
+            else -> 0f
         }
         return (raw * gain).coerceIn(-1f, 1f)
     }
@@ -67,11 +70,11 @@ class NoiseSource(val colour: NoiseColour, private val random: Random = Random.D
         // Measured RMS of each raw filter output (NoiseSourceTest checks they still hold):
         // white 0.577, pink 1.755, brown 0.0573, blue 1.047 (pink differenced), violet 0.816.
         private val GAINS = mapOf(
-            NoiseColour.White to TARGET_RMS / 0.5774f,
-            NoiseColour.Pink to TARGET_RMS / 1.755f,
-            NoiseColour.Brown to TARGET_RMS / 0.0573f,
-            NoiseColour.Blue to TARGET_RMS / 1.047f,
-            NoiseColour.Violet to TARGET_RMS / 0.8165f,
+            Sound.White to TARGET_RMS / 0.5774f,
+            Sound.Pink to TARGET_RMS / 1.755f,
+            Sound.Brown to TARGET_RMS / 0.0573f,
+            Sound.Blue to TARGET_RMS / 1.047f,
+            Sound.Violet to TARGET_RMS / 0.8165f,
         )
     }
 }

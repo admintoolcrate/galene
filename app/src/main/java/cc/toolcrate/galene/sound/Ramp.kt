@@ -2,7 +2,7 @@ package cc.toolcrate.galene.sound
 
 /**
  * A gain that moves in a straight line to a target over a number of samples. Every start,
- * pause, stop and colour change goes through one, so the sound never clicks.
+ * pause, stop and sound change goes through one, so the sound never clicks.
  */
 class Ramp(initial: Float = 0f) {
     var value: Float = initial
