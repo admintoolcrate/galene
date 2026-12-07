@@ -6,7 +6,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Makes the stream: the current colour, an equal-power crossfade when the colour changes,
+ * Makes the stream: the current sound, an equal-power crossfade when the sound changes,
  * and an overall fade [envelope] for starting, pausing, stopping and the sleep timer's end.
  * Pure Kotlin, so tests can listen to exactly what the speaker would get.
  *
@@ -14,18 +14,24 @@ import kotlin.random.Random
  */
 class Mixer(
     val sampleRate: Int,
-    colour: NoiseColour,
+    sound: Sound,
     private val random: () -> Random = { Random.Default },
+    private val clips: ClipLibrary = ClipLibrary.None,
 ) {
-    private var current = NoiseSource(colour, random())
-    private var incoming: NoiseSource? = null
+    private var current = Playing(sound)
+    private var incoming: Playing? = null
     private var xfadeAt = 0
     private var xfadeLength = 0
 
     /** Overall gain, 0..1. Starts silent; call [fadeTo] to bring it in. */
     val envelope = Ramp(0f)
 
-    val colour: NoiseColour get() = incoming?.colour ?: current.colour
+    /** A source and the sound it makes. */
+    private inner class Playing(val sound: Sound) {
+        val source = sound.source(sampleRate, random(), clips)
+    }
+
+    val sound: Sound get() = incoming?.sound ?: current.sound
 
     /** Silent and staying silent: safe to stop the audio output. */
     val isSilent: Boolean get() = envelope.value == 0f && !envelope.isMoving
@@ -34,34 +40,41 @@ class Mixer(
 
     fun fadeTo(target: Float, ms: Int) = envelope.moveTo(target.coerceIn(0f, 1f), samples(ms))
 
-    /** Switch colour by crossfading over [ms]. Switching again mid-crossfade starts from the newer one. */
-    fun setColour(next: NoiseColour, ms: Int = CROSSFADE_MS) {
-        if (next == colour) return
+    /** Switch sound by crossfading over [ms]. Switching again mid-crossfade starts from the newer one. */
+    fun setSound(next: Sound, ms: Int = CROSSFADE_MS) {
+        if (next == sound) return
         incoming?.let { current = it } // a crossfade in progress: jump to its target
         if (isSilent) {
-            current = NoiseSource(next, random()); incoming = null; return
+            current = Playing(next); incoming = null; return
         }
-        incoming = NoiseSource(next, random())
+        incoming = Playing(next)
         xfadeAt = 0
         xfadeLength = samples(ms).coerceAtLeast(1)
     }
 
-    fun render(out: FloatArray, count: Int = out.size) {
-        for (i in 0 until count) {
+    /** Fill [out] with [frames] stereo frames, interleaved left, right. */
+    fun render(out: FloatArray, frames: Int = out.size / 2) {
+        for (i in 0 until frames) {
+            val cur = current.source
+            cur.step()
+            var l = cur.left
+            var r = cur.right
             val inc = incoming
-            val s = if (inc == null) {
-                current.next()
-            } else {
-                // Unrelated noises crossfaded with sin/cos keep a steady power (sin² + cos² = 1).
+            if (inc != null) {
+                // Unrelated sounds crossfaded with sin/cos keep a steady power (sin² + cos² = 1).
                 val t = xfadeAt.toFloat() / xfadeLength
                 val a = (PI / 2 * t).toFloat()
-                val v = current.next() * cos(a) + inc.next() * sin(a)
+                val fo = cos(a); val fi = sin(a)
+                inc.source.step()
+                l = l * fo + inc.source.left * fi
+                r = r * fo + inc.source.right * fi
                 if (++xfadeAt >= xfadeLength) {
                     current = inc; incoming = null
                 }
-                v
             }
-            out[i] = s * envelope.next()
+            val g = envelope.next()
+            out[2 * i] = l * g
+            out[2 * i + 1] = r * g
         }
     }
 

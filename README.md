@@ -1,11 +1,14 @@
 # Galene
 
-Steady noise for focus and sleep. A free noise machine for Android, in the ToolCrate family
+Steady noise and nature sounds for focus and sleep. A free noise machine for Android, in the ToolCrate family
 with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
 
-- Five colours of noise (white, pink, brown, blue, violet), made live on the phone so they never
-  loop, all at the same loudness, crossfading when you switch.
-- Plays with the screen locked; play, pause, stop and colour in the notification and on the lock
+- Five colours of noise (white, pink, brown, blue, violet) and eight sounds of nature. Sea, rain,
+  wind and bubbles are made live on the phone from random numbers, so they never loop; brook,
+  birds, crickets and fire are CC0 recordings from Freesound, bundled and looped without a seam
+  (`tools/prepare_recordings.py`; credits in the app's About). Every sound at the same loudness,
+  crossfading when you switch.
+- Plays with the screen locked; play, pause, stop and next sound in the notification and on the lock
   screen. Pauses when headphones come out or a call comes in.
 - A sleep timer (15 to 90 minutes) that counts only while playing and fades out at the end.
 - No ads, no accounts. Everything stays on your phone. No internet permission at all.

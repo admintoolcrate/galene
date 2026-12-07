@@ -63,7 +63,7 @@ val ScreenTitle = TextStyle(fontFamily = Garamond, fontSize = 30.sp, lineHeight 
 
 /** Garamond sizes for Galene's display moments. */
 object GaleneType {
-    /** The colour that's on, large, at the top of the screen. */
+    /** The sound that's on, large, at the top of the screen. */
     val nowPlaying = TextStyle(fontFamily = Garamond, fontSize = 44.sp, lineHeight = 50.sp)
     /** The app's name on the home screen. */
     val name = TextStyle(fontFamily = Garamond, fontSize = 34.sp, lineHeight = 38.sp)

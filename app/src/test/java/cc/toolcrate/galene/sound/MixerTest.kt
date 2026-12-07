@@ -12,9 +12,14 @@ import org.junit.Test
 class MixerTest {
     private val rate = 48_000
     private var seed = 1
-    private fun mixer(c: NoiseColour = NoiseColour.Pink) = Mixer(rate, c) { Random(seed++) }
+    private fun mixer(c: Sound = Sound.Pink) = Mixer(rate, c, random = { Random(seed++) })
 
-    private fun render(m: Mixer, ms: Int): FloatArray = FloatArray(m.samples(ms)).also { m.render(it) }
+    /** Renders [ms] of stereo and returns the left channel. */
+    private fun render(m: Mixer, ms: Int): FloatArray {
+        val frames = m.samples(ms)
+        val st = FloatArray(frames * 2).also { m.render(it) }
+        return FloatArray(frames) { st[2 * it] }
+    }
 
     private fun rmsDb(x: FloatArray, from: Int, to: Int): Double {
         var s = 0.0
@@ -46,11 +51,11 @@ class MixerTest {
     }
 
     @Test fun colourChangeCrossfadesWithoutADipOrJump() {
-        val m = mixer(NoiseColour.White)
+        val m = mixer(Sound.White)
         m.fadeTo(1f, 0)
         render(m, 500)
-        m.setColour(NoiseColour.Brown)
-        assertEquals(NoiseColour.Brown, m.colour)
+        m.setSound(Sound.Brown)
+        assertEquals(Sound.Brown, m.sound)
         val out = render(m, Mixer.CROSSFADE_MS + 200)
         val win = m.samples(100)
         val levels = (0 until out.size / win).map { rmsDb(out, it * win, (it + 1) * win) }
@@ -59,20 +64,20 @@ class MixerTest {
     }
 
     @Test fun colourChangeWhileSilentIsImmediate() {
-        val m = mixer(NoiseColour.White)
-        m.setColour(NoiseColour.Violet)
-        assertEquals(NoiseColour.Violet, m.colour)
-        m.setColour(NoiseColour.Violet) // no-op
-        assertEquals(NoiseColour.Violet, m.colour)
+        val m = mixer(Sound.White)
+        m.setSound(Sound.Violet)
+        assertEquals(Sound.Violet, m.sound)
+        m.setSound(Sound.Violet) // no-op
+        assertEquals(Sound.Violet, m.sound)
     }
 
     @Test fun rapidColourChangesLandOnTheLast() {
-        val m = mixer(NoiseColour.White)
+        val m = mixer(Sound.White)
         m.fadeTo(1f, 0)
-        m.setColour(NoiseColour.Pink)
+        m.setSound(Sound.Pink)
         render(m, 100)
-        m.setColour(NoiseColour.Blue)
+        m.setSound(Sound.Blue)
         render(m, Mixer.CROSSFADE_MS + 10)
-        assertEquals(NoiseColour.Blue, m.colour)
+        assertEquals(Sound.Blue, m.sound)
     }
 }

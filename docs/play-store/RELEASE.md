@@ -82,11 +82,17 @@ also carries the policy:
 These can't be done in CI:
 
 - Play brown noise, lock the phone, wait ten minutes: it is still playing, with no gaps or clicks.
-- Pause, play, stop and previous/next from the notification and from the lock screen.
+- Pause, play, stop and previous/next from the notification and from the lock screen (next
+  stays within Noise or Nature).
 - Pull headphones out while it plays: it pauses. Take a phone call: it pauses, then resumes.
 - Set a 15 minute timer, pause halfway for a while, resume: it stops 15 minutes of playing after
   it started, fading out over the last twenty seconds.
-- Switch colours while playing: one fades into the next, at the same loudness.
+- Switch sounds while playing, within and across Noise and Nature: one fades into the next, at
+  the same loudness.
+- Listen to each nature sound for a few minutes, on headphones and on the speaker: nothing
+  harsh, no clicks, nothing that sounds like a loop. For the recordings (brook, birds, crickets,
+  fire), listen across the loop point (about a minute and a half in): no gap or click, and a
+  first start takes under a second while it decodes.
 - TalkBack: every control is read with its name and state; largest font: nothing clipped.
 
 ## Before closed testing or production

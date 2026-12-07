@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
         val actions = HomeActions(
             toggle = playback::toggle,
             stop = playback::stop,
-            selectColour = playback::selectColour,
+            selectSound = playback::selectSound,
             setVolume = playback::setVolume,
             volumeSettled = playback::volumeSettled,
             setTimer = playback::setTimer,
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     AboutScreen(onBack = { about = false })
                 } else {
                     HomeScreen(state, HomeActions(
-                        toggle = actions.toggle, stop = actions.stop, selectColour = actions.selectColour,
+                        toggle = actions.toggle, stop = actions.stop, selectSound = actions.selectSound,
                         setVolume = actions.setVolume, volumeSettled = actions.volumeSettled,
                         setTimer = actions.setTimer, openAbout = { about = true },
                     ))

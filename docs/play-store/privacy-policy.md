@@ -10,7 +10,7 @@ redirect_from:
 
 *Last updated: 7 December 2026*
 
-Galene is a free app that plays steady noise for focus and sleep. It is made by ToolCrate.
+Galene is a free app that plays steady noise and nature sounds for focus and sleep. It is made by ToolCrate.
 This policy explains what happens to your information. The short version: **Galene collects
 nothing, sends nothing, and has no internet access at all.**
 
@@ -19,7 +19,7 @@ nothing, sends nothing, and has no internet access at all.**
 Galene stores three settings **only on your phone**, in the app's private storage, so it starts
 the way you left it:
 
-- the noise colour you last chose;
+- the sound you last chose;
 - the volume you set;
 - the sleep timer length you chose.
 

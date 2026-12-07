@@ -1,7 +1,8 @@
 # Galene: working conventions
 
-Galene is a free noise machine for Android: white, pink, brown, blue and violet noise for focus,
-sleep or masking sound, with a sleep timer. It is the toolcrate.cc noise generator
+Galene is a free noise machine for Android: white, pink, brown, blue and violet noise, and
+nature sounds (sea, rain, wind and bubbles synthesized; brook, birds, crickets and fire recorded), for focus, sleep or masking sound,
+with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
 
 ## Design language (ToolCrate family)
@@ -24,17 +25,22 @@ sleep or masking sound, with a sleep timer. It is the toolcrate.cc noise generat
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
   `java.net`, sockets or WebViews appear in `src/main`. Don't add a feature that needs them.
 - No microphone, ever. Galene only plays sound.
-- Stores only the last colour, volume and timer (`data/Prefs`). `allowBackup` stays false.
-- Nothing that startles: every start, pause, stop and colour change fades (`sound/Mixer`).
+- Stores only the last sound, volume and timer (`data/Prefs`). `allowBackup` stays false.
+- Nothing that startles: every start, pause, stop and sound change fades (`sound/Mixer`).
   No sudden sounds, no alarms, no red, no exclamation marks.
 - No health claims ("improves sleep", "treats tinnitus"). Say what it does, not what it cures.
 - No gamification: no streaks, no "hours listened", no badges.
 
 ## Layout (`app/src/main/java/cc/toolcrate/galene/`)
-- `sound/`: pure Kotlin, no Android imports, always unit-tested. `NoiseColour`, `NoiseSource`
-  (the filters, same as the web tool, with per-colour gains for equal loudness), `Ramp`, `Mixer`
-  (crossfades and fades), `SleepTimer` (counts only while playing), `formatDuration`.
-- `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `Playback` (the
+- `sound/`: pure Kotlin, no Android imports, always unit-tested. `Sound` (every sound, in two
+  `Category`s, Noise and Nature), `NoiseSource` (the colour filters, same as the web tool),
+  `NatureSources` (sea, rain, wind, bubbles, in stereo, built from `Dsp`: `Svf`, `OnePole`,
+  `Drift`, `Bubbles` for water, `Ticks` for drops), `Recordings` (`Recording` credits, `Clip`,
+  `LoopSource`),
+  `Ramp`, `Mixer` (crossfades and fades), `SleepTimer` (counts only while playing),
+  `formatDuration`.
+- `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `AssetClips`
+  (decodes the bundled recordings with MediaCodec in the background, keeps the last two), `Playback` (the
   single controller: state, sleep timer, audio focus), `PlaybackService` (mediaPlayback
   foreground service, MediaSession, notification, wake lock, becoming-noisy).
 - `data/Prefs`: DataStore.
@@ -43,9 +49,22 @@ sleep or masking sound, with a sleep timer. It is the toolcrate.cc noise generat
 - No Hilt, no Room, no navigation library: the app is small, keep it that way.
 
 ## Sound rules
-- Keep every colour at `NoiseSource.TARGET_RMS`; `NoiseSourceTest` checks slope (±1 dB/octave of
-  0, -3, -6, +3, +6) and loudness (±1 dB). If you touch a filter, re-measure its gain.
-- Previous/next in media controls cycle colours in `NoiseColour` order.
+- Keep every sound at `NoiseSource.TARGET_RMS`; `NoiseSourceTest` checks the colours' slopes
+  (±1 dB/octave of 0, -3, -6, +3, +6) and loudness (±1 dB); `NatureSourcesTest` checks nature
+  loudness (±1.5 dB), clipping, that the sea swells, rain is steady and nothing repeats, that nature is stereo and that it isn't hissy (little energy above 6 kHz). If you
+  touch a source, re-measure its `GAIN` (the test prints the offsets).
+- Water is made of bubbles (a decaying, rising sine per drop), not filtered noise: filtered
+  noise alone sounds like static. Keep the top end soft; harshness reads as artificial.
+- Synthesize when it sounds right; record when it can't (birds, crickets, a real fire).
+  Recordings are **CC0 only**, bundled in the APK under `assets/sounds/` (never downloaded),
+  credited in `Sound` (shown in About) and on the site's FAQ. Make them with
+  `tools/prepare_recordings.py` (cut, high/low-pass, level to `TARGET_RMS`, look-ahead limit
+  peaks to 4x that, crossfade end into start, 48 kHz stereo Vorbis q3, under 2 MB each);
+  `RecordingsTest` checks they're all bundled and credited. Keep the APK small: think twice
+  before a fifth.
+- Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each synthesized sound
+  to `app/build/sounds/*.wav` (the recordings are the `.ogg` files themselves).
+- Previous/next in media controls cycle within the current category, in `Sound` order.
 - The sleep timer counts only while playing; the last `Mixer.SLEEP_FADE_MS` fades out.
 - Pause on audio-focus loss and on headphones out; resume only after a transient loss.
 
@@ -54,7 +73,7 @@ Galene follows the ToolCrate family look shared with Stagira, Lyceum, Telos and 
 **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
 Palette in `ui/theme/Color.kt` (black on white, true black at night; the cover's night cloth #181B21
 by day and moonlight foil #E6D3A3 at night as the accent), EB Garamond only for display moments (the name, the playing
-colour, passages, `ScreenTitle`), Inter for everything else, 24 dp cards, pill buttons, hairlines.
+sound, passages, `ScreenTitle`), Inter for everything else, 24 dp cards, pill buttons, hairlines.
 Mark: a low moon over a level sea line. Play icon and feature graphic:
 `python3 tools/family_graphics.py Galene "THE NOISE MACHINE" "Steady noise for focus and sleep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
 
@@ -72,7 +91,7 @@ Mark: a low moon over a level sea line. Play icon and feature graphic:
 ## Testing on a device (can't be done in CI)
 See `docs/play-store/RELEASE.md` ("On-device checks"): long playback with the screen locked,
 notification and lock-screen controls, headphones out, a phone call, the sleep timer across a
-pause, colour crossfades, TalkBack and the largest font.
+pause, sound crossfades, TalkBack and the largest font.
 
 ## Website (galene.toolcrate.cc)
 - `docs/` is the public website, served by GitHub Pages from `main` (`docs/CNAME`). It is Jekyll:

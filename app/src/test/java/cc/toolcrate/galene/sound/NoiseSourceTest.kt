@@ -12,19 +12,19 @@ class NoiseSourceTest {
     private val rate = 48_000
     private val bands = listOf(250.0, 500.0, 1000.0, 2000.0, 4000.0)
 
-    private fun slopeOf(c: NoiseColour): Double {
+    private fun slopeOf(c: Sound): Double {
         val src = NoiseSource(c, Random(7))
         return Spectrum.slope(Spectrum.power(src::next), rate, bands)
     }
 
     @Test fun eachColourHasItsSlope() {
-        for (c in NoiseColour.entries) {
+        for (c in Sound.of(Category.Noise)) {
             val s = slopeOf(c)
-            assertEquals("$c slope was $s dB/octave", c.slopeDbPerOctave.toDouble(), s, 1.0)
+            assertEquals("$c slope was $s dB/octave", c.slopeDbPerOctave!!.toDouble(), s, 1.0)
         }
     }
 
-    private fun rmsDb(c: NoiseColour): Double {
+    private fun rmsDb(c: Sound): Double {
         val src = NoiseSource(c, Random(3))
         repeat(rate) { src.next() }
         var sum = 0.0
@@ -35,14 +35,14 @@ class NoiseSourceTest {
 
     @Test fun coloursAreEquallyLoud() {
         val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble())
-        for (c in NoiseColour.entries) {
+        for (c in Sound.of(Category.Noise)) {
             val db = rmsDb(c)
             assertTrue("$c is ${db - target} dB off", abs(db - target) < 1.0)
         }
     }
 
     @Test fun samplesStayInRangeAndRarelyClip() {
-        for (c in NoiseColour.entries) {
+        for (c in Sound.of(Category.Noise)) {
             val src = NoiseSource(c, Random(11))
             var clipped = 0
             val n = rate * 10
@@ -56,13 +56,13 @@ class NoiseSourceTest {
     }
 
     @Test fun cyclingVisitsEveryColourAndReturns() {
-        var c = NoiseColour.White
-        val seen = mutableSetOf<NoiseColour>()
-        repeat(NoiseColour.entries.size) { seen += c; c = c.next() }
-        assertEquals(NoiseColour.entries.toSet(), seen)
-        assertEquals(NoiseColour.White, c)
-        assertEquals(NoiseColour.Violet, NoiseColour.White.previous())
-        assertEquals(NoiseColour.Default, NoiseColour.fromKey("nonsense"))
-        assertEquals(NoiseColour.Pink, NoiseColour.fromKey("pink"))
+        var c = Sound.White
+        val seen = mutableSetOf<Sound>()
+        repeat(Sound.of(Category.Noise).size) { seen += c; c = c.next() }
+        assertEquals(Sound.of(Category.Noise).toSet(), seen)
+        assertEquals(Sound.White, c)
+        assertEquals(Sound.Violet, Sound.White.previous())
+        assertEquals(Sound.Default, Sound.fromKey("nonsense"))
+        assertEquals(Sound.Pink, Sound.fromKey("pink"))
     }
 }

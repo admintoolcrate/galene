@@ -16,7 +16,7 @@ Uninstall **Galene** (long-press its icon → **Uninstall**), or go to Android
 
 ## What gets deleted
 
-- The last noise colour you chose
+- The last sound you chose
 - The volume you set
 - The sleep timer length you chose
 
