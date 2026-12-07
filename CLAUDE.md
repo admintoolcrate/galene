@@ -37,7 +37,8 @@ sleep or masking sound, with a sleep timer. It is the toolcrate.cc noise generat
 ## Look
 Galene follows the ToolCrate family look shared with Stagira, Lyceum, Telos and Kairos:
 **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
-Mono palette (`ui/theme/Color.kt`), EB Garamond only for display moments (the name, the playing
+Palette in `ui/theme/Color.kt` (black on white, true black at night; the cover's night cloth #181B21
+by day and moonlight foil #E6D3A3 at night as the accent), EB Garamond only for display moments (the name, the playing
 colour, passages, `ScreenTitle`), Inter for everything else, 24 dp cards, pill buttons, hairlines.
 Mark: a low moon over a level sea line. Play icon and feature graphic:
 `python3 tools/family_graphics.py Galene "THE NOISE MACHINE" "Steady noise for focus and sleep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`

@@ -1,5 +1,6 @@
 package cc.toolcrate.galene.ui.home
 
+import cc.toolcrate.galene.ui.components.AccentRule
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,6 +89,7 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                     Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.about_galene))
                 }
             }
+            AccentRule(Modifier.width(28.dp), strong = true)
             Gap(20.dp)
             NowCard(state, actions)
             SectionHeading(stringResource(R.string.colour))
@@ -124,7 +126,7 @@ private fun NowCard(state: PlayerState, actions: HomeActions) {
     ) {
         Column(Modifier.padding(24.dp)) {
             Text(
-                statusLabel(state).uppercase(),
+                statusLabel(state),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
