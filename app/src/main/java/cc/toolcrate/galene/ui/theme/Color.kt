@@ -24,14 +24,15 @@ object Mono {
 
     // Dark (true black)
     val NightPage = Color(0xFF000000)
-    val NightCard = Color(0xFF0E0E0E)
+    val NightCard = Color(0xFF0E0E0D)
     val NightRaised = Color(0xFF171717)
     val NightHigh = Color(0xFF121212)
     val NightTint = Color(0xFF181B21)
-    val NightInk = Color(0xFFFFFFFF)
-    val NightMuted = Color(0xFF9A9A9A)
+    // Softer at night: a warm off-white, and the foil mixed a fifth toward the cloth.
+    val NightInk = Color(0xFFEBE8E3)
+    val NightMuted = Color(0xFF8F8C87)
     val NightLine = Color(0xFF3A3A3A)
-    val NightHairline = Color(0xFF1C1C1C)
-    val NightAccent = Color(0xFFE6D3A3)
+    val NightHairline = Color(0xFF1D1C1A)
+    val NightAccent = Color(0xFFBDAE89)
     val NightOnAccent = Color(0xFF181B21)
 }

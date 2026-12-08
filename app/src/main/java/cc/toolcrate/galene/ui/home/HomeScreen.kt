@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -85,22 +87,23 @@ class HomeActions(
 @Composable
 fun HomeScreen(state: PlayerState, actions: HomeActions) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+      Column(Modifier.fillMaxSize()) {
+        // Galene opens under its cover, a slim band of its cloth behind the status bar
+        // (docs/family-look.md, "The cover").
+        cc.toolcrate.galene.ui.components.CoverBand(cc.toolcrate.galene.ui.components.GaleneCover) {
+            IconButton(onClick = actions.openAbout) {
+                Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.about_galene))
+            }
+        }
         Column(
             Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp),
         ) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_name), style = GaleneType.name.capped(), modifier = Modifier.weight(1f))
-                IconButton(onClick = actions.openAbout) {
-                    Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.about_galene))
-                }
-            }
-            AccentRule(Modifier.width(28.dp), strong = true)
-            Gap(20.dp)
+            Gap(24.dp)
             NowCard(state, actions)
             Gap(32.dp)
             var tab by rememberSaveable { mutableStateOf(state.sound.category) }
@@ -128,6 +131,7 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+      }
     }
 }
 
