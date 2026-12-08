@@ -48,7 +48,7 @@ enum class Sound(
     ),
     Fire(
         "fire", "Fire", "A wood fire crackling in the hearth.", Category.Nature,
-        recording = Recording("fire.ogg", "Burning Fireplace", "visionear", "https://freesound.org/s/501417/"),
+        recording = Recording("fire.ogg", "fireplace", "martats", "https://freesound.org/s/138018/"),
     ),
     Bubbles("bubbles", "Bubbles", "Small bubbles rising through water.", Category.Nature);
 
