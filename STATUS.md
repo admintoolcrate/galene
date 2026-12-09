@@ -57,13 +57,9 @@ Last updated: 9 December 2026, version 0.4.0.
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Redraw the store screenshots** after the design merges. The review screenshots (home,
-   settings, widget, about; light, dark, 2x font) were drawn and looked at on 9 December; the
-   store slides in `docs/play-store/screenshots/` are still the old ones. Consider a slide for
-   Settings or the widget.
-   - Run `./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.screenshots.*'`.
-   - Copy the store slides to `docs/play-store/screenshots/` and check the captions and alt text
-     in `docs/index.html`.
+2. **Store graphics.** The store slides were redrawn and copied to `docs/play-store/screenshots/`
+   on 9 December (captions checked). Still to do:
+   - Perhaps a slide for Settings or the widget (add it to `StoreScreenshots` and `index.html`).
    - Remake the Play icon and feature graphic with `tools/family_graphics.py` (the command is in
      `CLAUDE.md`).
 3. **Fire loudness.** Keeping its crackles clean (no squashing) leaves it about 8 dB under the
