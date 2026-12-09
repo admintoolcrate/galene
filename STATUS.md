@@ -57,11 +57,9 @@ Last updated: 9 December 2026, version 0.4.0.
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics.** The store slides were redrawn and copied to `docs/play-store/screenshots/`
-   on 9 December (captions checked). Still to do:
-   - Perhaps a slide for Settings or the widget (add it to `StoreScreenshots` and `index.html`).
-   - Remake the Play icon and feature graphic with `tools/family_graphics.py` (the command is in
-     `CLAUDE.md`).
+2. **Store graphics** are current as of 9 December: the slides were redrawn (captions checked) and
+   `tools/family_graphics.py` reproduces the committed icon and feature graphic. Perhaps add a
+   slide for Settings or the widget (`StoreScreenshots` and `index.html`).
 3. **Fire loudness.** Keeping its crackles clean (no squashing) leaves it about 8 dB under the
    others on average. Ask the owner to listen. If it's too quiet, find a denser recording or
    change its line in `prepare_recordings.py`. The candidates already measured, cleanest first:
