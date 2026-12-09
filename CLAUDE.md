@@ -5,6 +5,8 @@ nature sounds (sea, rain, wind and bubbles synthesized; brook, birds, crickets a
 with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
 
+Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work lands.
+
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
