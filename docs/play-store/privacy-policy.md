@@ -16,12 +16,14 @@ nothing, sends nothing, and has no internet access at all.**
 
 ## What Galene keeps, and where
 
-Galene stores three settings **only on your phone**, in the app's private storage, so it starts
+Galene stores a few settings **only on your phone**, in the app's private storage, so it starts
 the way you left it:
 
 - the sound you last chose;
 - the volume you set;
-- the sleep timer length you chose.
+- the sleep timer length you chose;
+- how it looks: Light or Dark, whether its cover shows on opening, and how transparent its
+  home-screen widget is.
 
 There are no accounts. Galene has no servers, and we (the developer) never receive anything.
 These settings are excluded from Android's own cloud backup and device-to-device transfer.

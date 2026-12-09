@@ -19,6 +19,8 @@ Uninstall **Galene** (long-press its icon → **Uninstall**), or go to Android
 - The last sound you chose
 - The volume you set
 - The sleep timer length you chose
+- Your appearance settings: Light or Dark, whether the cover shows on opening, and how
+  transparent the widget is
 
 That is all Galene stores. It records no sound, keeps no history, and has no analytics,
 no crash reports and no other copies anywhere.

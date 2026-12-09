@@ -35,6 +35,12 @@ class PlaybackTest {
         ticker = { now }, scope = scope, startService = { serviceStarts++ },
     )
 
+    @Test fun withNothingToLoadWhenLoadedRunsAtOnce() {
+        var ran = false
+        p.whenLoaded { ran = true }
+        assertTrue(ran)
+    }
+
     @Test fun playPauseStop() {
         p.play()
         assertEquals(Status.Playing, p.state.value.status)

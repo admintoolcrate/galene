@@ -7,6 +7,12 @@ with a sleep timer. It is the toolcrate.cc noise generator
 
 Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work lands.
 
+## Documentation (keep it current, in the same commit as the change)
+- **`ARCHITECTURE.md`**: how the app and the website are built (packages, flows, what's stored,
+  the widget, tests, the site's files). Its last table says which docs a kind of change touches.
+- **`docs/guide.md`** (galene.toolcrate.cc/guide/): the guide for people using Galene, every
+  screen, setting and control. Plain words, the same voice as the site.
+
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
@@ -27,7 +33,8 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
   `java.net`, sockets or WebViews appear in `src/main`. Don't add a feature that needs them.
 - No microphone, ever. Galene only plays sound.
-- Stores only the last sound, volume and timer (`data/Prefs`). `allowBackup` stays false.
+- Stores only the last sound, volume and timer, and the Appearance settings (theme, cover on
+  opening, widget transparency) (`data/Prefs`). `allowBackup` stays false.
 - Nothing that startles: every start, pause, stop and sound change fades (`sound/Mixer`).
   No sudden sounds, no alarms, no red, no exclamation marks.
 - No health claims ("improves sleep", "treats tinnitus"). Say what it does, not what it cures.
@@ -45,9 +52,11 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   (decodes the bundled recordings with MediaCodec in the background, keeps the last two), `Playback` (the
   single controller: state, sleep timer, audio focus), `PlaybackService` (mediaPlayback
   foreground service, MediaSession, notification, wake lock, becoming-noisy).
-- `data/Prefs`: DataStore.
-- `ui/`: theme (family look), `home/HomeScreen`, `about/AboutScreen`. Screens are stateless:
-  `PlayerState` in, `HomeActions` out.
+- `data/Prefs`: DataStore (`Settings` for what's playing, `Appearance` for the settings page).
+- `widget/NoiseWidget`: the home-screen widget (RemoteViews): the sound, its status, Play/Pause.
+- `ui/`: theme (family look), `home/HomeScreen`, `settings/SettingsScreen`, `about/AboutScreen`.
+  Screens are stateless: state in, `HomeActions` / `SettingsActions` out. `MainActivity` holds
+  the page and wraps it in `CoverGate`.
 - No Hilt, no Room, no navigation library: the app is small, keep it that way.
 
 ## Sound rules
@@ -100,6 +109,7 @@ pause, sound crossfades, TalkBack and the largest font.
 - `docs/` is the public website, served by GitHub Pages from `main` (`docs/CNAME`). It is Jekyll:
   `index.html` (home), `support.html`, `404.html`, the privacy policy and delete-your-data pages,
   all in `_layouts/default.html`; names, links and the family list live in `docs/_config.yml`.
+- `guide.md` is the user guide; keep it matching the app.
 - **Keep it true to the app.** When a change adds, removes or renames something a person would
   notice, update the home page's features, steps, FAQ or private panel in the same change, along
   with the README, store listing and privacy policy where they say the same thing.

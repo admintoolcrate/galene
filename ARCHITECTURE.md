@@ -1,0 +1,158 @@
+# How Galene is built
+
+The technical documentation for the app and its website. Rules and conventions are in
+`CLAUDE.md`, where things stand is in `STATUS.md`, and the guide for people using Galene is
+`docs/guide.md` (galene.toolcrate.cc/guide/). **Keep this file up to date:** when a change adds,
+moves or removes a part described here, change this file in the same commit.
+
+## The app at a glance
+
+```
+            screen (MainActivity, Compose)      notification / lock screen      widget
+                        │                          (PlaybackService)          (NoiseWidget)
+                        └──────────────┬───────────────────┴─────────────────────┘
+                                       ▼
+                         Playback: the one controller (state, timer, audio focus)
+                                       │
+                          NoiseEngine: one AudioTrack + one thread
+                                       │
+            sound/: Mixer ← Sound.source() ← NoiseSource / NatureSources / LoopSource(AssetClips)
+```
+
+- One `Playback` per process, made lazily by `GaleneApp`. Everything that can start, pause or
+  change the sound goes through it, so the screen, the notification, the lock screen, headphone
+  buttons, audio focus and the widget can never disagree.
+- `PlayerState` (a `StateFlow`) is what everything draws from. Screens are stateless: state in,
+  an actions object out (`HomeActions`, `SettingsActions`).
+- Kotlin, Jetpack Compose (Material 3), DataStore, AndroidX Media (`MediaSessionCompat`).
+  Min SDK 26, target 36. No Hilt, no Room, no navigation library, no network.
+
+## Packages (`app/src/main/java/cc/toolcrate/galene/`)
+
+### `sound/`: the sound itself, pure Kotlin
+
+No Android imports, so every part is unit-tested on the JVM.
+
+| File | What it does |
+|---|---|
+| `Sound.kt` | Every sound, in two `Category`s (Noise, Nature), with its label, line, key (stored in prefs) and, for recordings, its `Recording` credit. `next()`/`previous()` cycle within a category. `fromKey("stream")` gives Bubbles (renamed in 0.3.0). |
+| `NoiseSource.kt` | The five colours: white, then filters for -3, -6, +3 and +6 dB/octave, the same as the toolcrate.cc noise generator. `TARGET_RMS` is the loudness every sound is set to. |
+| `NatureSources.kt` | Sea, rain, wind and bubbles, in stereo, built from `Dsp.kt` (`Svf`, `OnePole`, `Drift`, `Bubbles`, `Ticks`). Each has a measured `GAIN`. |
+| `Recordings.kt` | `Recording` (credit), `Clip` (decoded PCM), `ClipLibrary`, and `LoopSource`, which plays a clip from a random point and loops it. |
+| `Mixer.kt`, `Ramp.kt` | Crossfades between sounds and fades on start, pause and stop (`FADE_MS`), and the long sleep fade (`SLEEP_FADE_MS`). |
+| `SleepTimer.kt` | The timer: `Choices` (0, 15, 30, 45, 60, 90 min); counts only while running. |
+| `Clock.kt`, `Format.kt` | A `Ticker` for tests; `formatDuration`. |
+
+### `playback/`: Android audio
+
+| File | What it does |
+|---|---|
+| `Playback.kt` | The controller: `play`, `pause`, `stop`, `toggle`, `selectSound`, `setVolume`, `setTimer`; the sleep timer tick; audio focus (pause on loss, resume after a transient loss); saving to `Prefs`. `whenLoaded` runs a command only after the last sound has been read, so a press from the widget after the app was killed plays the last sound, not the default. |
+| `NoiseEngine.kt` | One stereo 48 kHz `AudioTrack` and one thread, only while sounding. |
+| `AssetClips.kt` | Decodes the bundled `.ogg` recordings with MediaCodec in the background and keeps the last two. |
+| `PlaybackService.kt` | The `mediaPlayback` foreground service: media session, notification (Previous, Play/Pause, Next, Stop), wake lock while playing, headphones-out. Lives only while playing or paused. Commands arrive as intents (`ACTION_PLAY`, `ACTION_PAUSE`, `ACTION_TOGGLE`, `ACTION_STOP`, `ACTION_NEXT`, `ACTION_PREVIOUS`). |
+
+### `data/Prefs.kt`: what's stored
+
+One DataStore file, `galene`, in the app's private storage (`allowBackup` is false):
+
+| Key | Type | Meaning |
+|---|---|---|
+| `sound` | string | the last `Sound.key` |
+| `volume` | int | 0..100 |
+| `timer_minutes` | int | one of `SleepTimer.Choices` |
+| `theme` | string | `light` or `dark`; absent = follow the phone |
+| `cover_on_opening` | bool | absent = on |
+| `widget_transparency` | int | 0..100, steps of 10 |
+
+`Settings` holds the first three (saved by `Playback`); `Appearance` the rest, read as a flow
+(`Prefs.appearance`) and written by the settings page. Adding a key means updating the privacy
+policy, the delete-your-data page, the site's privacy panel, the guide and this table.
+
+### `widget/NoiseWidget.kt`: the home-screen widget
+
+An `AppWidgetProvider` drawing `res/layout/widget.xml` with `RemoteViews` (no Glance). It shows
+the sound, its status and one pill button, Play or Pause, which sends `ACTION_TOGGLE` to
+`PlaybackService` through `PendingIntent.getForegroundService` (a widget tap may start a
+foreground service from the background). The rest of the widget opens `MainActivity`.
+
+- Kept in step by `GaleneApp`: when `Playback` is made, it collects `PlayerState` and
+  `Prefs.appearance`, reduced to `NoiseWidget.Shown` so it redraws only when something visible
+  changes, and calls `NoiseWidget.push`. `onUpdate` (adding a widget, a reboot) draws from the
+  same sources.
+- Colours: when the theme follows the phone, the layout's own `@color/widget_*` (in `values` and
+  `values-night`) are used, so the launcher switches them with the phone. A chosen theme sets
+  them from `Mono` in code. The ground is a tinted shape whose alpha comes from the transparency
+  setting (`alphaFor`). Corners: 24 dp, or the launcher's radius on Android 12+ (`values-v31`).
+- The picker's preview is `widget_preview.xml`, the same layout with sample text.
+
+### `ui/`: the screens
+
+- `MainActivity` holds the page (`Page.Home`, `Settings`, `About`) in saved state, reads
+  `Appearance` to choose light or dark (`GaleneTheme(dark = …)`) and the status-bar icons (light
+  over the home page's cloth band), and wraps everything in `CoverGate`, which shows the full
+  cover for 1.4 s on a launcher start if "Cover on opening" is on.
+- `home/HomeScreen`: the cover band (with the Settings button), the now-playing card, Noise |
+  Nature, the sound list with its glyphs, volume, timer.
+- `settings/SettingsScreen`: Appearance (Theme, Cover on opening, Widget transparency with a
+  preview), Privacy (one line), About (opens `AboutScreen`, version). The family's sections it has
+  nothing for (Reminders, app lock, Your data) are left out, as `docs/family-look.md` allows.
+- `about/AboutScreen`: the name, the colours, nature, recording credits, how it plays, the timer,
+  privacy, the family, licences, version.
+- `components/Cover.kt` (the same file in all five apps), `components/Common.kt` (section
+  headings, accent rules, hairlines, sound glyphs), `theme/` (palette `Mono`, type, shapes).
+
+## Resources and assets
+
+- `assets/sounds/*.ogg`: the four CC0 recordings, stored uncompressed in the APK. Made by
+  `tools/prepare_recordings.py`; credits in `Sound.kt`.
+- `res/font`: EB Garamond (display moments) and Inter (everything else, and the widget).
+- `res/drawable/ic_launcher_foreground.xml`: the mark, also used by the cover. Store graphics come
+  from `tools/family_graphics.py`.
+- `AndroidManifest.xml` removes `INTERNET` and `AD_ID`; `PrivacyTest` fails the build if network
+  classes appear in `src/main`.
+
+## Tests (`app/src/test`)
+
+| Test | Checks |
+|---|---|
+| `NoiseSourceTest`, `NatureSourcesTest`, `Spectrum` | slopes, loudness, clipping, stereo, hiss, movement |
+| `RecordingsTest` | every recording is bundled and credited |
+| `MixerTest`, `SleepTimerTest` | fades and the timer |
+| `PlaybackTest` (Robolectric) | the controller with a fake output |
+| `AppearanceTest` | theme choice, transparency steps, widget alpha |
+| `PrivacyTest` | no network code |
+| `screenshots/` (only with `-Pscreenshots=true`) | draws every screen and the widget to `app/build/screenshots`, store slides to `app/build/store-screenshots`, and 30 s of each synthesized sound |
+
+`./gradlew assembleDebug testDebugUnitTest` must pass before every commit. CI
+(`.github/workflows/build.yml`) runs the same on every push, and on a `v*` tag builds the signed
+bundle for Play (`docs/play-store/RELEASE.md`).
+
+## The website (`docs/`, galene.toolcrate.cc)
+
+Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
+
+| Path | What it is |
+|---|---|
+| `_config.yml` | name, links, `cloth` and `foil` colours, the family list, excluded files |
+| `_layouts/default.html`, `assets/site.css`, `assets/site.js` | the shared family layout: identical in all five apps' repos, change them together |
+| `index.html` | home: opening, the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
+| `guide.md` | `/guide/`: how to use every part of the app |
+| `support.html` | `/support/`: Ko-fi |
+| `play-store/privacy-policy.md` | `/privacy/` |
+| `delete-data.md` | `/delete-data/` |
+| `404.html`, `robots.txt` | |
+| `play-store/` | store listing, data safety answers and `RELEASE.md` (not published), graphics and screenshots (published, used by the home page) |
+| `family-look.md` | the shared design language (not published) |
+
+Preview with `cd docs && jekyll build`. Pushes that touch only `docs/` don't build the app.
+
+### Keeping the documentation true
+
+| When you change… | also update |
+|---|---|
+| a feature a person would notice | `docs/guide.md`, the home page (features, steps, FAQ), README, store listing |
+| what's stored | `Prefs` table above, privacy policy, delete-data, home page privacy panel, guide, data safety |
+| a screen's look | screenshots, store slides and their captions in `index.html` |
+| a package, file or flow | this file |
+| what's done or next | `STATUS.md` |

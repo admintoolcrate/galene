@@ -1,17 +1,22 @@
 package cc.toolcrate.galene.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 private val Context.store by preferencesDataStore(name = "galene")
 
-/** What Galene remembers: the last sound, volume and sleep timer. Nothing else is stored. */
+/** What Galene remembers of what's playing: the last sound, volume and sleep timer. */
 data class Settings(
     val sound: Sound = Sound.Default,
     val volume: Int = DEFAULT_VOLUME,
@@ -22,10 +27,38 @@ data class Settings(
     }
 }
 
+/** Light or Dark, once chosen; until then the app follows the phone. */
+enum class ThemeChoice(val key: String) {
+    Light("light"), Dark("dark");
+
+    companion object {
+        fun fromKey(key: String?): ThemeChoice? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** How Galene looks (Settings → Appearance, the same in every ToolCrate app). */
+data class Appearance(
+    /** null: follow the phone. */
+    val theme: ThemeChoice? = null,
+    val coverOnOpening: Boolean = true,
+    /** The widget's transparency, 0..100 in steps of 10: 0 is the page colour, 100 is clear. */
+    val widgetTransparency: Int = 0,
+) {
+    /** True when the app should be dark, given whether the phone is. */
+    fun dark(phoneIsDark: Boolean): Boolean = theme?.let { it == ThemeChoice.Dark } ?: phoneIsDark
+
+    companion object {
+        fun transparency(value: Int): Int = ((value.coerceIn(0, 100) + 5) / 10) * 10
+    }
+}
+
 class Prefs(private val context: Context) {
     private val sound = stringPreferencesKey("sound")
     private val volume = intPreferencesKey("volume")
     private val timer = intPreferencesKey("timer_minutes")
+    private val theme = stringPreferencesKey("theme")
+    private val cover = booleanPreferencesKey("cover_on_opening")
+    private val widgetTransparency = intPreferencesKey("widget_transparency")
 
     suspend fun load(): Settings {
         val p = context.store.data.first()
@@ -43,4 +76,17 @@ class Prefs(private val context: Context) {
             it[timer] = s.timerMinutes
         }
     }
+
+    val appearance: Flow<Appearance> = context.store.data.map(::appearanceOf).distinctUntilChanged()
+
+    private fun appearanceOf(p: Preferences) = Appearance(
+        theme = ThemeChoice.fromKey(p[theme]),
+        coverOnOpening = p[cover] ?: true,
+        widgetTransparency = Appearance.transparency(p[widgetTransparency] ?: 0),
+    )
+
+    suspend fun setTheme(choice: ThemeChoice) = context.store.edit { it[theme] = choice.key }
+    suspend fun setCoverOnOpening(on: Boolean) = context.store.edit { it[cover] = on }
+    suspend fun setWidgetTransparency(percent: Int) =
+        context.store.edit { it[widgetTransparency] = Appearance.transparency(percent) }
 }

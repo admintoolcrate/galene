@@ -10,10 +10,24 @@ import androidx.compose.ui.test.performScrollTo
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
 import cc.toolcrate.galene.sound.Sound
+import cc.toolcrate.galene.data.Appearance
+import cc.toolcrate.galene.data.ThemeChoice
 import cc.toolcrate.galene.ui.about.AboutScreen
+import cc.toolcrate.galene.ui.settings.SettingsActions
+import cc.toolcrate.galene.ui.settings.SettingsScreen
+import cc.toolcrate.galene.widget.NoiseWidget
 import cc.toolcrate.galene.ui.home.HomeActions
 import cc.toolcrate.galene.ui.home.HomeScreen
 import cc.toolcrate.galene.ui.theme.GaleneTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import cc.toolcrate.galene.ui.components.GaleneCover
+import cc.toolcrate.galene.ui.components.cloth
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -62,6 +76,24 @@ class Screenshots {
         shoot(rule, dir, "$prefix-home-playing", { HomeScreen(playing, HomeActions()) })
     }
 
+    private fun settings(prefix: String, appearance: Appearance = Appearance(widgetTransparency = 30)) =
+        shoot(rule, dir, "$prefix-settings", { SettingsScreen(appearance, playing, SettingsActions()) })
+
+    /** The home-screen widget as a launcher would draw it, on the cover's cloth for a wallpaper. */
+    private fun widget(name: String, appearance: Appearance, state: PlayerState = playing) = shoot(rule, dir, name, {
+        Box(Modifier.fillMaxSize().cloth(GaleneCover)) {
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { ctx ->
+                    NoiseWidget.views(ctx, state, appearance).apply(ctx, android.widget.FrameLayout(ctx))
+                },
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+                    .height(88.dp),
+            )
+        }
+    })
+
     @Test fun light() = set("light")
     @Test fun dark() { RuntimeEnvironment.setQualifiers("+night"); set("dark") }
     @Test fun big() { RuntimeEnvironment.setFontScale(2f); set("big") }
@@ -73,6 +105,12 @@ class Screenshots {
     @Test fun nature() = shoot(rule, dir, "light-home-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) })
     @Test fun natureDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-home-nature", { HomeScreen(playing.copy(sound = Sound.Fire), HomeActions()) }) }
     @Test fun about() = shoot(rule, dir, "light-about", { AboutScreen {} })
+    @Test fun settingsLight() = settings("light")
+    @Test fun settingsDark() { RuntimeEnvironment.setQualifiers("+night"); settings("dark", Appearance(theme = ThemeChoice.Dark, widgetTransparency = 60)) }
+    @Test fun settingsBig() { RuntimeEnvironment.setFontScale(2f); settings("big") }
+    @Test fun widgetLight() = widget("light-widget", Appearance())
+    @Test fun widgetHalf() = widget("light-widget-half", Appearance(widgetTransparency = 50), PlayerState(sound = Sound.Rain))
+    @Test fun widgetDark() = widget("dark-widget", Appearance(theme = ThemeChoice.Dark, widgetTransparency = 20))
     @Test fun aboutDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-about", { AboutScreen {} }) }
 }
 

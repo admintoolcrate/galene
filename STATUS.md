@@ -2,8 +2,9 @@
 
 Where the app stands and what's next, so a new chat can pick it up. Read `CLAUDE.md` first
 (rules, layout, design language), then this. Update this file when something here changes.
+How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md`.
 
-Last updated: 9 December 2026, version 0.3.0.
+Last updated: 9 December 2026, version 0.4.0.
 
 ## Branches
 - The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch, and build work
@@ -13,7 +14,8 @@ Last updated: 9 December 2026, version 0.3.0.
   shared by all five ToolCrate apps. It merges this branch into itself. **Before any UI, widget,
   store-graphic or website work, merge it in:**
   `git fetch origin claude/intelligent-bohr-hgyu1x && git merge FETCH_HEAD`.
-- At this update both branches are at the same commit.
+- Work from chats also lands on `claude/<name>` branches (this update: `claude/confident-clarke-nyvti0`)
+  until merged into the default branch.
 
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
@@ -35,25 +37,30 @@ Last updated: 9 December 2026, version 0.3.0.
   notification and lock-screen controls, audio focus and headphones-out handling, a wake lock.
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
-- **UI:** Home has the cover band, a Noise | Nature switch, the sound list with small line
-  drawings, volume and the timer. About has the credits. The family look is slate cloth #181B21
-  and cream foil #E6D3A3, with the softer dark mode.
+- **UI:** Home has the cover band (with a Settings button), a Noise | Nature switch, the sound
+  list with small line drawings, volume and the timer. Settings has Appearance (Theme Light ·
+  Dark, following the phone until chosen; Cover on opening, on by default and now wired up;
+  Widget transparency with a preview), a Privacy line and About (opens the About page, version).
+  About has the credits. The family look is slate cloth #181B21 and cream foil #E6D3A3, with the
+  softer dark mode.
+- **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause pill; the rest opens
+  the app. Follows the theme and the transparency setting.
 - **Site:** https://galene.toolcrate.cc (`docs/`). Its features and FAQ cover the eight nature
-  sounds and the recordings.
+  sounds, the recordings, the widget and the theme choice. `/guide/` walks through every screen.
+- **Documentation:** `ARCHITECTURE.md` (app and site) and `docs/guide.md` (for people using it).
+  Keep both current with every change.
 - **Play drafts:** `docs/play-store/` holds the listing, privacy policy and `RELEASE.md` with the
   on-device checks.
 - **toolcrate.cc** (`toolcrate-site` repo): the noise generator page links to Galene, and the
   other-crates page has a Galene card.
 
 ## To do, in order
-1. **Settings page**, in the shared section order (`docs/family-look.md`):
-   - Theme Light · Dark.
-   - "Cover on opening": `CoverGate` exists in `ui/components/Cover.kt` but isn't wired up.
-   - Widget transparency, 0 to 100 %.
-   - Galene has no widget yet. Decide whether to add one (play/pause and the current sound)
-     before adding the slider.
-2. **Redraw the screens** after the design merges. Nobody has looked at the cover band or the
-   new dark mode yet.
+1. **Check the widget and settings on a phone** (with item 4): see the new lines in
+   `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
+2. **Redraw the store screenshots** after the design merges. The review screenshots (home,
+   settings, widget, about; light, dark, 2x font) were drawn and looked at on 9 December; the
+   store slides in `docs/play-store/screenshots/` are still the old ones. Consider a slide for
+   Settings or the widget.
    - Run `./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.screenshots.*'`.
    - Copy the store slides to `docs/play-store/screenshots/` and check the captions and alt text
      in `docs/index.html`.
@@ -87,6 +94,10 @@ Last updated: 9 December 2026, version 0.3.0.
 ## Environment
 - `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. It passes at this
   update.
+- If a session starts in the Default environment, Gradle can't reach Google's Maven: move to
+  "toolcrate Android". Its setup script runs only on a fresh machine; on a kept one, install the
+  SDK by hand (cmdline-tools, `platforms;android-36`, `build-tools;36.0.0`) and point
+  `local.properties` at it.
 - The cloud environment "toolcrate Android" allows the Android SDK and Maven hosts, plus
   freesound.org, cdn.freesound.org, commons.wikimedia.org and upload.wikimedia.org (for
   recordings).
