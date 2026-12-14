@@ -20,9 +20,14 @@ Last updated: 14 December 2026, version 0.4.0.
 - **Shared files** (`docs/family-look.md`, the site's CSS, script and layout, fonts, family marks,
   `tools/family_graphics.py`) now come from one place, `admintoolcrate/toolcrate-family` (since
   14 December 2026). Changes are made there and arrive as a pull request from `family/sync`
-  (galene#3 brings the first one). The older design branches, `claude/intelligent-bohr-hgyu1x`
+  (the first, galene#3, is merged). The older design branches, `claude/intelligent-bohr-hgyu1x`
   ("Visual Style") and `ccr-b8a48d60-dtjtr9`, are superseded: everything in them is in
   toolcrate-family.
+
+## Where Galene sits in the family's plan
+- Galene is **first** in the family's work order (Galene, Stagira, Lyceum, Kairos, Telos): see
+  `STATUS.md` and `NEXT.md` in `admintoolcrate/toolcrate-family`. Its to-do items there (and in
+  Todoist, 🧰 ToolCrate › Galene) are the ones below; tick them there when they're done.
 
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
