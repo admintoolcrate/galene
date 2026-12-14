@@ -69,6 +69,10 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 (`Prefs.appearance`) and written by the settings page. Adding a key means updating the privacy
 policy, the delete-your-data page, the site's privacy panel, the guide and this table.
 
+Nothing in `Prefs` throws. A damaged file is replaced with an empty one (`StartAfresh`), a file
+that can't be read gives the defaults, and a write that fails is dropped, so a bad file or a full
+disk never stops Galene from opening or playing.
+
 ### `widget/NoiseWidget.kt`: the home-screen widget
 
 An `AppWidgetProvider` drawing `res/layout/widget.xml` with `RemoteViews` (no Glance). It shows
@@ -122,6 +126,7 @@ foreground service from the background). The rest of the widget opens `MainActiv
 | `MixerTest`, `SleepTimerTest` | fades and the timer |
 | `PlaybackTest` (Robolectric) | the controller with a fake output |
 | `AppearanceTest` | theme choice, transparency steps, widget alpha |
+| `PrefsTest` | settings and appearance round trip; a damaged or unreadable file gives the defaults |
 | `PrivacyTest` | no network code |
 | `screenshots/` (only with `-Pscreenshots=true`) | draws every screen and the widget to `app/build/screenshots`, store slides to `app/build/store-screenshots`, and 30 s of each synthesized sound |
 
