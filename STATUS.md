@@ -4,7 +4,7 @@ Where the app stands and what's next, so a new chat can pick it up. Read `CLAUDE
 (rules, layout, design language), then this. Update this file when something here changes.
 How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md`.
 
-Last updated: 14 December 2026, version 0.4.0.
+Last updated: 14 December 2026 (evening), version 0.4.0.
 
 ## Branches
 - The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch. **Every push to
@@ -23,6 +23,24 @@ Last updated: 14 December 2026, version 0.4.0.
   (the first, galene#3, is merged). The older design branches, `claude/intelligent-bohr-hgyu1x`
   ("Visual Style") and `ccr-b8a48d60-dtjtr9`, are superseded: everything in them is in
   toolcrate-family.
+
+## Hardening before release (14 December 2026, galene#6 to #9)
+The owner asked for no release and no visual changes while the family look is reworked in
+toolcrate-family. Work since then is non-visual:
+- A damaged or unreadable settings file gives the defaults instead of crashing (`Prefs`).
+- The end of every fade plays out (it used to drop the last quarter second); a refused or lost
+  audio output no longer crashes or spins; Play during a call asks again instead of playing over it.
+- The notification shows whole minutes left and is redrawn about once a minute, not every second.
+- A widget or notification press with the app closed no longer stops the service before it runs.
+- CI runs lint (errors fail the build, findings print in the log); unused code removed.
+- Lint's remaining warnings are dependency updates (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and
+  others), an unused colour and widget layout hints; they wait for the family rework, since they
+  touch the build or the look.
+- **Stale branches** (none deleted; the owner decides): `ccr-b8a48d60-dtjtr9`,
+  `claude/intelligent-bohr-hgyu1x`, `claude/confident-clarke-nyvti0`, `claude/merge-0.4.0`,
+  `claude/admiring-tesla-cjy5sl` are fully merged. `claude/zen-goodall-2wl491` (a site wording
+  change, superseded) and `claude/lyceum-android-journal-rwvg9x` (a Lyceum quotation note that
+  doesn't belong here) are unmerged and a week old.
 
 ## Where Galene sits in the family's plan
 - Galene is **first** in the family's work order (Galene, Stagira, Lyceum, Kairos, Telos): see
@@ -46,7 +64,8 @@ Last updated: 14 December 2026, version 0.4.0.
   - `tools/prepare_recordings.py` makes the files: cut, clean, level, limit, loop, 48 kHz Vorbis.
   - `RecordingsTest` checks they're all bundled and credited.
 - **Playback** (`playback/`): one AudioTrack in stereo at 48 kHz, a foreground media service,
-  notification and lock-screen controls, audio focus and headphones-out handling, a wake lock.
+  notification and lock-screen controls (the timer in whole minutes there), audio focus and
+  headphones-out handling, a wake lock.
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
 - **UI:** Home has the cover band (with a Settings button), a Noise | Nature switch, the sound
@@ -107,7 +126,9 @@ Last updated: 14 December 2026, version 0.4.0.
 
 ## Environment
 - `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. It passes at this
-  update.
+  update. CI also runs `lintDebug`.
+- A session without the Android SDK (the Default environment can't download it) can't build
+  here: push to its branch and let CI build and test.
 - If a session starts in the Default environment, Gradle can't reach Google's Maven: move to
   "toolcrate Android". Its setup script runs only on a fresh machine; on a kept one, install the
   SDK by hand (cmdline-tools, `platforms;android-36`, `build-tools;36.0.0`) and point
