@@ -12,13 +12,11 @@ Last updated: 14 December 2026, version 0.4.0.
   deployment", environment `github-pages`) after each push, from `docs/`. The repo is public.
   So a chat doesn't push there unless the owner says so: it merges on its own branch, which then
   fast-forwards the default branch.
-- **Waiting for the owner:** `claude/confident-clarke-nyvti0` holds 0.4.0 (Settings, widget,
-  guide, `ARCHITECTURE.md`, redrawn slides) and the shared `ccr-b8a48d60-dtjtr9` (family look,
-  graphics script), merged. The default branch is still at 0.3.0 and is an ancestor of it, so
-  `git push origin claude/confident-clarke-nyvti0:claude/exciting-euler-mjnfev` is a plain
-  fast-forward. That push puts the guide, the widget and settings text, the new privacy-policy and
-  delete-data wording, and the seven new slides live on galene.toolcrate.cc. The Build workflow
-  doesn't release anything from a branch push (only a `v*` tag or a manual run does).
+- 0.4.0 (Settings, widget, guide, `ARCHITECTURE.md`, redrawn slides, and the shared family look
+  and graphics script from `ccr-b8a48d60-dtjtr9`) was worked on in `claude/confident-clarke-nyvti0`
+  and merged into the default branch on 14 December 2026, which put it live on
+  galene.toolcrate.cc. The Build workflow doesn't release anything from a branch push (only a
+  `v*` tag or a manual run with release ticked does).
 - `claude/intelligent-bohr-hgyu1x` is where the separate "Visual Style" chat pushes design changes
   shared by all five ToolCrate apps. It merges this branch into itself. **Before any UI, widget,
   store-graphic or website work, merge it in:**
