@@ -1,8 +1,9 @@
 # The ToolCrate family look
 
 Stagira, Lyceum, Telos, Kairos and Galene are one family: quiet, private, bookish tools. This
-page is the same in all five repositories; change it in all five together. Stagira is the reference
-implementation (`ui/Theme.kt`, `ui/ToneTokens.kt`).
+page is the same in all five repositories. Its one source is the `admintoolcrate/toolcrate-family`
+repository: change it there and sync (that repo's README), never in an app's copy. Stagira is the
+reference implementation (`ui/Theme.kt`, `ui/ToneTokens.kt`).
 
 ## Colour: black and white, and one colour of its own
 
@@ -99,7 +100,7 @@ rule under each name on the covers:
   simple idea per app (Stagira: tally, Lyceum: open book, Telos: open ring around a point,
   Kairos: wave in a circle, Galene: a low moon over a level sea line). No accent colour in the mark. Monochrome themed icon provided.
 - Play icon (512) and feature graphic (1024x500): drawn from the launcher vector by
-  `tools/family_graphics.py` (the same script in every repo), on `#0F0F0F`: mark on the left,
+  `tools/family_graphics.py` (the same script in every repo, from toolcrate-family), on `#0F0F0F`: mark on the left,
   name in EB Garamond `#F2F2F0`, a letter-spaced Inter label in grey `#9A9A97`
   ("THE HABIT LEDGER"), then one sentence in Inter, same grey. For example:
   `python3 tools/family_graphics.py Kairos "THE CALM KIT" "Calm tools for hard moments." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
@@ -193,8 +194,9 @@ a switch or the current value on the right, hairlines between groups, section na
 
 ## Websites
 
-The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html`; change them in
-all five. A home page is: the header on a slim bar of the cloth, an opening (a line naming the
+The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html` (and the fonts
+and family marks under `docs/assets/`); change them in toolcrate-family and sync, never in one app.
+A home page is: the header on a slim bar of the cloth, an opening (a line naming the
 app, in italic Garamond in the accent, the tagline as the heading, two or three sentences, one
 button, one line of facts), the app's own screens in a phone framed in the cloth, then sections
 with the heading on the left: How it works, a passage or line from the app (a full-width band on
