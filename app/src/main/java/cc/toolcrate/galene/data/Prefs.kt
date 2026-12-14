@@ -1,20 +1,32 @@
 package cc.toolcrate.galene.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.store by preferencesDataStore(name = "galene")
+/**
+ * A damaged settings file is replaced with an empty one: Galene starts with its defaults
+ * rather than failing to open.
+ */
+internal val StartAfresh = ReplaceFileCorruptionHandler { emptyPreferences() }
+
+private val Context.galeneStore by preferencesDataStore(name = "galene", corruptionHandler = StartAfresh)
 
 /** What Galene remembers of what's playing: the last sound, volume and sleep timer. */
 data class Settings(
@@ -52,7 +64,17 @@ data class Appearance(
     }
 }
 
-class Prefs(private val context: Context) {
+/**
+ * Reads and writes the few things Galene keeps. Nothing here throws: a file that can't be read
+ * gives the defaults, and a change that can't be written is simply not kept.
+ */
+class Prefs(private val store: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.galeneStore)
+
+    private val data: Flow<Preferences> = store.data.catch { e ->
+        if (e is IOException) emit(emptyPreferences()) else throw e
+    }
+
     private val sound = stringPreferencesKey("sound")
     private val volume = intPreferencesKey("volume")
     private val timer = intPreferencesKey("timer_minutes")
@@ -61,7 +83,7 @@ class Prefs(private val context: Context) {
     private val widgetTransparency = intPreferencesKey("widget_transparency")
 
     suspend fun load(): Settings {
-        val p = context.store.data.first()
+        val p = data.first()
         return Settings(
             sound = Sound.fromKey(p[sound]),
             volume = (p[volume] ?: Settings.DEFAULT_VOLUME).coerceIn(0, 100),
@@ -69,15 +91,13 @@ class Prefs(private val context: Context) {
         )
     }
 
-    suspend fun save(s: Settings) {
-        context.store.edit {
-            it[sound] = s.sound.key
-            it[volume] = s.volume
-            it[timer] = s.timerMinutes
-        }
+    suspend fun save(s: Settings) = edit {
+        it[sound] = s.sound.key
+        it[volume] = s.volume
+        it[timer] = s.timerMinutes
     }
 
-    val appearance: Flow<Appearance> = context.store.data.map(::appearanceOf).distinctUntilChanged()
+    val appearance: Flow<Appearance> = data.map(::appearanceOf).distinctUntilChanged()
 
     private fun appearanceOf(p: Preferences) = Appearance(
         theme = ThemeChoice.fromKey(p[theme]),
@@ -85,8 +105,17 @@ class Prefs(private val context: Context) {
         widgetTransparency = Appearance.transparency(p[widgetTransparency] ?: 0),
     )
 
-    suspend fun setTheme(choice: ThemeChoice) = context.store.edit { it[theme] = choice.key }
-    suspend fun setCoverOnOpening(on: Boolean) = context.store.edit { it[cover] = on }
+    suspend fun setTheme(choice: ThemeChoice) = edit { it[theme] = choice.key }
+    suspend fun setCoverOnOpening(on: Boolean) = edit { it[cover] = on }
     suspend fun setWidgetTransparency(percent: Int) =
-        context.store.edit { it[widgetTransparency] = Appearance.transparency(percent) }
+        edit { it[widgetTransparency] = Appearance.transparency(percent) }
+
+    /** A full disk or a file that can't be written: the change just isn't kept. */
+    private suspend fun edit(change: (MutablePreferences) -> Unit) {
+        try {
+            store.edit(change)
+        } catch (e: IOException) {
+            // Nothing to tell the person: the app goes on with what it has.
+        }
+    }
 }
