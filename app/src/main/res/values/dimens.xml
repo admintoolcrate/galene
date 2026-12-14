@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widgets: 24 dp corners, or the launcher's own radius on Android 12 and later. -->
+    <dimen name="widget_radius">24dp</dimen>
+</resources>

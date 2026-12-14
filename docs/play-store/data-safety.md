@@ -4,7 +4,7 @@
 - **Is all of the user data collected by your app encrypted in transit?** Not applicable: no data
   is collected or sent. (Galene has no internet permission.)
 - **Do you provide a way for users to request that their data is deleted?** Not applicable:
-  nothing is collected. Uninstalling removes the three stored settings
+  nothing is collected. Uninstalling removes the few stored settings
   (https://galene.toolcrate.cc/delete-data/).
 
 Other declarations:

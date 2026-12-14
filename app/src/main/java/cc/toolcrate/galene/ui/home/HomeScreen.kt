@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SegmentedButton
@@ -81,7 +81,7 @@ class HomeActions(
     val setVolume: (Int) -> Unit = {},
     val volumeSettled: () -> Unit = {},
     val setTimer: (Int) -> Unit = {},
-    val openAbout: () -> Unit = {},
+    val openSettings: () -> Unit = {},
 )
 
 @Composable
@@ -91,8 +91,8 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
         // Galene opens under its cover, a slim band of its cloth behind the status bar
         // (docs/family-look.md, "The cover").
         cc.toolcrate.galene.ui.components.CoverBand(cc.toolcrate.galene.ui.components.GaleneCover) {
-            IconButton(onClick = actions.openAbout) {
-                Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.about_galene))
+            IconButton(onClick = actions.openSettings) {
+                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
             }
         }
         Column(

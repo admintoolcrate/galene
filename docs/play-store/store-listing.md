@@ -35,6 +35,10 @@ sleep", "treats tinnitus", "clinically"). Say what the app does.
 > the notification and on the lock screen, where previous and next change the sound. It pauses
 > when headphones come out or a call comes in.
 >
+> **A widget**
+> The sound that's set and one button, Play or Pause, on your home screen, as see-through as you
+> like.
+>
 > **A gentle sleep timer**
 > 15 to 90 minutes. It counts only while the noise is playing, and over its last twenty seconds
 > the noise fades away.
@@ -43,7 +47,7 @@ sleep", "treats tinnitus", "clinically"). Say what the app does.
 > • Free, with no ads, no accounts and no analytics
 > • No internet permission at all: nothing can leave your phone
 > • No microphone: it only plays sound
-> • Light and true-black dark themes, large text and TalkBack support
+> • Light and true-black dark themes (or follow your phone), large text and TalkBack support
 >
 > Galene (γαλήνη) is the ancient Greek word for a calm sea.
 

@@ -70,10 +70,11 @@ class Playback(
     private var resumeOnFocus = false
     private var hasFocus = false
     private var loaded = prefs == null
+    private var loading: Job? = null
 
     init {
         engine.setVolume(shaped(_state.value.volume))
-        if (prefs != null) scope.launch {
+        if (prefs != null) loading = scope.launch {
             val s = prefs.load()
             // Something already happened while loading: keep what the person chose.
             if (!loaded) {
@@ -83,6 +84,16 @@ class Playback(
                 engine.setVolume(shaped(s.volume))
             }
         }
+    }
+
+    /**
+     * Runs [action] once the last sound, volume and timer have been read: at once if they have.
+     * For a press from outside the app (the widget, the notification) after the app was closed,
+     * so it plays the last sound and not the default one.
+     */
+    fun whenLoaded(action: () -> Unit) {
+        val job = loading
+        if (job == null || job.isCompleted) action() else scope.launch { job.join(); action() }
     }
 
     fun play() {

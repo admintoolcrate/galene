@@ -68,7 +68,7 @@ Play asks for these even for internal tests. Suggested answers:
 Play needs it at a public web address. `docs/` is the Galene website (galene.toolcrate.cc), which
 also carries the policy:
 
-1. In this repo, **Settings → Pages → Deploy from a branch**, branch `main`, folder `/docs`.
+1. In this repo, **Settings → Pages → Deploy from a branch**, branch `claude/exciting-euler-mjnfev` (the default branch; already set up), folder `/docs`.
    This needs the work merged into `main`.
    GitHub Pages on a **private** repository needs a paid GitHub plan; the sibling repos are public.
 2. In Cloudflare (the `galene` record already exists), make it a `CNAME` to
@@ -93,6 +93,13 @@ These can't be done in CI:
   harsh, no clicks, nothing that sounds like a loop. For the recordings (brook, birds, crickets,
   fire), listen across the loop point (about a minute and a half in): no gap or click, and a
   first start takes under a second while it decodes.
+- Add the widget: it shows the sound and Play. Tap Play with the app closed (swiped away): the
+  last sound starts, not brown noise, and the widget turns to Pause. Change the sound in the app,
+  pause from the notification: the widget follows. Tap anywhere else on it: Galene opens, with
+  no cover.
+- Settings: Light and Dark change the app, the status bar and the widget at once; with neither
+  chosen, switching the phone's dark mode changes the widget too. Widget transparency 0 %, 50 %
+  and 100 % look as the preview shows. Cover on opening off: the app opens straight to home.
 - TalkBack: every control is read with its name and state; largest font: nothing clipped.
 
 ## Before closed testing or production

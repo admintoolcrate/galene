@@ -72,14 +72,18 @@ class PlaybackService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Always foreground first: Android requires it soon after startForegroundService.
         goForeground(playback.state.value)
-        when (intent?.action) {
-            ACTION_PLAY -> playback.play()
-            ACTION_PAUSE -> playback.pause()
-            ACTION_STOP -> playback.stop()
-            ACTION_NEXT -> playback.nextSound()
-            ACTION_PREVIOUS -> playback.previousSound()
+        val action = intent?.action
+        playback.whenLoaded {
+            when (action) {
+                ACTION_PLAY -> playback.play()
+                ACTION_PAUSE -> playback.pause()
+                ACTION_TOGGLE -> playback.toggle()
+                ACTION_STOP -> playback.stop()
+                ACTION_NEXT -> playback.nextSound()
+                ACTION_PREVIOUS -> playback.previousSound()
+            }
+            if (playback.state.value.status == Status.Stopped) finish()
         }
-        if (playback.state.value.status == Status.Stopped) finish()
         return START_NOT_STICKY
     }
 
@@ -228,6 +232,7 @@ class PlaybackService : Service() {
         private const val NOTIFICATION_ID = 1
         const val ACTION_PLAY = "cc.toolcrate.galene.PLAY"
         const val ACTION_PAUSE = "cc.toolcrate.galene.PAUSE"
+        const val ACTION_TOGGLE = "cc.toolcrate.galene.TOGGLE"
         const val ACTION_STOP = "cc.toolcrate.galene.STOP"
         const val ACTION_NEXT = "cc.toolcrate.galene.NEXT"
         const val ACTION_PREVIOUS = "cc.toolcrate.galene.PREVIOUS"

@@ -43,12 +43,33 @@
     <string name="about_playing">The noise is made on your phone, live, from random numbers. It never loops or repeats, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next change the sound. It pauses by itself when headphones come out or a call comes in.</string>
     <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. Over the last twenty seconds the noise fades away. You can change the timer at any point.</string>
     <string name="about_private_title">Private</string>
-    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last sound, volume and timer.</string>
+    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last sound, volume and timer, and how you like it to look.</string>
     <string name="about_family_title">The family</string>
     <string name="about_family">Galene is one of a small family of quiet, private tools from ToolCrate, alongside Stagira for habits, Lyceum for a daily journal, Telos for tasks and goals, and Kairos for hard moments. All free, all private.</string>
     <string name="about_licences_title">Licences</string>
     <string name="about_licences">EB Garamond and Inter are used under the SIL Open Font License 1.1.</string>
     <string name="about_version">Version %1$s</string>
+
+    <string name="settings">Settings</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_follows_phone">Follows your phone until you choose.</string>
+    <string name="theme_chosen">Chosen here, whatever your phone uses.</string>
+    <string name="cover_on_opening">Cover on opening</string>
+    <string name="cover_on_opening_detail">Show Galene\'s cover for a moment when you open it.</string>
+    <string name="widget_transparency">Widget transparency</string>
+    <string name="widget_transparency_detail">How much of your wallpaper shows through the widget.</string>
+    <string name="widget_transparency_value">%1$d%%</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_settings_line">Nothing leaves this phone. Galene has no internet access, so there is nothing to lock or back up: it keeps only your last sound, volume, timer and these settings.</string>
+    <string name="about_detail">What Galene is, the sounds and the people who recorded them.</string>
+    <string name="version">Version</string>
+
+    <string name="widget_name">Galene</string>
+    <string name="widget_description">The sound that\'s set, with Play or Pause.</string>
+    <string name="widget_preview_sound">Brown noise</string>
 
     <string name="channel_playing">Playing</string>
     <string name="channel_playing_description">Controls for the noise while it plays.</string>

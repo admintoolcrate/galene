@@ -9,8 +9,11 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
   (`tools/prepare_recordings.py`; credits in the app's About). Every sound at the same loudness,
   crossfading when you switch.
 - Plays with the screen locked; play, pause, stop and next sound in the notification and on the lock
-  screen. Pauses when headphones come out or a call comes in.
+  screen, and a home-screen widget with Play or Pause. Pauses when headphones come out or a call
+  comes in.
 - A sleep timer (15 to 90 minutes) that counts only while playing and fades out at the end.
+- Settings in the family's order: Theme (Light · Dark, follows the phone until chosen), Cover on
+  opening, Widget transparency.
 - No ads, no accounts. Everything stays on your phone. No internet permission at all.
 
 Galene (γαλήνη) is the ancient Greek word for a calm sea.
@@ -22,6 +25,8 @@ Galene (γαλήνη) is the ancient Greek word for a calm sea.
 ```
 
 Kotlin, Jetpack Compose (Material 3), DataStore, AndroidX Media. Min SDK 26, target 36.
-Conventions are in `CLAUDE.md`; releasing is in `docs/play-store/RELEASE.md`.
+Conventions are in `CLAUDE.md`; how the app and the website are built is in `ARCHITECTURE.md`;
+where things stand is in `STATUS.md`; releasing is in `docs/play-store/RELEASE.md`. The guide for
+people using Galene is `docs/guide.md` (https://galene.toolcrate.cc/guide/).
 
 Fonts: EB Garamond and Inter, SIL Open Font License 1.1 (`third_party/`).
