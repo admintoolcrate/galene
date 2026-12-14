@@ -69,7 +69,8 @@ time.
 
 Galene plays as media, like music, so it keeps going with the screen locked or another app open.
 
-- **The notification and the lock screen** have Previous, Play or Pause, Next and Stop.
+- **The notification and the lock screen** have Previous, Play or Pause, Next and Stop, and
+  with the sleep timer on, the minutes left.
   Previous and Next move through the sounds of the list you're in (Noise or Nature). Swiping the
   notification away while paused stops Galene.
 - **Headphone and car buttons** work as they do for music.

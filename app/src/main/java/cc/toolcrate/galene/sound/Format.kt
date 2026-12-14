@@ -9,3 +9,9 @@ fun formatDuration(ms: Long): String {
     val s = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
+
+/**
+ * Whole minutes left, rounded up: 15 for a fresh 15 minute timer, 1 in its last minute. The
+ * notification shows these, so it changes once a minute rather than every second.
+ */
+fun minutesLeft(ms: Long): Int = ((ms.coerceAtLeast(0) + 59_999) / 60_000).toInt()
