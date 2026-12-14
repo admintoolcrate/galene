@@ -55,7 +55,8 @@ class Playback(
 ) {
     /** What [Playback] needs from the audio side; tests swap in a fake. */
     interface Output {
-        fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS)
+        /** Start sounding; false if the phone wouldn't give Galene an audio output. */
+        fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS): Boolean
         fun setSound(sound: Sound)
         fun setVolume(level: Float)
         fun fadeOutAndStop(fadeMs: Int = Mixer.FADE_MS, done: () -> Unit = {})
@@ -68,7 +69,10 @@ class Playback(
     private val timer = SleepTimer()
     private var tick: Job? = null
     private var resumeOnFocus = false
+    /** Galene may play now. */
     private var hasFocus = false
+    /** A focus request is with the system: granted, or lent to another app for a moment. */
+    private var focusRequested = false
     private var loaded = prefs == null
     private var loading: Job? = null
 
@@ -102,14 +106,20 @@ class Playback(
         loaded = true
         if (!requestFocus()) return
         resumeOnFocus = false
+        if (!engine.start(st.sound)) {
+            // No audio output to be had: stay as we were rather than show a silent "Playing".
+            if (st.status == Status.Stopped) abandonFocus()
+            return
+        }
         if (st.status == Status.Stopped) timer.set(st.timerMinutes, ticker.now())
         if (st.fadingOut) timer.set(st.timerMinutes, ticker.now()) // play again: a fresh timer
-        engine.start(st.sound)
         timer.resume(ticker.now())
         _state.update { it.copy(status = Status.Playing, fadingOut = false) }
         refreshTimer()
         startTicking()
-        startService(context)
+        // Android can refuse a foreground service from the background (Android 12 and later);
+        // when it's already running, as it is after a pause, nothing is lost.
+        runCatching { startService(context) }
     }
 
     fun pause() {
@@ -227,25 +237,34 @@ class Playback(
     private fun requestFocus(): Boolean {
         if (hasFocus) return true
         val am = audioManager ?: return true
+        // While a call has the sound, this is refused and Galene stays quiet.
         hasFocus = am.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (hasFocus) focusRequested = true
         return hasFocus
     }
 
     private fun abandonFocus() {
-        if (!hasFocus) return
-        audioManager?.abandonAudioFocusRequest(focusRequest)
+        if (focusRequested) audioManager?.abandonAudioFocusRequest(focusRequest)
+        focusRequested = false
         hasFocus = false
     }
 
-    private fun onFocusChange(change: Int) {
+    /** Called by Android when another app takes or gives back the sound; public for tests. */
+    internal fun onFocusChange(change: Int) {
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
-                hasFocus = false
+                // Another app's for good: pause, and don't come back on our own.
+                resumeOnFocus = false
                 pause()
+                abandonFocus()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                if (_state.value.status == Status.Playing) {
+                // Pressing Play during a call must ask again, not play over it.
+                hasFocus = false
+                if (_state.value.status == Status.Playing && !_state.value.fadingOut) {
                     pause(); resumeOnFocus = true
+                } else if (_state.value.fadingOut) {
+                    stop()
                 }
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
@@ -268,7 +287,7 @@ class Playback(
 }
 
 private class EngineSound(private val e: NoiseEngine) : Playback.Output {
-    override fun start(sound: Sound, fadeMs: Int) = e.start(sound, fadeMs)
+    override fun start(sound: Sound, fadeMs: Int): Boolean = e.start(sound, fadeMs)
     override fun setSound(sound: Sound) = e.setSound(sound)
     override fun setVolume(level: Float) = e.setVolume(level)
     override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) = e.fadeOutAndStop(fadeMs, done)
