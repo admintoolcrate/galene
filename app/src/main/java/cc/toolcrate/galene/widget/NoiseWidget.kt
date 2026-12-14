@@ -6,7 +6,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
 import android.widget.RemoteViews
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import cc.toolcrate.galene.GaleneApp
 import cc.toolcrate.galene.MainActivity
@@ -17,6 +20,7 @@ import cc.toolcrate.galene.playback.PlaybackService
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
 import cc.toolcrate.galene.ui.theme.Mono
+import cc.toolcrate.galene.ui.theme.accentOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -77,16 +81,7 @@ class NoiseWidget : AppWidgetProvider() {
 
             // 0 % transparent is the page colour itself; 100 % leaves only the text.
             v.setInt(R.id.widget_ground, "setImageAlpha", alphaFor(appearance.widgetTransparency))
-            // Following the phone, the layout's own colours (values / values-night) are right as
-            // the phone changes. A chosen theme sets them here.
-            appearance.theme?.let { theme ->
-                val dark = theme == ThemeChoice.Dark
-                v.setInt(R.id.widget_ground, "setColorFilter", (if (dark) Mono.NightPage else Mono.Page).toArgb())
-                v.setTextColor(R.id.widget_sound, (if (dark) Mono.NightInk else Mono.Ink).toArgb())
-                v.setTextColor(R.id.widget_status, (if (dark) Mono.NightMuted else Mono.Muted).toArgb())
-                v.setInt(R.id.widget_button_ground, "setColorFilter", (if (dark) Mono.NightAccent else Mono.Accent).toArgb())
-                v.setTextColor(R.id.widget_button_text, (if (dark) Mono.NightOnAccent else Mono.OnAccent).toArgb())
-            }
+            colour(context, v, appearance)
 
             v.setOnClickPendingIntent(
                 R.id.widget_button,
@@ -106,6 +101,32 @@ class NoiseWidget : AppWidgetProvider() {
             )
             return v
         }
+
+        /**
+         * The widget's colours: the page, ink and muted text, and the accent for its one button with the
+         * page colour on it. With a chosen theme they are fixed; following the phone, Android 12 and later
+         * switch them with the phone, and earlier versions take the phone's mode now.
+         */
+        private fun colour(context: Context, v: RemoteViews, appearance: Appearance) {
+            val accent = accentOf(appearance.accent)
+            fun set(id: Int, method: String, pick: (Boolean) -> Color) {
+                val theme = appearance.theme
+                when {
+                    theme != null -> v.setInt(id, method, pick(theme == ThemeChoice.Dark).toArgb())
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                        v.setColorInt(id, method, pick(false).toArgb(), pick(true).toArgb())
+                    else -> v.setInt(id, method, pick(phoneIsDark(context)).toArgb())
+                }
+            }
+            set(R.id.widget_ground, "setColorFilter", Mono::page)
+            set(R.id.widget_sound, "setTextColor", Mono::ink)
+            set(R.id.widget_status, "setTextColor", Mono::muted)
+            set(R.id.widget_button_ground, "setColorFilter", accent::accent)
+            set(R.id.widget_button_text, "setTextColor", Mono::page)
+        }
+
+        private fun phoneIsDark(context: Context): Boolean =
+            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
         /** The ground's alpha, 0..255, for a transparency of 0..100 %. */
         fun alphaFor(transparency: Int): Int = ((100 - transparency.coerceIn(0, 100)) * 255 + 50) / 100

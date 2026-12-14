@@ -3,6 +3,7 @@ package cc.toolcrate.galene.ui.theme
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -11,70 +12,74 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import cc.toolcrate.galene.data.AccentChoice
 
-/** Family shapes: 24 dp cards, 28 dp sheets (docs/family-look.md). */
+/** Family shapes: 4 dp chips and ticks, 10 dp buttons, 14 dp cards, 20 dp sheets (docs/family-look.md). */
 val GaleneShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(24.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 /** True when the system asks for no animation (animator duration scale 0). */
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
-private val LightColors = lightColorScheme(
-    primary = Mono.Accent, onPrimary = Mono.OnAccent,
-    primaryContainer = Mono.Tint, onPrimaryContainer = Mono.Ink,
-    secondary = Mono.Ink, onSecondary = Mono.Page,
-    secondaryContainer = Mono.Tint, onSecondaryContainer = Mono.Ink,
-    tertiary = Mono.Accent, onTertiary = Mono.OnAccent,
-    tertiaryContainer = Mono.Tint, onTertiaryContainer = Mono.Ink,
-    background = Mono.Page, onBackground = Mono.Ink,
-    surface = Mono.Page, onSurface = Mono.Ink,
-    surfaceVariant = Mono.Raised, onSurfaceVariant = Mono.Muted,
-    surfaceContainerLowest = Mono.Page, surfaceContainerLow = Mono.Card,
-    surfaceContainer = Mono.Page, surfaceContainerHigh = Mono.High, surfaceContainerHighest = Mono.Raised,
-    outline = Mono.Line, outlineVariant = Mono.Hairline,
-    // No red: an error is said in words, in ink.
-    error = Mono.Ink, onError = Mono.Page, errorContainer = Mono.Tint, onErrorContainer = Mono.Ink,
-    inverseSurface = Mono.Ink, inverseOnSurface = Mono.Page, inversePrimary = Mono.NightAccent,
-    surfaceTint = Mono.Page, scrim = Mono.Ink,
-)
+/** The `off` colour: the empty ticks of a tick bar, an empty progress bar. */
+val LocalOff = staticCompositionLocalOf { Mono.Off }
 
-private val DarkColors = darkColorScheme(
-    primary = Mono.NightAccent, onPrimary = Mono.NightOnAccent,
-    primaryContainer = Mono.NightTint, onPrimaryContainer = Mono.NightInk,
-    secondary = Mono.NightInk, onSecondary = Mono.NightPage,
-    secondaryContainer = Mono.NightTint, onSecondaryContainer = Mono.NightInk,
-    tertiary = Mono.NightAccent, onTertiary = Mono.NightOnAccent,
-    tertiaryContainer = Mono.NightTint, onTertiaryContainer = Mono.NightInk,
-    background = Mono.NightPage, onBackground = Mono.NightInk,
-    surface = Mono.NightPage, onSurface = Mono.NightInk,
-    surfaceVariant = Mono.NightRaised, onSurfaceVariant = Mono.NightMuted,
-    surfaceContainerLowest = Mono.NightPage, surfaceContainerLow = Mono.NightCard,
-    surfaceContainer = Mono.NightPage, surfaceContainerHigh = Mono.NightHigh, surfaceContainerHighest = Mono.NightRaised,
-    outline = Mono.NightLine, outlineVariant = Mono.NightHairline,
-    error = Mono.NightInk, onError = Mono.NightPage, errorContainer = Mono.NightTint, onErrorContainer = Mono.NightInk,
-    inverseSurface = Mono.NightInk, inverseOnSurface = Mono.NightPage, inversePrimary = Mono.Accent,
-    surfaceTint = Mono.NightPage, scrim = Mono.NightPage,
-)
+/** The Material colour roles for [dark] and [accent] (docs/family-look.md, "Colour"). */
+fun galeneColors(dark: Boolean, accent: AccentChoice): ColorScheme {
+    val a = accentOf(accent)
+    val primary = a.accent(dark)
+    val tint = a.tint(dark)
+    val page = Mono.page(dark)
+    val ink = Mono.ink(dark)
+    fun scheme(
+        card: Color, raised: Color, high: Color, muted: Color, line: Color, hairline: Color,
+    ) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = primary, onPrimary = page,
+        primaryContainer = tint, onPrimaryContainer = ink,
+        secondary = ink, onSecondary = page,
+        secondaryContainer = tint, onSecondaryContainer = ink,
+        tertiary = primary, onTertiary = page,
+        tertiaryContainer = tint, onTertiaryContainer = ink,
+        background = page, onBackground = ink,
+        surface = page, onSurface = ink,
+        surfaceVariant = raised, onSurfaceVariant = muted,
+        surfaceContainerLowest = page, surfaceContainerLow = card,
+        surfaceContainer = page, surfaceContainerHigh = high, surfaceContainerHighest = raised,
+        surfaceBright = page, surfaceDim = page,
+        outline = line, outlineVariant = hairline,
+        // No red: an error is said in words, in ink.
+        error = ink, onError = page, errorContainer = tint, onErrorContainer = ink,
+        inverseSurface = ink, inverseOnSurface = page, inversePrimary = a.accent(!dark),
+        surfaceTint = page, scrim = Color.Black,
+    )
+    return if (dark) {
+        scheme(Mono.NightCard, Mono.NightRaised, Mono.NightHigh, Mono.NightMuted, Mono.NightLine, Mono.NightHairline)
+    } else {
+        scheme(Mono.Card, Mono.Raised, Mono.High, Mono.Muted, Mono.Line, Mono.Hairline)
+    }
+}
 
 @Composable
 fun GaleneTheme(
     dark: Boolean = isSystemInDarkTheme(),
+    accent: AccentChoice = AccentChoice.Mono,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val reduced = remember(context) {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
-    CompositionLocalProvider(LocalReducedMotion provides reduced) {
+    CompositionLocalProvider(LocalReducedMotion provides reduced, LocalOff provides Mono.off(dark)) {
         MaterialTheme(
-            colorScheme = if (dark) DarkColors else LightColors,
+            colorScheme = remember(dark, accent) { galeneColors(dark, accent) },
             typography = GaleneTypography,
             shapes = GaleneShapes,
             content = content,

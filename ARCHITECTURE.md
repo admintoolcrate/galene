@@ -76,7 +76,7 @@ disk never stops Galene from opening or playing.
 ### `widget/NoiseWidget.kt`: the home-screen widget
 
 An `AppWidgetProvider` drawing `res/layout/widget.xml` with `RemoteViews` (no Glance). It shows
-the sound, its status and one pill button, Play or Pause, which sends `ACTION_TOGGLE` to
+the sound, its status and one button, Play or Pause, which sends `ACTION_TOGGLE` to
 `PlaybackService` through `PendingIntent.getForegroundService` (a widget tap may start a
 foreground service from the background). The rest of the widget opens `MainActivity`.
 
@@ -84,34 +84,40 @@ foreground service from the background). The rest of the widget opens `MainActiv
   `Prefs.appearance`, reduced to `NoiseWidget.Shown` so it redraws only when something visible
   changes, and calls `NoiseWidget.push`. `onUpdate` (adding a widget, a reboot) draws from the
   same sources.
-- Colours: when the theme follows the phone, the layout's own `@color/widget_*` (in `values` and
-  `values-night`) are used, so the launcher switches them with the phone. A chosen theme sets
-  them from `Mono` in code. The ground is a tinted shape whose alpha comes from the transparency
-  setting (`alphaFor`). Corners: 24 dp, or the launcher's radius on Android 12+ (`values-v31`).
+- Colours are set in code from `Mono` and the chosen accent (`NoiseWidget.colour`): fixed when a
+  theme is chosen; when it follows the phone, Android 12+ gets a day and a night colour
+  (`setColorInt`) so the launcher switches them with the phone, and older versions take the
+  phone's mode at the time. The layout's own `@color/widget_*` are the Mono fallback. The ground
+  is a tinted shape whose alpha comes from the transparency setting (`alphaFor`). Corners: 14 dp,
+  or the launcher's radius on Android 12+ (`values-v31`); the button 10 dp. Text is the system
+  sans with tabular figures (widgets can't load Geist).
 - The picker's preview is `widget_preview.xml`, the same layout with sample text.
 
 ### `ui/`: the screens
 
 - `MainActivity` holds the page (`Page.Home`, `Settings`, `About`) in saved state, reads
-  `Appearance` to choose light or dark (`GaleneTheme(dark = …)`) and the status-bar icons (light
-  over the home page's cloth band), and wraps everything in `CoverGate`, which shows the full
-  cover for 1.4 s on a launcher start if "Cover on opening" is on.
-- `home/HomeScreen`: the cover band (with the Settings button), the now-playing card, Noise |
-  Nature, the sound list with its glyphs, volume, timer.
-- `settings/SettingsScreen`: Appearance (Theme, Cover on opening, Widget transparency with a
-  preview), Privacy (one line), About (opens `AboutScreen`, version). The family's sections it has
+  `Appearance` to choose light or dark and the accent (`GaleneTheme(dark = …, accent = …)`) and
+  the system-bar icons, and wraps everything in `CoverGate`, which shows the black opening cover
+  for 1.4 s on a launcher start if "Cover on opening" is on.
+- `home/HomeScreen`: `AppHeader` (mark, name, the state in mono, Settings), the sound as the
+  screen's title with the sleep timer's ticks and Play/Pause, Noise | Nature, the sound list with
+  its glyphs, volume, timer.
+- `settings/SettingsScreen`: Appearance (Theme, Accent, Cover on opening, Widget transparency
+  with a preview), Privacy (one line), About (opens `AboutScreen`, version). The family's sections it has
   nothing for (Reminders, app lock, Your data) are left out, as `docs/family-look.md` allows.
 - `about/AboutScreen`: the name, the colours, nature, recording credits, how it plays, the timer,
   privacy, the family, licences, version.
-- `components/Cover.kt` (the same file in all five apps), `components/Common.kt` (section
-  headings, accent rules, hairlines, sound glyphs), `theme/` (palette `Mono`, type, shapes).
+- `components/Cover.kt` (`AppHeader`, the opening cover and `CoverGate`), `components/Common.kt`
+  (section headings, `TickBar`, `PassageLine`, hairlines, sound glyphs), `theme/` (palette `Mono`
+  and `accentOf`, Geist type, shapes).
 
 ## Resources and assets
 
 - `assets/sounds/*.ogg`: the four CC0 recordings, stored uncompressed in the APK. Made by
   `tools/prepare_recordings.py`; credits in `Sound.kt`. `tools/fire_candidates.py` makes louder
   fire versions to compare by ear (it doesn't touch the bundled file).
-- `res/font`: EB Garamond (display moments) and Inter (everything else, and the widget).
+- `res/font`: Geist and Geist Mono, variable (`geist.ttf`, `geist_mono.ttf`; licence in
+  `third_party/geist-OFL.txt`).
 - `res/drawable/ic_launcher_foreground.xml`: the mark, also used by the cover. Store graphics come
   from `tools/family_graphics.py`.
 - `AndroidManifest.xml` removes `INTERNET` and `AD_ID`; `PrivacyTest` fails the build if network

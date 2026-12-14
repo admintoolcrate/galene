@@ -4,7 +4,7 @@
     <color name="mono_page">#FFFFFF</color>
     <color name="mono_ink">#111111</color>
     <color name="mono_night_page">#000000</color>
-    <color name="mono_night_ink">#FFFFFF</color>
+    <color name="mono_night_ink">#EDEDED</color>
     <color name="mono_mark_ground">#111111</color>
     <color name="page">@color/mono_page</color>
     <color name="ink">@color/mono_ink</color>
@@ -12,6 +12,6 @@
     <color name="widget_page">#FFFFFF</color>
     <color name="widget_ink">#111111</color>
     <color name="widget_muted">#6E6E6E</color>
-    <color name="widget_accent">#181B21</color>
-    <color name="widget_on_accent">#E6D3A3</color>
+    <color name="widget_accent">#111111</color>
+    <color name="widget_on_accent">#FFFFFF</color>
 </resources>

@@ -1,6 +1,7 @@
 package cc.toolcrate.galene.ui.home
 
-import cc.toolcrate.galene.ui.components.AccentRule
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -47,10 +47,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -67,7 +65,14 @@ import cc.toolcrate.galene.sound.Category
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.sound.formatDuration
+import cc.toolcrate.galene.ui.components.AppHeader
 import cc.toolcrate.galene.ui.components.Gap
+import cc.toolcrate.galene.ui.components.GaleneIdentity
+import cc.toolcrate.galene.ui.components.TickBar
+import cc.toolcrate.galene.ui.theme.LocalOff
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.unit.sp
 import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
 import cc.toolcrate.galene.ui.components.SoundGlyph
@@ -88,9 +93,13 @@ class HomeActions(
 fun HomeScreen(state: PlayerState, actions: HomeActions) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Column(Modifier.fillMaxSize()) {
-        // Galene opens under its cover, a slim band of its cloth behind the status bar
-        // (docs/family-look.md, "The cover").
-        cc.toolcrate.galene.ui.components.CoverBand(cc.toolcrate.galene.ui.components.GaleneCover) {
+        // The header row: the mark and name, what's happening in mono, and Settings
+        // (docs/family-look.md, "The header and the opening").
+        AppHeader(
+            GaleneIdentity,
+            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
+            meta = statusLabel(state).lowercase(),
+        ) {
             IconButton(onClick = actions.openSettings) {
                 Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
             }
@@ -100,11 +109,11 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp),
         ) {
-            Gap(24.dp)
-            NowCard(state, actions)
+            Gap(12.dp)
+            NowPlaying(state, actions)
             Gap(32.dp)
             var tab by rememberSaveable { mutableStateOf(state.sound.category) }
             // When the sound changes from elsewhere (the notification), show its tab.
@@ -135,58 +144,66 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
     }
 }
 
+/** What's on: the sound as the screen's title, the sleep timer's ticks, and Play or Pause. */
 @Composable
-private fun NowCard(state: PlayerState, actions: HomeActions) {
+private fun NowPlaying(state: PlayerState, actions: HomeActions) {
     val playing = state.status == Status.Playing && !state.fadingOut
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(24.dp)) {
-            Text(
-                statusLabel(state),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-            Gap(8.dp)
-            Text(state.sound.label, style = GaleneType.nowPlaying.capped())
-            Gap(4.dp)
-            Text(
-                state.sound.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            timerLine(state)?.let {
-                Gap(16.dp)
-                Text(it, style = MaterialTheme.typography.bodyMedium)
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            state.sound.label,
+            style = GaleneType.nowPlaying.capped(),
+            modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+        )
+        Gap(6.dp)
+        Text(
+            state.sound.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        timerLine(state)?.let { line ->
+            Gap(20.dp)
+            // The sleep timer is Galene's one count: how much of it is left, as ticks.
+            if (state.timerMinutes > 0 && state.status != Status.Stopped) {
+                TickBar(state.timerLeftMs / (state.timerMinutes * 60_000f))
+                Gap(8.dp)
             }
-            Gap(24.dp)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = actions.toggle,
-                    modifier = Modifier.heightIn(min = 52.dp).width(148.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
+            if (state.status == Status.Playing) {
+                Text(line.lowercase(), style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Gap(24.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = actions.toggle,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.heightIn(min = 48.dp).width(148.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            playing -> R.string.pause
+                            state.status == Status.Paused -> R.string.resume
+                            else -> R.string.play
+                        },
                     ),
+                    style = GaleneType.button,
+                )
+            }
+            if (state.status != Status.Stopped) {
+                OutlinedButton(
+                    onClick = actions.stop,
+                    shape = MaterialTheme.shapes.medium,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text(
-                        stringResource(
-                            when {
-                                playing -> R.string.pause
-                                state.status == Status.Paused -> R.string.resume
-                                else -> R.string.play
-                            },
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-                if (state.status != Status.Stopped) {
-                    OutlinedButton(onClick = actions.stop, modifier = Modifier.heightIn(min = 52.dp)) {
-                        Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleMedium)
-                    }
+                    Text(stringResource(R.string.stop), style = GaleneType.button)
                 }
             }
         }
@@ -219,7 +236,7 @@ private fun CategorySwitch(selected: Category, onSelect: (Category) -> Unit) {
             SegmentedButton(
                 selected = c == selected,
                 onClick = { onSelect(c) },
-                shape = SegmentedButtonDefaults.itemShape(i, Category.entries.size),
+                shape = SegmentedButtonDefaults.itemShape(i, Category.entries.size, MaterialTheme.shapes.medium),
                 icon = {},
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = MaterialTheme.colorScheme.primary,
@@ -242,7 +259,8 @@ private fun CategorySwitch(selected: Category, onSelect: (Category) -> Unit) {
 @Composable
 private fun SoundList(category: Category, selected: Sound, onSelect: (Sound) -> Unit) {
     Column(Modifier.selectableGroup()) {
-        Sound.of(category).forEach { c ->
+        Sound.of(category).forEachIndexed { i, c ->
+            if (i > 0) Hairline()
             val on = c == selected
             Row(
                 Modifier
@@ -250,7 +268,7 @@ private fun SoundList(category: Category, selected: Sound, onSelect: (Sound) -> 
                     .heightIn(min = 64.dp)
                     .background(
                         if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background,
-                        RoundedCornerShape(14.dp),
+                        MaterialTheme.shapes.medium,
                     )
                     .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(c) })
                     .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -286,12 +304,12 @@ private fun VolumeRow(volume: Int, actions: HomeActions) {
             colors = SliderDefaults.colors(
                 thumbColor = MaterialTheme.colorScheme.primary,
                 activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
+                inactiveTrackColor = LocalOff.current,
             ),
             modifier = Modifier.weight(1f).semantics { stateDescription = label },
         )
         Spacer(Modifier.width(16.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 48.dp))
+        Text(label, style = GaleneType.meta.copy(fontSize = 14.sp), maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 48.dp))
     }
 }
 
@@ -306,10 +324,15 @@ private fun TimerChoices(minutes: Int, onSet: (Int) -> Unit) {
                 label = {
                     Text(if (m == 0) stringResource(R.string.timer_off) else stringResource(R.string.timer_minutes, m))
                 },
-                shape = RoundedCornerShape(50),
+                shape = MaterialTheme.shapes.extraSmall,
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true, selected = m == minutes,
+                    borderColor = MaterialTheme.colorScheme.outline,
+                    selectedBorderColor = MaterialTheme.colorScheme.outline,
                 ),
                 modifier = Modifier.heightIn(min = 48.dp),
             )

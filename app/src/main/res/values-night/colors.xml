@@ -4,8 +4,8 @@
     <color name="ink">@color/mono_night_ink</color>
     <!-- The widget, when it follows the phone (Mono in ui/theme/Color.kt). -->
     <color name="widget_page">#000000</color>
-    <color name="widget_ink">#EBE8E3</color>
-    <color name="widget_muted">#8F8C87</color>
-    <color name="widget_accent">#BDAE89</color>
-    <color name="widget_on_accent">#181B21</color>
+    <color name="widget_ink">#EDEDED</color>
+    <color name="widget_muted">#8E8E8E</color>
+    <color name="widget_accent">#EDEDED</color>
+    <color name="widget_on_accent">#000000</color>
 </resources>
