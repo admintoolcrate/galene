@@ -17,12 +17,12 @@ Last updated: 14 December 2026, version 0.4.0.
   and merged into the default branch on 14 December 2026, which put it live on
   galene.toolcrate.cc. The Build workflow doesn't release anything from a branch push (only a
   `v*` tag or a manual run with release ticked does).
-- `claude/intelligent-bohr-hgyu1x` is where the separate "Visual Style" chat pushes design changes
-  shared by all five ToolCrate apps. It merges this branch into itself. **Before any UI, widget,
-  store-graphic or website work, merge it in:**
-  `git fetch origin claude/intelligent-bohr-hgyu1x && git merge FETCH_HEAD`.
-- `ccr-b8a48d60-dtjtr9` is where the "Prioritization order" chat pushes shared changes
-  (`docs/family-look.md`, `tools/family_graphics.py`); merge it in like the design branch.
+- **Shared files** (`docs/family-look.md`, the site's CSS, script and layout, fonts, family marks,
+  `tools/family_graphics.py`) now come from one place, `admintoolcrate/toolcrate-family` (since
+  14 December 2026). Changes are made there and arrive as a pull request from `family/sync`
+  (galene#3 brings the first one). The older design branches, `claude/intelligent-bohr-hgyu1x`
+  ("Visual Style") and `ccr-b8a48d60-dtjtr9`, are superseded: everything in them is in
+  toolcrate-family.
 
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
