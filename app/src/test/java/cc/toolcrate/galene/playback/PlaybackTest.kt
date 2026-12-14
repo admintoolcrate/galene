@@ -28,7 +28,6 @@ class PlaybackTest {
         override fun setSound(sound: Sound) { log += "sound $sound" }
         override fun setVolume(level: Float) { this.level = level }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
-        override fun release() {}
     }
 
     private var now = 0L

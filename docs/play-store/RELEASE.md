@@ -66,16 +66,13 @@ Play asks for these even for internal tests. Suggested answers:
 ## 5. Privacy policy URL (you)
 
 Play needs it at a public web address. `docs/` is the Galene website (galene.toolcrate.cc), which
-also carries the policy:
+also carries the policy. This is done: GitHub Pages publishes `docs/` from the default branch,
+`claude/exciting-euler-mjnfev`, on every push, and the domain is set up (`docs/CNAME`).
 
-1. In this repo, **Settings → Pages → Deploy from a branch**, branch `claude/exciting-euler-mjnfev` (the default branch; already set up), folder `/docs`.
-   This needs the work merged into `main`.
-   GitHub Pages on a **private** repository needs a paid GitHub plan; the sibling repos are public.
-2. In Cloudflare (the `galene` record already exists), make it a `CNAME` to
-   `admintoolcrate.github.io`, DNS only (grey cloud) so GitHub can issue the certificate.
-   (`docs/CNAME` already names the domain.) Once it resolves, tick **Enforce HTTPS** under Pages.
-3. The policy is then at `https://galene.toolcrate.cc/privacy/`, and the delete-your-data page at
-   `https://galene.toolcrate.cc/delete-data/`.
+- Privacy policy: `https://galene.toolcrate.cc/privacy/`
+- Delete your data: `https://galene.toolcrate.cc/delete-data/`
+
+Before entering them in Play Console, open both to check they load over HTTPS.
 
 ## 6. On-device checks for testers
 

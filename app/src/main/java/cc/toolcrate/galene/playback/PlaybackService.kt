@@ -1,5 +1,6 @@
 package cc.toolcrate.galene.playback
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -103,6 +104,9 @@ class PlaybackService : Service() {
         super.onDestroy()
     }
 
+    // Galene asks for no notification permission: a media-session notification is exempt from it
+    // (Android 13 and later), and the service's own notification needs none.
+    @SuppressLint("NotificationPermission")
     private fun render(state: PlayerState) {
         val playing = state.status == Status.Playing
         // The CPU must stay awake to keep making noise with the screen off.

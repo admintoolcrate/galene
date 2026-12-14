@@ -2,7 +2,6 @@ package cc.toolcrate.galene.sound
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SleepTimerTest {
@@ -11,7 +10,7 @@ class SleepTimerTest {
     @Test fun offNeverEnds() {
         val t = SleepTimer()
         t.resume(0)
-        assertFalse(t.isDone(Long.MAX_VALUE / 2))
+        assertFalse(t.isSet)
         assertEquals(0, t.remaining(1000))
     }
 
@@ -24,8 +23,8 @@ class SleepTimerTest {
         t.pause(20 * min)
         assertEquals(20 * min, t.remaining(90 * min)) // held while paused
         t.resume(90 * min)
-        assertFalse(t.isDone(109 * min))
-        assertTrue(t.isDone(110 * min))
+        assertEquals(1 * min, t.remaining(109 * min))
+        assertEquals(0, t.remaining(110 * min))
         assertEquals(0, t.remaining(200 * min))
     }
 
@@ -34,7 +33,7 @@ class SleepTimerTest {
         t.set(15, 0); t.resume(0)
         t.set(45, 10 * min); t.resume(10 * min) // resume is a no-op while running
         assertEquals(45 * min, t.remaining(10 * min))
-        assertTrue(t.isDone(55 * min))
+        assertEquals(0, t.remaining(55 * min))
     }
 
     @Test fun resetRestoresTheFullLength() {

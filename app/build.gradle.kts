@@ -73,7 +73,10 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     lint {
-        abortOnError = false
+        // Errors fail the build; CI prints every finding (build/reports/lint-results-debug.txt).
+        abortOnError = true
+        textReport = true
+        explainIssues = false
     }
     androidResources {
         // The recordings are read straight from the APK (AssetManager.openFd), so they stay stored.

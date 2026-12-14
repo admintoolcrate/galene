@@ -34,13 +34,18 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
-      - name: Tests and debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Tests, lint and debug APK
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Lint findings
+        if: always()
+        run: cat app/build/reports/lint-results-debug.txt 2>/dev/null || true
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: test-reports
-          path: app/build/reports/tests/
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
       - uses: actions/upload-artifact@v5
         with:
           name: galene-debug

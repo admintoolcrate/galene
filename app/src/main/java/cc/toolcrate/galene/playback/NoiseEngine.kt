@@ -23,12 +23,9 @@ class NoiseEngine(
     private val main = Handler(Looper.getMainLooper())
     private var mixer: Mixer? = null
     private var track: AudioTrack? = null
-    private var thread: Thread? = null
     @Volatile private var running = false
     private var onSilent: (() -> Unit)? = null
     @Volatile private var volume = 1f
-
-    val isRunning: Boolean get() = running
 
     /**
      * Start (or keep going) with [sound], fading in over [fadeMs]. False if Android wouldn't
@@ -48,7 +45,7 @@ class NoiseEngine(
             mixer = fresh
             track = t
             running = true
-            thread = Thread({ loop(t, fresh) }, "galene-noise").also { it.start() }
+            Thread({ loop(t, fresh) }, "galene-noise").start()
             return true
         }
     }
@@ -84,13 +81,6 @@ class NoiseEngine(
             onSilent = done
             m.fadeTo(0f, fadeMs)
         }
-    }
-
-    /** Stop at once, without a fade (the service is going away). */
-    fun release() {
-        synchronized(lock) { running = false; onSilent = null }
-        thread?.join(500)
-        thread = null
     }
 
     private fun loop(first: AudioTrack, m: Mixer) {

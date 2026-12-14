@@ -60,7 +60,6 @@ class Playback(
         fun setSound(sound: Sound)
         fun setVolume(level: Float)
         fun fadeOutAndStop(fadeMs: Int = Mixer.FADE_MS, done: () -> Unit = {})
-        fun release()
     }
 
     private val _state = MutableStateFlow(PlayerState())
@@ -291,7 +290,6 @@ private class EngineSound(private val e: NoiseEngine) : Playback.Output {
     override fun setSound(sound: Sound) = e.setSound(sound)
     override fun setVolume(level: Float) = e.setVolume(level)
     override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) = e.fadeOutAndStop(fadeMs, done)
-    override fun release() = e.release()
 }
 
 private fun startPlaybackService(context: Context) {

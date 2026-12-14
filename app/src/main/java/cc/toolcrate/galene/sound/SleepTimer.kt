@@ -50,8 +50,6 @@ class SleepTimer {
         else -> leftMs
     }
 
-    fun isDone(now: Long): Boolean = isSet && running && now >= endsAt
-
     companion object {
         val Choices = listOf(0, 15, 30, 45, 60, 90)
     }
