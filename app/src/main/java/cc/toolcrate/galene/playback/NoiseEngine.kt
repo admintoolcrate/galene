@@ -26,28 +26,41 @@ class NoiseEngine(
     private var thread: Thread? = null
     @Volatile private var running = false
     private var onSilent: (() -> Unit)? = null
-    private var volume = 1f
+    @Volatile private var volume = 1f
 
     val isRunning: Boolean get() = running
 
-    /** Start (or keep going) with [sound], fading in over [fadeMs]. */
-    fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS) {
+    /**
+     * Start (or keep going) with [sound], fading in over [fadeMs]. False if Android wouldn't
+     * give an audio output (it can refuse when the audio system is busy or restarting).
+     */
+    fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS): Boolean {
         synchronized(lock) {
             onSilent = null
             val m = mixer
             if (running && m != null) {
                 m.setSound(sound)
                 m.fadeTo(1f, fadeMs)
-                return
+                return true
             }
+            val t = openTrack() ?: return false
             val fresh = Mixer(sampleRate, sound, clips = clips).also { it.fadeTo(1f, fadeMs) }
             mixer = fresh
-            val t = buildTrack()
-            t.setVolume(volume)
             track = t
             running = true
-            t.play()
             thread = Thread({ loop(t, fresh) }, "galene-noise").also { it.start() }
+            return true
+        }
+    }
+
+    /** A playing track at the current volume, or null if Android refused one. */
+    private fun openTrack(): AudioTrack? {
+        var t: AudioTrack? = null
+        return try {
+            buildTrack().also { t = it; it.setVolume(volume); it.play() }
+        } catch (e: RuntimeException) {
+            t?.let { runCatching { it.release() } }
+            null
         }
     }
 
@@ -80,8 +93,9 @@ class NoiseEngine(
         thread = null
     }
 
-    private fun loop(t: AudioTrack, m: Mixer) {
+    private fun loop(first: AudioTrack, m: Mixer) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+        var t = first
         val buf = FloatArray(CHUNK * 2) // stereo, interleaved
         try {
             while (running) {
@@ -92,10 +106,27 @@ class NoiseEngine(
                         finished = onSilent; onSilent = null; running = false
                     }
                 }
-                t.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
+                val written = t.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
+                if (written < 0) {
+                    // The output went away (the audio system restarted, the route changed):
+                    // a new one, rather than spinning on a dead one.
+                    val cb = finished
+                    if (cb != null) { main.post(cb); break }
+                    val next = replace(t)
+                    if (next == null) { running = false; break }
+                    t = next
+                    continue
+                }
                 finished?.let { cb ->
-                    // Let what's already queued (all fading or silent) play out, then let go.
-                    t.stop()
+                    // Let the end of the fade play out: queue a buffer's worth of silence behind
+                    // it, so letting go of the track below drops only silence, never the fade.
+                    buf.fill(0f)
+                    var frames = t.bufferSizeInFrames
+                    while (frames > 0) {
+                        val n = minOf(frames, CHUNK)
+                        if (t.write(buf, 0, n * 2, AudioTrack.WRITE_BLOCKING) < 0) break
+                        frames -= n
+                    }
                     main.post(cb)
                 }
             }
@@ -106,6 +137,22 @@ class NoiseEngine(
                 if (track === t) { track = null; mixer = null }
             }
         }
+    }
+
+    /** Let [old] go and open a new track, trying again every little while until one comes. */
+    private fun replace(old: AudioTrack): AudioTrack? {
+        runCatching { old.release() }
+        while (running) {
+            try {
+                Thread.sleep(RETRY_MS)
+            } catch (e: InterruptedException) {
+                return null
+            }
+            val fresh = openTrack() ?: continue
+            synchronized(lock) { if (track === old) track = fresh }
+            return fresh
+        }
+        return null
     }
 
     private fun buildTrack(): AudioTrack {
@@ -136,5 +183,6 @@ class NoiseEngine(
         /** The recordings are prepared at this rate too. */
         const val SAMPLE_RATE = 48_000
         private const val CHUNK = 1024
+        private const val RETRY_MS = 250L
     }
 }

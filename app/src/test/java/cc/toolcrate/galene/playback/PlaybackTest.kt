@@ -1,5 +1,6 @@
 package cc.toolcrate.galene.playback
 
+import android.media.AudioManager
 import androidx.test.core.app.ApplicationProvider
 import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
@@ -18,7 +19,12 @@ class PlaybackTest {
         val log = mutableListOf<String>()
         var pendingDone: (() -> Unit)? = null
         var level = -1f
-        override fun start(sound: Sound, fadeMs: Int) { log += "start $sound"; pendingDone = null }
+        var refuse = false
+        override fun start(sound: Sound, fadeMs: Int): Boolean {
+            if (refuse) return false
+            log += "start $sound"; pendingDone = null
+            return true
+        }
         override fun setSound(sound: Sound) { log += "sound $sound" }
         override fun setVolume(level: Float) { this.level = level }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
@@ -119,5 +125,99 @@ class PlaybackTest {
         p.play()
         p.becomingNoisy()
         assertEquals(Status.Paused, p.state.value.status)
+    }
+
+    @Test fun noAudioOutputStaysStopped() {
+        sound.refuse = true
+        p.play()
+        assertEquals(Status.Stopped, p.state.value.status)
+        assertEquals(0, serviceStarts)
+        sound.refuse = false
+        p.play()
+        assertEquals(Status.Playing, p.state.value.status)
+    }
+
+    @Test fun aRefusedServiceStartDoesNotCrash() {
+        val q = Playback(
+            ApplicationProvider.getApplicationContext(), prefs = null, engine = sound,
+            ticker = { now }, scope = scope, startService = { throw IllegalStateException("background") },
+        )
+        q.play()
+        assertEquals(Status.Playing, q.state.value.status)
+    }
+
+    @Test fun aShortInterruptionPausesThenResumes() {
+        p.play()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertEquals(Status.Paused, p.state.value.status)
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Playing, p.state.value.status)
+    }
+
+    @Test fun losingTheSoundForGoodPausesAndStaysPaused() {
+        p.play()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+        assertEquals(Status.Paused, p.state.value.status)
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Paused, p.state.value.status)
+    }
+
+    @Test fun pausedByHandBeforeAnInterruptionStaysPaused() {
+        p.play()
+        p.pause()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Paused, p.state.value.status)
+    }
+
+    @Test fun stoppedDuringAnInterruptionStaysStopped() {
+        p.play()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        p.stop()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Stopped, p.state.value.status)
+    }
+
+    @Test fun anInterruptionDuringTheSleepFadeStops() {
+        p.setTimer(15)
+        p.play()
+        now += 15 * 60_000 - 5_000; p.onTick()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertEquals(Status.Stopped, p.state.value.status)
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Stopped, p.state.value.status)
+    }
+
+    @Test fun theTimerHoldsThroughAnInterruption() {
+        p.setTimer(30)
+        p.play()
+        now += 10 * 60_000; p.onTick()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        now += 20 * 60_000 // a long call
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        p.onTick()
+        assertEquals(20 * 60_000L, p.state.value.timerLeftMs)
+    }
+
+    @Test fun changingTheTimerWhilePausedHoldsTheNewLength() {
+        p.setTimer(15)
+        p.play()
+        now += 5 * 60_000
+        p.pause()
+        p.setTimer(45)
+        assertEquals(45 * 60_000L, p.state.value.timerLeftMs)
+        now += 60 * 60_000
+        p.play()
+        assertEquals(45 * 60_000L, p.state.value.timerLeftMs)
+    }
+
+    @Test fun stoppingResetsTheTimerToItsFullLength() {
+        p.setTimer(30)
+        p.play()
+        now += 20 * 60_000; p.onTick()
+        p.stop()
+        assertEquals(0L, p.state.value.timerLeftMs)
+        p.play()
+        assertEquals(30 * 60_000L, p.state.value.timerLeftMs)
     }
 }
