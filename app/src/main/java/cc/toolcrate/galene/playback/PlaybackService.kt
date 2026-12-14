@@ -24,9 +24,10 @@ import androidx.core.content.ContextCompat
 import cc.toolcrate.galene.GaleneApp
 import cc.toolcrate.galene.MainActivity
 import cc.toolcrate.galene.R
-import cc.toolcrate.galene.sound.formatDuration
+import cc.toolcrate.galene.sound.minutesLeft
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 
 /**
@@ -40,6 +41,8 @@ class PlaybackService : Service() {
     private lateinit var wakeLock: PowerManager.WakeLock
     private val playback get() = (application as GaleneApp).playback
     private var noisyRegistered = false
+    /** Commands waiting for the last sound to be read: don't go away before they've run. */
+    private var pending = 0
 
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -67,14 +70,17 @@ class PlaybackService : Service() {
             })
             isActive = true
         }
-        scope.launch { playback.state.collect(::render) }
+        // Redrawn only when something shown changes: once a minute with the timer, not every second.
+        scope.launch { playback.state.distinctUntilChangedBy { Triple(it.status, it.sound, subtitle(it)) }.collect(::render) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Always foreground first: Android requires it soon after startForegroundService.
         goForeground(playback.state.value)
         val action = intent?.action
+        pending++
         playback.whenLoaded {
+            pending--
             when (action) {
                 ACTION_PLAY -> playback.play()
                 ACTION_PAUSE -> playback.pause()
@@ -149,7 +155,7 @@ class PlaybackService : Service() {
         )
 
         if (state.status == Status.Stopped) {
-            finish()
+            if (pending == 0) finish()
         } else {
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(state))
         }
@@ -158,7 +164,9 @@ class PlaybackService : Service() {
     private fun subtitle(state: PlayerState): String = when {
         state.fadingOut -> getString(R.string.status_fading)
         state.status == Status.Paused -> getString(R.string.status_paused)
-        state.timerLeftMs > 0 -> getString(R.string.status_stops_in, formatDuration(state.timerLeftMs))
+        state.timerLeftMs > 0 -> minutesLeft(state.timerLeftMs).let {
+            resources.getQuantityString(R.plurals.status_stops_in_minutes, it, it)
+        }
         else -> getString(R.string.status_playing)
     }
 
