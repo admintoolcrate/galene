@@ -106,7 +106,9 @@ notification and lock-screen controls, headphones out, a phone call, the sleep t
 pause, sound crossfades, TalkBack and the largest font.
 
 ## Website (galene.toolcrate.cc)
-- `docs/` is the public website, served by GitHub Pages from `main` (`docs/CNAME`). It is Jekyll:
+- `docs/` is the public website, served by GitHub Pages from the default branch,
+  `claude/exciting-euler-mjnfev` (`docs/CNAME`): **every push there publishes it.** Don't push to
+  it without the owner's say-so; merge on your own branch instead. It is Jekyll:
   `index.html` (home), `support.html`, `404.html`, the privacy policy and delete-your-data pages,
   all in `_layouts/default.html`; names, links and the family list live in `docs/_config.yml`.
 - `guide.md` is the user guide; keep it matching the app.

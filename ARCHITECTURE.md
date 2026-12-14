@@ -105,7 +105,8 @@ foreground service from the background). The rest of the widget opens `MainActiv
 ## Resources and assets
 
 - `assets/sounds/*.ogg`: the four CC0 recordings, stored uncompressed in the APK. Made by
-  `tools/prepare_recordings.py`; credits in `Sound.kt`.
+  `tools/prepare_recordings.py`; credits in `Sound.kt`. `tools/fire_candidates.py` makes louder
+  fire versions to compare by ear (it doesn't touch the bundled file).
 - `res/font`: EB Garamond (display moments) and Inter (everything else, and the widget).
 - `res/drawable/ic_launcher_foreground.xml`: the mark, also used by the cover. Store graphics come
   from `tools/family_graphics.py`.
@@ -146,6 +147,8 @@ Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
 | `family-look.md` | the shared design language (not published) |
 
 Preview with `cd docs && jekyll build`. Pushes that touch only `docs/` don't build the app.
+GitHub Pages builds from the default branch, `claude/exciting-euler-mjnfev`: every push there
+publishes the site.
 
 ### Keeping the documentation true
 

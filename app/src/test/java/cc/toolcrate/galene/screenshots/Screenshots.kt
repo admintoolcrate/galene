@@ -138,4 +138,7 @@ class StoreScreenshots {
     }
     @Test fun s5() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "5-night", { HomeScreen(playing.copy(sound = Sound.Rain), HomeActions()) }) }
     @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
+    @Test fun s7() = shoot(rule, dir, "7-settings", {
+        SettingsScreen(Appearance(widgetTransparency = 30), playing.copy(sound = Sound.Sea), SettingsActions())
+    })
 }

@@ -4,18 +4,27 @@ Where the app stands and what's next, so a new chat can pick it up. Read `CLAUDE
 (rules, layout, design language), then this. Update this file when something here changes.
 How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md`.
 
-Last updated: 9 December 2026, version 0.4.0.
+Last updated: 14 December 2026, version 0.4.0.
 
 ## Branches
-- The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch, and build work
-  goes here. The site is live from `docs/`. Which branch Pages builds from is set in the repo's
-  Settings → Pages; it couldn't be checked from here. `CLAUDE.md` still says `main`.
+- The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch. **Every push to
+  it publishes the website**: the repo's deployments show a GitHub Pages build ("pages build and
+  deployment", environment `github-pages`) after each push, from `docs/`. The repo is public.
+  So a chat doesn't push there unless the owner says so: it merges on its own branch, which then
+  fast-forwards the default branch.
+- **Waiting for the owner:** `claude/confident-clarke-nyvti0` holds 0.4.0 (Settings, widget,
+  guide, `ARCHITECTURE.md`, redrawn slides) and the shared `ccr-b8a48d60-dtjtr9` (family look,
+  graphics script), merged. The default branch is still at 0.3.0 and is an ancestor of it, so
+  `git push origin claude/confident-clarke-nyvti0:claude/exciting-euler-mjnfev` is a plain
+  fast-forward. That push puts the guide, the widget and settings text, the new privacy-policy and
+  delete-data wording, and the seven new slides live on galene.toolcrate.cc. The Build workflow
+  doesn't release anything from a branch push (only a `v*` tag or a manual run does).
 - `claude/intelligent-bohr-hgyu1x` is where the separate "Visual Style" chat pushes design changes
   shared by all five ToolCrate apps. It merges this branch into itself. **Before any UI, widget,
   store-graphic or website work, merge it in:**
   `git fetch origin claude/intelligent-bohr-hgyu1x && git merge FETCH_HEAD`.
-- Work from chats also lands on `claude/<name>` branches (this update: `claude/confident-clarke-nyvti0`)
-  until merged into the default branch.
+- `ccr-b8a48d60-dtjtr9` is where the "Prioritization order" chat pushes shared changes
+  (`docs/family-look.md`, `tools/family_graphics.py`); merge it in like the design branch.
 
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
@@ -57,12 +66,20 @@ Last updated: 9 December 2026, version 0.4.0.
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics** are current as of 9 December: the slides were redrawn (captions checked) and
-   `tools/family_graphics.py` reproduces the committed icon and feature graphic. Perhaps add a
-   slide for Settings or the widget (`StoreScreenshots` and `index.html`).
-3. **Fire loudness.** Keeping its crackles clean (no squashing) leaves it about 8 dB under the
-   others on average. Ask the owner to listen. If it's too quiet, find a denser recording or
-   change its line in `prepare_recordings.py`. The candidates already measured, cleanest first:
+2. **Store graphics** are current as of 14 December: seven slides (the seventh is Settings with the
+   widget preview), captions and alt text checked in `docs/index.html`;
+   `tools/family_graphics.py` reproduces the committed icon and feature graphic. (The shared
+   script can now draw in the cover's colours; only Kairos uses that so far.)
+3. **Fire loudness: the owner is choosing by ear.** The bundled fire is -20.8 LUFS, the other
+   recordings about -12.3 (8.5 dB quieter; -7.2 dB by RMS), with crackles already peaking at
+   0.94, so it can only get louder by turning the crackles down. `tools/fire_candidates.py OUT`
+   makes two candidates without touching the bundled file:
+   - `fire-matched.ogg`: -12.4 LUFS; crest factor 23.7 → 14.2 dB, and less top end (energy above
+     6 kHz 18 % → 8 %): the crackles are softer and duller.
+   - `fire-halfway.ogg`: -16.6 LUFS; crest 19.0 dB, above 6 kHz 12 %.
+   When the owner picks one, copy it over `app/src/main/assets/sounds/fire.ogg`, put the LUFS
+   step into `prepare_recordings.py` (so a rebuild gives the same file), and play it on a phone.
+   If neither is right, try a denser recording. The candidates already measured, cleanest first:
    - `martats` 138018 (in use)
    - `NoOneIsReal` 387128 (mono)
    - `mcmikai` 532191 (60 s only)

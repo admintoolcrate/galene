@@ -68,7 +68,7 @@ Play asks for these even for internal tests. Suggested answers:
 Play needs it at a public web address. `docs/` is the Galene website (galene.toolcrate.cc), which
 also carries the policy:
 
-1. In this repo, **Settings → Pages → Deploy from a branch**, branch `main`, folder `/docs`.
+1. In this repo, **Settings → Pages → Deploy from a branch**, branch `claude/exciting-euler-mjnfev` (the default branch; already set up), folder `/docs`.
    This needs the work merged into `main`.
    GitHub Pages on a **private** repository needs a paid GitHub plan; the sibling repos are public.
 2. In Cloudflare (the `galene` record already exists), make it a `CNAME` to
