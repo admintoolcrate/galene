@@ -73,10 +73,9 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     lint {
-        // Errors fail the build; warnings are listed in the CI log and the HTML report.
+        // Errors fail the build; CI prints every finding (build/reports/lint-results-debug.txt).
         abortOnError = true
         textReport = true
-        textOutput = file("stdout")
         explainIssues = false
     }
     androidResources {
