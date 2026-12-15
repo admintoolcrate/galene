@@ -50,6 +50,8 @@ toolcrate-family. Work since then is non-visual:
   until a restart). The widget's words and TalkBack labels, and the sound order, are tested.
 - A recording starts decoding when it's chosen or loaded as the last sound, not on Play, so
   Play is heard at once.
+- With Galene open, the volume buttons set the media volume even before Play, so it can be
+  turned down before anything sounds.
 - Without a sleep timer, nothing wakes the phone once a second while it plays (the timer's
   check runs only when a timer is set).
 - CI runs lint (errors fail the build, findings print in the log); unused code removed.
