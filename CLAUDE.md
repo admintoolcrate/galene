@@ -21,24 +21,28 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, the fonts and family marks under
   `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
   run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
-- In short: black on white, or white on true black; Galene's own colours are its cover's, night cloth
-  `#181B21` and moonlight foil `#E6D3A3`, and nothing else. By day the accent is the cloth with foil on it, at night
-  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
-  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
+- In short ("precise and quiet"): black on white, or white on true black, neutral greys, and one
+  quiet accent the person chooses (Mono, the ink itself, until they do; Slate, Sage, Dusk, Tide).
+  Galene's old cover colours (night cloth and moonlight foil) are no longer used anywhere. Geist for
+  everything, Geist Mono for figures and short lower-case metadata. Small corners (10 dp buttons,
+  14 dp cards), progress as tally ticks (`TickBar`: Galene's sleep timer), a 2 dp accent line beside
+  a passage (`PassageLine`), no rules under titles or above section names. No spaced capitals,
   gradients, glows, red or exclamation marks.
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
-  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
+  chosen), Accent `Mono · Slate · Sage · Dusk · Tide`, a widget transparency slider (0–100 %), no
+  motion switch, the shared
   section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
 - Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from
-  toolcrate-family); the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+  toolcrate-family). The sites are black and white; `cloth` and `foil` in `docs/_config.yml` no
+  longer colour them.
 
 ## Principles (non-negotiable)
 - Free. No ads, no accounts, no analytics, no crash reporting, no tracking SDKs.
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
   `java.net`, sockets or WebViews appear in `src/main`. Don't add a feature that needs them.
 - No microphone, ever. Galene only plays sound.
-- Stores only the last sound, volume and timer, and the Appearance settings (theme, cover on
-  opening, widget transparency) (`data/Prefs`). `allowBackup` stays false.
+- Stores only the last sound, volume and timer, and the Appearance settings (theme, accent, cover
+  on opening, widget transparency) (`data/Prefs`). `allowBackup` stays false.
 - Nothing that startles: every start, pause, stop and sound change fades (`sound/Mixer`).
   No sudden sounds, no alarms, no red, no exclamation marks.
 - No health claims ("improves sleep", "treats tinnitus"). Say what it does, not what it cures.
@@ -87,11 +91,12 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 ## Look
 Galene follows the ToolCrate family look shared with Stagira, Lyceum, Telos and Kairos:
 **read `docs/family-look.md`** (the same file in all five repos; change it in toolcrate-family).
-Palette in `ui/theme/Color.kt` (black on white, true black at night; the cover's night cloth #181B21
-by day and moonlight foil #E6D3A3 at night as the accent), EB Garamond only for display moments (the name, the playing
-sound, passages, `ScreenTitle`), Inter for everything else, 24 dp cards, pill buttons, hairlines.
+Palette in `ui/theme/Color.kt` (`Mono`, the neutral greys, and `accentOf` for the five accent
+themes), type in `Type.kt` (Geist and Geist Mono, `res/font/geist.ttf` and `geist_mono.ttf`), shapes
+`Shapes(4, 8, 10, 14, 20)`, hairlines between rows. The first page starts with `AppHeader` (mark,
+name, a mono state, Settings); "Cover on opening" is true black with the mark and name in white.
 Mark: a low moon over a level sea line. Play icon and feature graphic:
-`python3 tools/family_graphics.py Galene "THE NOISE MACHINE" "Steady noise for focus and sleep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
+`python3 tools/family_graphics.py Galene "the noise machine" "Steady noise for focus and sleep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
 
 ## Build, test, commit
 - Before every commit: `./gradlew assembleDebug testDebugUnitTest` must pass.

@@ -37,11 +37,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/inter"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textColor="@color/widget_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/widget_status"
@@ -50,7 +50,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:fontFamily="@font/inter"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
                 android:maxLines="1"
                 android:textColor="@color/widget_muted"
                 android:textSize="13sp" />
@@ -76,11 +77,11 @@
                 android:text="@string/play"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:fontFamily="@font/inter"
+                android:fontFamily="sans-serif"
+                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:textColor="@color/widget_on_accent"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textSize="15sp" />
         </FrameLayout>
     </LinearLayout>
 </FrameLayout>

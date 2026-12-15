@@ -43,9 +43,13 @@ class PrefsTest {
         val p = prefs(File(dir, "b.preferences_pb"))
         assertEquals(Appearance(), p.appearance.first())
         p.setTheme(ThemeChoice.Dark)
+        p.setAccent(AccentChoice.Sage)
         p.setCoverOnOpening(false)
         p.setWidgetTransparency(42)
-        assertEquals(Appearance(ThemeChoice.Dark, false, 40), p.appearance.first())
+        assertEquals(
+            Appearance(ThemeChoice.Dark, AccentChoice.Sage, coverOnOpening = false, widgetTransparency = 40),
+            p.appearance.first(),
+        )
     }
 
     @Test fun aDamagedFileGivesTheDefaults() = runBlocking {

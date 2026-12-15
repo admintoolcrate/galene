@@ -1,5 +1,7 @@
 package cc.toolcrate.galene.ui.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,10 +37,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,11 +55,19 @@ import cc.toolcrate.galene.data.Appearance
 import cc.toolcrate.galene.data.ThemeChoice
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
-import cc.toolcrate.galene.ui.components.GaleneCover
 import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
-import cc.toolcrate.galene.ui.components.cloth
-import cc.toolcrate.galene.ui.theme.ScreenTitle
+import cc.toolcrate.galene.data.AccentChoice
+import cc.toolcrate.galene.ui.theme.GaleneType
+import cc.toolcrate.galene.ui.theme.LocalOff
+import cc.toolcrate.galene.ui.theme.accentOf
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import cc.toolcrate.galene.ui.theme.capped
 import kotlin.math.roundToInt
 
@@ -68,6 +75,7 @@ import kotlin.math.roundToInt
 class SettingsActions(
     val back: () -> Unit = {},
     val setTheme: (ThemeChoice) -> Unit = {},
+    val setAccent: (AccentChoice) -> Unit = {},
     val setCoverOnOpening: (Boolean) -> Unit = {},
     val setWidgetTransparency: (Int) -> Unit = {},
     val openAbout: () -> Unit = {},
@@ -87,19 +95,12 @@ fun SettingsScreen(appearance: Appearance, state: PlayerState, actions: Settings
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 40.dp),
         ) {
-            Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = actions.back) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                }
-                Text(
-                    stringResource(R.string.settings),
-                    style = ScreenTitle.capped(),
-                    modifier = Modifier.padding(start = 4.dp).semantics { heading() },
-                )
-            }
-            Column(Modifier.padding(horizontal = 24.dp)) {
+            ScreenTop(stringResource(R.string.settings), actions.back)
+            Column(Modifier.padding(horizontal = 20.dp)) {
                 SectionHeading(stringResource(R.string.appearance))
                 ThemeRow(appearance.theme, actions.setTheme)
+                Hairline(Modifier.padding(vertical = 8.dp))
+                AccentRow(appearance.accent, appearance.dark(isSystemInDarkTheme()), actions.setAccent)
                 Hairline(Modifier.padding(vertical = 8.dp))
                 SwitchRow(
                     title = stringResource(R.string.cover_on_opening),
@@ -131,7 +132,7 @@ fun SettingsScreen(appearance: Appearance, state: PlayerState, actions: Settings
                 Hairline(Modifier.padding(vertical = 8.dp))
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.version), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(BuildConfig.VERSION_NAME, style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -160,7 +161,7 @@ private fun ThemeRow(theme: ThemeChoice?, onSelect: (ThemeChoice) -> Unit) {
                 SegmentedButton(
                     selected = t == theme,
                     onClick = { onSelect(t) },
-                    shape = SegmentedButtonDefaults.itemShape(i, ThemeChoice.entries.size),
+                    shape = SegmentedButtonDefaults.itemShape(i, ThemeChoice.entries.size, MaterialTheme.shapes.medium),
                     icon = {},
                     colors = SegmentedButtonDefaults.colors(
                         activeContainerColor = MaterialTheme.colorScheme.primary,
@@ -178,6 +179,68 @@ private fun ThemeRow(theme: ThemeChoice?, onSelect: (ThemeChoice) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Accent: the five themes, each a small swatch beside its name (docs/family-look.md, "Accent themes"). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AccentRow(accent: AccentChoice, dark: Boolean, onSelect: (AccentChoice) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        RowText(stringResource(R.string.accent), stringResource(R.string.accent_detail))
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            AccentChoice.entries.forEach { a ->
+                val on = a == accent
+                Row(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.extraSmall)
+                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(a) })
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .size(12.dp)
+                            .background(accentOf(a).accent(dark), MaterialTheme.shapes.extraSmall),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(a.label), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+/** The name the person sees for an accent theme. */
+private val AccentChoice.label: Int
+    get() = when (this) {
+        AccentChoice.Mono -> R.string.accent_mono
+        AccentChoice.Slate -> R.string.accent_slate
+        AccentChoice.Sage -> R.string.accent_sage
+        AccentChoice.Dusk -> R.string.accent_dusk
+        AccentChoice.Tide -> R.string.accent_tide
+    }
+
+/** A page's top: Back, then the screen's title below it. */
+@Composable
+fun ScreenTop(title: String, back: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        IconButton(onClick = back, modifier = Modifier.padding(start = 8.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+        }
+        Text(
+            title,
+            style = GaleneType.screenTitle.capped(),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics { heading() },
+        )
     }
 }
 
@@ -231,7 +294,7 @@ private fun TransparencyRow(value: Int, state: PlayerState, onChange: (Int) -> U
             colors = SliderDefaults.colors(
                 thumbColor = MaterialTheme.colorScheme.primary,
                 activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
+                inactiveTrackColor = LocalOff.current,
                 activeTickColor = MaterialTheme.colorScheme.onPrimary,
                 inactiveTickColor = MaterialTheme.colorScheme.outline,
             ),
@@ -242,28 +305,28 @@ private fun TransparencyRow(value: Int, state: PlayerState, onChange: (Int) -> U
     }
 }
 
-/** A small widget on a stand-in for wallpaper (the cover's cloth), at the chosen transparency. */
+/** A small widget on a plain grey stand-in for wallpaper, at the chosen transparency. */
 @Composable
 private fun WidgetPreview(transparency: Int, state: PlayerState) {
     val cs = MaterialTheme.colorScheme
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .cloth(GaleneCover)
+            .clip(MaterialTheme.shapes.large)
+            .background(cs.outline)
             .padding(20.dp)
             .clearAndSetSemantics {},
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(cs.background.copy(alpha = (100 - transparency) / 100f), RoundedCornerShape(24.dp))
+                .background(cs.background.copy(alpha = (100 - transparency) / 100f), MaterialTheme.shapes.large)
                 .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             val playing = state.status == Status.Playing && !state.fadingOut
-            // On the cloth, a fully clear widget shows its text as the page would: in the page's ink.
+            // A fully clear widget shows its text as the page would: in the page's ink.
             Column(Modifier.weight(1f)) {
                 Text(state.sound.label, style = MaterialTheme.typography.titleMedium, color = cs.onBackground)
                 Text(
@@ -280,7 +343,7 @@ private fun WidgetPreview(transparency: Int, state: PlayerState) {
             }
             Box(
                 Modifier
-                    .background(cs.primary, RoundedCornerShape(50))
+                    .background(cs.primary, MaterialTheme.shapes.medium)
                     .padding(horizontal = 18.dp, vertical = 10.dp),
             ) {
                 Text(

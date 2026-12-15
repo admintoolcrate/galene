@@ -26,8 +26,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cc.toolcrate.galene.ui.components.GaleneCover
-import cc.toolcrate.galene.ui.components.cloth
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import cc.toolcrate.galene.data.AccentChoice
+import cc.toolcrate.galene.ui.components.CoverPage
+import cc.toolcrate.galene.ui.components.GaleneIdentity
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -43,9 +46,10 @@ internal fun shoot(
     dir: String,
     name: String,
     content: @Composable () -> Unit,
+    accent: AccentChoice = AccentChoice.Mono,
     before: () -> Unit = {},
 ) {
-    rule.setContent { GaleneTheme { content() } }
+    rule.setContent { GaleneTheme(accent = accent) { content() } }
     rule.waitForIdle()
     before()
     rule.waitForIdle()
@@ -79,9 +83,9 @@ class Screenshots {
     private fun settings(prefix: String, appearance: Appearance = Appearance(widgetTransparency = 30)) =
         shoot(rule, dir, "$prefix-settings", { SettingsScreen(appearance, playing, SettingsActions()) })
 
-    /** The home-screen widget as a launcher would draw it, on the cover's cloth for a wallpaper. */
+    /** The home-screen widget as a launcher would draw it, on a plain grey for a wallpaper. */
     private fun widget(name: String, appearance: Appearance, state: PlayerState = playing) = shoot(rule, dir, name, {
-        Box(Modifier.fillMaxSize().cloth(GaleneCover)) {
+        Box(Modifier.fillMaxSize().background(Color(0xFF8A8A8A))) {
             androidx.compose.ui.viewinterop.AndroidView(
                 factory = { ctx ->
                     NoiseWidget.views(ctx, state, appearance).apply(ctx, android.widget.FrameLayout(ctx))
@@ -111,6 +115,15 @@ class Screenshots {
     @Test fun widgetLight() = widget("light-widget", Appearance())
     @Test fun widgetHalf() = widget("light-widget-half", Appearance(widgetTransparency = 50), PlayerState(sound = Sound.Rain))
     @Test fun widgetDark() = widget("dark-widget", Appearance(theme = ThemeChoice.Dark, widgetTransparency = 20))
+    @Test fun widgetTide() = widget("light-widget-tide", Appearance(theme = ThemeChoice.Light, accent = AccentChoice.Tide))
+    @Test fun sage() = shoot(rule, dir, "light-home-sage", { HomeScreen(playing, HomeActions()) }, AccentChoice.Sage)
+    @Test fun slateDark() {
+        RuntimeEnvironment.setQualifiers("+night")
+        shoot(rule, dir, "dark-settings-slate", {
+            SettingsScreen(Appearance(theme = ThemeChoice.Dark, accent = AccentChoice.Slate), playing, SettingsActions())
+        }, AccentChoice.Slate)
+    }
+    @Test fun cover() = shoot(rule, dir, "cover", { CoverPage(GaleneIdentity) })
     @Test fun aboutDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-about", { AboutScreen {} }) }
 }
 
@@ -126,16 +139,17 @@ class StoreScreenshots {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val dir = "build/store-screenshots"
 
-    @Test fun s1() = shoot(rule, dir, "1-playing", { HomeScreen(playing, HomeActions()) })
-    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(sound = Sound.Pink), HomeActions()) }) {
+    // Dark first (docs/family-look.md, "Dark first").
+    @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(playing, HomeActions()) }) }
+    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(sound = Sound.Pink), HomeActions()) }, before = {
         rule.onNodeWithText("Violet noise").performScrollTo()
-    }
-    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) }) {
+    })
+    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) }, before = {
         rule.onNodeWithText("Fire").performScrollTo()
-    }
-    @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }) {
+    })
+    @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }, before = {
         rule.onNodeWithText("No ads, no accounts. Everything stays on your phone.").performScrollTo()
-    }
+    })
     @Test fun s5() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "5-night", { HomeScreen(playing.copy(sound = Sound.Rain), HomeActions()) }) }
     @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
     @Test fun s7() = shoot(rule, dir, "7-settings", {

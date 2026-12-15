@@ -1,5 +1,7 @@
 package cc.toolcrate.galene
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,17 +12,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cc.toolcrate.galene.data.AccentChoice
 import cc.toolcrate.galene.data.Appearance
 import cc.toolcrate.galene.ui.about.AboutScreen
 import cc.toolcrate.galene.ui.components.CoverGate
-import cc.toolcrate.galene.ui.components.GaleneCover
+import cc.toolcrate.galene.ui.components.GaleneIdentity
 import cc.toolcrate.galene.ui.components.isLauncherStart
 import cc.toolcrate.galene.ui.home.HomeActions
 import cc.toolcrate.galene.ui.home.HomeScreen
@@ -48,18 +49,14 @@ class MainActivity : ComponentActivity() {
             val dark = appearance?.dark(phoneDark) ?: phoneDark
             var page by rememberSaveable { mutableStateOf(Page.Home) }
 
-            // The home page and the cover sit under the dark cloth, so their status bar is light.
-            LaunchedEffect(dark, page) {
+            LaunchedEffect(dark) {
                 val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                enableEdgeToEdge(
-                    statusBarStyle = if (page == Page.Home) SystemBarStyle.dark(Color.TRANSPARENT) else bars,
-                    navigationBarStyle = bars,
-                )
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
 
-            GaleneTheme(dark = dark) {
+            GaleneTheme(dark = dark, accent = appearance?.accent ?: AccentChoice.Mono) {
                 val scope = rememberCoroutineScope()
-                CoverGate(GaleneCover, launched, appearance?.coverOnOpening, MaterialTheme.colorScheme.background) {
+                CoverGate(GaleneIdentity, launched, appearance?.coverOnOpening, MaterialTheme.colorScheme.background) {
                     val state by playback.state.collectAsStateWithLifecycle()
                     when (page) {
                         Page.Home -> HomeScreen(state, HomeActions(
@@ -76,6 +73,7 @@ class MainActivity : ComponentActivity() {
                             SettingsScreen(appearance ?: Appearance(), state, SettingsActions(
                                 back = { page = Page.Home },
                                 setTheme = { scope.launch { prefs.setTheme(it) } },
+                                setAccent = { scope.launch { prefs.setAccent(it) } },
                                 setCoverOnOpening = { scope.launch { prefs.setCoverOnOpening(it) } },
                                 setWidgetTransparency = { scope.launch { prefs.setWidgetTransparency(it) } },
                                 openAbout = { page = Page.About },

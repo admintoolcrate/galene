@@ -31,6 +31,13 @@ class AppearanceTest {
         assertEquals(0, NoiseWidget.alphaFor(100))
     }
 
+    @Test fun accentIsMonoUntilChosen() {
+        assertEquals(AccentChoice.Mono, Appearance().accent)
+        assertEquals(AccentChoice.Mono, AccentChoice.fromKey(null))
+        assertEquals(AccentChoice.Mono, AccentChoice.fromKey("gold"))
+        assertEquals(AccentChoice.Tide, AccentChoice.fromKey("tide"))
+    }
+
     @Test fun unknownThemeKeyFollowsThePhone() {
         assertNull(ThemeChoice.fromKey("sepia"))
         assertEquals(ThemeChoice.Dark, ThemeChoice.fromKey("dark"))

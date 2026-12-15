@@ -48,10 +48,20 @@ enum class ThemeChoice(val key: String) {
     }
 }
 
+/** The accent theme (docs/family-look.md, "Accent themes"): Mono, the ink itself, until chosen. */
+enum class AccentChoice(val key: String) {
+    Mono("mono"), Slate("slate"), Sage("sage"), Dusk("dusk"), Tide("tide");
+
+    companion object {
+        fun fromKey(key: String?): AccentChoice = entries.firstOrNull { it.key == key } ?: Mono
+    }
+}
+
 /** How Galene looks (Settings → Appearance, the same in every ToolCrate app). */
 data class Appearance(
     /** null: follow the phone. */
     val theme: ThemeChoice? = null,
+    val accent: AccentChoice = AccentChoice.Mono,
     val coverOnOpening: Boolean = true,
     /** The widget's transparency, 0..100 in steps of 10: 0 is the page colour, 100 is clear. */
     val widgetTransparency: Int = 0,
@@ -79,6 +89,7 @@ class Prefs(private val store: DataStore<Preferences>) {
     private val volume = intPreferencesKey("volume")
     private val timer = intPreferencesKey("timer_minutes")
     private val theme = stringPreferencesKey("theme")
+    private val accent = stringPreferencesKey("accent")
     private val cover = booleanPreferencesKey("cover_on_opening")
     private val widgetTransparency = intPreferencesKey("widget_transparency")
 
@@ -101,11 +112,13 @@ class Prefs(private val store: DataStore<Preferences>) {
 
     private fun appearanceOf(p: Preferences) = Appearance(
         theme = ThemeChoice.fromKey(p[theme]),
+        accent = AccentChoice.fromKey(p[accent]),
         coverOnOpening = p[cover] ?: true,
         widgetTransparency = Appearance.transparency(p[widgetTransparency] ?: 0),
     )
 
     suspend fun setTheme(choice: ThemeChoice) = edit { it[theme] = choice.key }
+    suspend fun setAccent(choice: AccentChoice) = edit { it[accent] = choice.key }
     suspend fun setCoverOnOpening(on: Boolean) = edit { it[cover] = on }
     suspend fun setWidgetTransparency(percent: Int) =
         edit { it[widgetTransparency] = Appearance.transparency(percent) }

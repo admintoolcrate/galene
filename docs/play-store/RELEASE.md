@@ -96,7 +96,9 @@ These can't be done in CI:
   no cover.
 - Settings: Light and Dark change the app, the status bar and the widget at once; with neither
   chosen, switching the phone's dark mode changes the widget too. Widget transparency 0 %, 50 %
-  and 100 % look as the preview shows. Cover on opening off: the app opens straight to home.
+  and 100 % look as the preview shows. Each Accent changes the buttons, the chosen tab and the
+  widget's button; with the theme following the phone, the widget's accent follows the phone's
+  dark mode too (on Android 12 and later). Cover on opening off: the app opens straight to home.
 - TalkBack: every control is read with its name and state; largest font: nothing clipped.
 
 ## Before closed testing or production

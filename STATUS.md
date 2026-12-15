@@ -68,14 +68,15 @@ toolcrate-family. Work since then is non-visual:
   headphones-out handling, a wake lock.
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
-- **UI:** Home has the cover band (with a Settings button), a Noise | Nature switch, the sound
-  list with small line drawings, volume and the timer. Settings has Appearance (Theme Light ·
-  Dark, following the phone until chosen; Cover on opening, on by default and now wired up;
-  Widget transparency with a preview), a Privacy line and About (opens the About page, version).
-  About has the credits. The family look is slate cloth #181B21 and cream foil #E6D3A3, with the
-  softer dark mode.
-- **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause pill; the rest opens
-  the app. Follows the theme and the transparency setting.
+- **UI:** the family's new look, "precise and quiet" (branch `claude/new-look-galene`, not yet
+  merged): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
+  header row (mark, name, the state in mono, Settings), the sound as its title with the sleep
+  timer as tally ticks, a Noise | Nature switch, the sound list with small line drawings, volume
+  and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
+  Accent Mono · Slate · Sage · Dusk · Tide; Cover on opening, on by default; Widget transparency
+  with a preview), a Privacy line and About (opens the About page, version). About has the credits.
+- **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause button; the rest opens
+  the app. Follows the theme, the accent and the transparency setting.
 - **Site:** https://galene.toolcrate.cc (`docs/`). Its features and FAQ cover the eight nature
   sounds, the recordings, the widget and the theme choice. `/guide/` walks through every screen.
 - **Documentation:** `ARCHITECTURE.md` (app and site) and `docs/guide.md` (for people using it).
