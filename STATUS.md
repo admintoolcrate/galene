@@ -6,17 +6,19 @@ How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md
 
 Last updated: 15 December 2026, version 0.4.0.
 
-## Horizon and Tide (in review)
+## Playback during interruptions
 
-- The site uses the synced family horizon and approved copy. Choosing a colour while
-  paused stays silent. Listen starts a local looping Web Audio sample and Pause fades it out.
-- Tide is the default for the site, app and widget. All saved accents, including Mono, win.
-  The Android horizon, accessible tuning and timer animation are still ahead.
-- Chromium checked all five samples, keyboard activation, rapid toggles and reduced motion
-  across phone and desktop layouts using a Liquid preview. Jekyll is unavailable here.
-- Gradle distribution download refused. Check branch CI and regenerate Android screenshots
-  on an SDK machine before replacing the current Mono examples and updating slide 7 alt text.
-  Phone checks below remain open. Merging to the default branch publishes the site.
+- The service keeps listening for headphones coming out during a call. A disconnect or a
+  Pause command cancels automatic resume. Play continues the remaining sleep timer.
+- **Automated Android checks** — debug APK built, 72 tests passed including two new
+  interruption cases. All 26 screenshot tests passed on Robolectric API 35. Reviewed
+  home and settings in light, dark and 2× text, plus all seven Play slides.
+- **Automated website checks** — Jekyll built the site. Chromium measured signal and silence
+  for all five samples, keyboard navigation, reduced motion and responsive layouts from 320
+  to 1440 px, in both themes. The preview explains that the browser repeats a short sample.
+- **On a phone — pending.** Follow `docs/play-store/RELEASE.md`. Check ordinary call recovery
+  and unplugging during a call separately, with the timer running. Confirm the speaker stays
+  silent until Play in the second case. Also check the launcher widget and recorded sounds.
 
 ## Branches
 - The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch. **Every push to
@@ -59,7 +61,7 @@ toolcrate-family. Work since then is non-visual:
 ## Where Galene sits in the family's plan
 - Galene is **first** in the family's work order (Galene, Stagira, Lyceum, Kairos, Telos): see
   `STATUS.md` and `NEXT.md` in `admintoolcrate/toolcrate-family`. Its to-do items there (and in
-  Todoist, 🧰 ToolCrate › Galene) are the ones below; tick them there when they're done.
+  Todoist, 🧰 ToolCrate › Galene) are the ones below; the lead tracks them there.
 
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
@@ -101,22 +103,20 @@ toolcrate-family. Work since then is non-visual:
   other-crates page has a Galene card.
 
 
-## Cross-developer handover (15 December 2026)
+## Sea-line rollout (Galene #16–#18)
 
-- A second development session inspected Galene's conventions, architecture and current priorities, alongside the shared `toolcrate-family/STATUS.md`, `NEXT.md` and approved `design/identities.md`.
-- The approved sea-line identity (horizon home, tuning interaction, Tide default, website opening) is the next substantial code/design item. **Not implemented in this branch.** The shared family components and site openings belong in `toolcrate-family` first; do not make competing edits to copied assets in Galene.
-- Before changing the horizon UI, resolve the interaction safely: direct dragging should not unexpectedly play audio, should have accessible alternatives for TalkBack and motor accessibility, and must preserve fade behaviour, the five sound colours and the existing noise/nature controls. Respect reduced-motion settings.
-- Device-dependent checks remain blocked on an actual Android phone: widget, MediaCodec recordings, timer and audio focus. Do not mark them passed from Robolectric alone.
-- **Coordination:** review the current shared-family identity rollout and other in-flight branches before coding. Work on a separate branch and PR; never push the Galene default branch (it publishes the site). No release without owner approval.
-- **Verification:** this is a documentation-only handover; Android build and tests have **not** been run for this note.
+- The family opening and Tide default landed in #18. The site uses the synced Web Audio
+  player. Only Listen starts a preview. Saved accents, including Mono, still win on Android.
+- Next for Android is a horizon that follows the chosen sound with a still version for reduced
+  motion. Keep sound generation outside rendering. Tuning must work without dragging, with
+  TalkBack and while paused, without starting playback. Preserve the five noise colours,
+  nature sounds and sleep fade. Shared assets stay in `toolcrate-family`.
 
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics** are current as of 14 December: seven slides (the seventh is Settings with the
-   widget preview), captions and alt text checked in `docs/index.html`;
-   `tools/family_graphics.py` reproduces the committed icon and feature graphic. (The shared
-   script can now draw in the cover's colours; only Kairos uses that so far.)
+2. **Store graphics** — the seven Tide slides now match the website carousel. The last
+   slide shows Appearance with Tide selected. The shared icon and feature graphic are unchanged.
 3. **Fire loudness: the owner is choosing by ear.** The bundled fire is -20.8 LUFS, the other
    recordings about -12.3 (8.5 dB quieter; -7.2 dB by RMS), with crackles already peaking at
    0.94, so it can only get louder by turning the crackles down. `tools/fire_candidates.py OUT`
@@ -152,12 +152,8 @@ toolcrate-family. Work since then is non-visual:
 ## Environment
 - `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. It passes at this
   update. CI also runs `lintDebug`.
-- A session without the Android SDK (the Default environment can't download it) can't build
-  here: push to its branch and let CI build and test.
-- If a session starts in the Default environment, Gradle can't reach Google's Maven: move to
-  "toolcrate Android". Its setup script runs only on a fresh machine; on a kept one, install the
-  SDK by hand (cmdline-tools, `platforms;android-36`, `build-tools;36.0.0`) and point
-  `local.properties` at it.
+- Local checks used JDK 17, Android platform 36 and a writable Gradle cache. If direct
+  downloads fail, check the Java HTTPS proxy settings. Keep SDK paths outside version control.
 - The cloud environment "toolcrate Android" allows the Android SDK and Maven hosts, plus
   freesound.org, cdn.freesound.org, commons.wikimedia.org and upload.wikimedia.org (for
   recordings).
