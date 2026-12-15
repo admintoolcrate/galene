@@ -30,9 +30,18 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
         while (cache.size > KEEP) cache.remove(cache.keys.first())
         val file = sound.recording?.file
         worker.execute {
-            clip.frames = runCatching { decode("sounds/$file") }.getOrElse { ShortArray(0) }
+            val frames = runCatching { decode("sounds/$file") }.getOrNull()
+            // A failed decode (a busy decoder, little memory) isn't kept: choosing the sound
+            // again tries again. This time it stays silent rather than stopping the noise.
+            if (frames == null) forget(sound, clip)
+            clip.frames = frames ?: ShortArray(0)
         }
         return clip
+    }
+
+    @Synchronized
+    private fun forget(sound: Sound, clip: Clip) {
+        if (cache[sound] === clip) cache.remove(sound)
     }
 
     /** The whole file as interleaved stereo 16-bit frames, trailing padding trimmed. */
