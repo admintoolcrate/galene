@@ -35,11 +35,13 @@ Everything you need to play is on the first page, from the top:
   other sounds as they are; with no colour in the mix, it adds one. With TalkBack, the line has
   two actions, Brighter and Deeper.
 - **Play** or **Pause**, and beside it a small square, **Stop**, while there's a sound.
+- **Mixes**: a row of cards to play with one tap, your own first, then the ready-made ones. Swipe
+  the row for more. A tap plays the mix straight away; the one playing has a dark outline. Touch
+  and hold one of your own to delete it (the ready-made ones stay).
 - **In the mix**: each sound playing, with its icon, its name and a slider for its level. The
   cross takes a sound out (the last one stays: something always plays).
-- **Save as preset** keeps the mix under a name you choose. Once it's saved, the button says so.
-- **Presets**, once you've saved some: tap one to play it, the bin deletes it. The one playing has
-  a tick.
+- **Save as preset** keeps the mix under a name you choose; it joins the Mixes row. Once it's
+  saved, the button says so.
 - **The sounds**, in five groups (Noise, Water, Weather, Outdoors, Indoors), each with its icon.
   **Tap** a sound to add it to the mix, tap again to take it out. **Touch and hold** a sound to
   play it alone. Up to four play at once. If something is playing, a new sound fades in and an
@@ -79,6 +81,22 @@ it can take a second to start while it's unpacked. The people who recorded them 
 
 Every sound is set to the same loudness, so switching never jumps.
 
+## Ready-made mixes
+
+| Mix | What's in it |
+|---|---|
+| Fussy baby | Steady white noise and a fan, like a long shush. |
+| Deep focus | Brown noise under soft rain. |
+| Rainy night | Rain, thunder far off, and a little brown noise. |
+| By the sea | Waves, a breeze and birds. |
+| Cabin | A fire inside, rain on the windows, a little wind. |
+| Summer night | Crickets, chimes on the porch, a light wind. |
+| Woodland stream | A brook over stones, and birdsong. |
+| Open office | Pink noise and a fan, to cover voices. |
+
+Tap one, then change it however you like: levels, sounds in or out. Save it under your own name
+to keep your version.
+
 ## The sleep timer
 
 Choose how long Galene should play. The timer counts **only while something is playing**: pause
@@ -93,8 +111,7 @@ Galene plays as media, like music, so it keeps going with the screen locked or a
 
 - **The notification and the lock screen** have Previous, Play or Pause, Next and Stop, and
   with the sleep timer on, the minutes left.
-  Previous and Next move through your presets; with none saved, through the sounds like the
-  one playing (the colours of noise, or the rest). Swiping the
+  Previous and Next move through your own mixes; with none saved, through the ready-made ones. Swiping the
   notification away while paused stops Galene.
 - **Headphone and car buttons** work as they do for music.
 - **Headphones out:** Galene pauses, so it never suddenly plays from the speaker.

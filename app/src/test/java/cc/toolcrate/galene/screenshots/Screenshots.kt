@@ -154,9 +154,10 @@ class StoreScreenshots {
     private val dir = "build/store-screenshots"
 
     // Dark first (docs/family-look.md, "Dark first").
-    @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(mixing, HomeActions()) }) }
-    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(mixing, HomeActions()) }, before = {
-        rule.onNodeWithText("Focus").performScrollTo()
+    @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(mixing.copy(presets = emptyList()), HomeActions()) }) }
+    @Test fun s2() = shoot(rule, dir, "2-colours", {
+        val baby = Preset.ReadyMade.first().mix
+        HomeScreen(playing.copy(sound = baby.lead, layers = baby, timerMinutes = 0, timerLeftMs = 0), HomeActions())
     })
     @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(mixing, HomeActions()) }, before = {
         rule.onNodeWithText("Bubbles").performScrollTo()

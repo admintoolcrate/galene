@@ -128,6 +128,9 @@ toolcrate-family. Work since then is non-visual:
   groups (Noise, Water, Weather, Outdoors, Indoors). Four new synthesized sounds: waterfall,
   thunder (far off, no cracks), wind chimes, fan. The colour scale and the timer's tick bar are
   gone from home (the owner found them redundant); the timer shows as "28:14 left" in the header.
+- Eight ready-made mixes (`Preset.ReadyMade`: Fussy baby, Deep focus, Rainy night, By the sea,
+  Cabin, Summer night, Woodland stream, Open office) as one-tap cards under Pause; a tap plays.
+  Next/previous go through your own mixes, else these.
 - `docs/family-look.md` still names Tide and the tick bar for Galene; change that in
   toolcrate-family.
 - Phone checks for all of it are in `RELEASE.md`.

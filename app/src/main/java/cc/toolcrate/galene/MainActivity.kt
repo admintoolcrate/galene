@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
                             setLevel = playback::setLevel,
                             levelSettled = playback::levelSettled,
                             tuneColour = playback::tuneColour,
-                            loadPreset = { playback.setMix(it.mix) },
+                            loadPreset = playback::playPreset,
                             savePreset = playback::savePreset,
                             deletePreset = playback::deletePreset,
                             setVolume = playback::setVolume,

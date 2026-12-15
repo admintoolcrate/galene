@@ -76,4 +76,19 @@ class MixTest {
         assertEquals(emptyList<Preset>(), Preset.decode(null))
         assertEquals(emptyList<Preset>(), Preset.decode("\tbrown:100\nonly a name"))
     }
+
+    @Test fun readyMadeMixesAreSoundAndPlain() {
+        val names = Preset.ReadyMade.map { it.name }
+        assertEquals(names.size, names.toSet().size)
+        assertTrue("Fussy baby" in names)
+        for (p in Preset.ReadyMade) {
+            assertTrue(p.readyMade && p.line.isNotBlank() && p.mix.layers.size <= Mix.MAX)
+            // Say what's in it, not what it does for you (CLAUDE.md: no health claims).
+            for (word in listOf("sleep better", "calm", "sooth", "cure", "treat", "!")) {
+                assertTrue("${p.name}: \"$word\"", word !in p.line.lowercase())
+            }
+            // No two ready-made mixes are the same.
+            assertEquals(1, Preset.ReadyMade.count { it.mix == p.mix })
+        }
+    }
 }

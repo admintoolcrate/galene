@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import cc.toolcrate.galene.sound.Layer
 import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Mixer
+import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -98,6 +99,15 @@ class PlaybackTest {
         assertEquals("desk", p.state.value.title)
         p.deletePreset(p.state.value.presets.first())
         assertEquals(listOf("desk"), p.state.value.presets.map { it.name })
+        p.deletePreset(Preset.ReadyMade.first()) // ready-made ones stay
+        assertEquals(listOf("desk"), p.state.value.presets.map { it.name })
+    }
+
+    @Test fun aPresetTapPlaysAtOnce() {
+        p.playPreset(Preset.ReadyMade.first())
+        assertEquals(Status.Playing, p.state.value.status)
+        assertEquals("Fussy baby", p.state.value.title)
+        assertEquals("start white:100,fan:60", sound.log.last())
     }
 
     @Test fun colourChangesReachTheSoundOnlyWhilePlaying() {
@@ -105,11 +115,12 @@ class PlaybackTest {
         assertFalse(sound.log.any { it.startsWith("sound") })
         p.play()
         assertEquals("start White", sound.log.last())
+        // With no presets of your own, next and previous go through the ready-made ones.
         p.nextSound()
-        assertEquals(Sound.Pink, p.state.value.sound)
-        assertEquals("sound Pink", sound.log.last())
+        assertEquals("Fussy baby", p.state.value.title)
+        assertEquals("sound white:100,fan:60", sound.log.last())
         p.previousSound()
-        assertEquals(Sound.White, p.state.value.sound)
+        assertEquals(Preset.ReadyMade.last().name, p.state.value.title)
     }
 
     @Test fun volumeIsShapedForTheEar() {

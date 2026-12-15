@@ -20,7 +20,9 @@
     </plurals>
 
     <string name="in_the_mix">In the mix</string>
-    <string name="presets">Presets</string>
+    <string name="mixes">Mixes</string>
+    <string name="delete">Delete</string>
+    <string name="delete_preset_title">Delete %1$s?</string>
     <string name="level_of">Level of %1$s</string>
     <string name="take_out">Take %1$s out of the mix</string>
     <string name="save_as_preset">Save as preset</string>
@@ -29,7 +31,6 @@
     <string name="preset_name">Name</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="delete_preset">Delete the preset %1$s</string>
     <string name="mix_full">Up to %1$d sounds at once. Take one out to add another.</string>
     <string name="play_alone">Play alone</string>
     <string name="brighter">Brighter</string>

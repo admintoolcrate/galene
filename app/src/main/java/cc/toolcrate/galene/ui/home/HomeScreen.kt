@@ -59,6 +59,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import cc.toolcrate.galene.ui.components.SoundIcon
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
@@ -187,13 +192,27 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
             ) {
                 Gap(16.dp)
                 Controls(state, actions)
+            }
+            // Mixes run edge to edge, so the row scrolls under the page's margins.
+            SectionHeading(
+                stringResource(R.string.mixes),
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 20.dp),
+            )
+            QuickMixes(state, actions)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+            ) {
 
                 SectionHeading(stringResource(R.string.in_the_mix))
                 MixList(state, actions)
-                if (state.presets.isNotEmpty()) {
-                    SectionHeading(stringResource(R.string.presets))
-                    PresetList(state, actions)
-                }
                 SoundList(state.mix, actions)
                 SectionHeading(stringResource(R.string.volume))
                 VolumeRow(state.volume, actions)
@@ -253,7 +272,7 @@ private const val MIN_NAME = 44f
  * phone's animations are off. With the sleep timer running it sinks as the time runs out.
  */
 @Composable
-private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 84.dp) {
+private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 72.dp) {
     val reduced = LocalReducedMotion.current
     val playing = state.status == Status.Playing && !state.fadingOut
     var time by remember { mutableFloatStateOf(0f) }
@@ -447,32 +466,66 @@ private fun SavePresetDialog(suggested: String, onDismiss: () -> Unit, onSave: (
     )
 }
 
-/** The saved mixes: tap one to play it, or delete it. The one playing is ticked. */
+/**
+ * Mixes to play with one tap, as cards in a row: the person's own first, then the ready-made
+ * ones. A tap plays it straight away. Holding one of your own offers to delete it.
+ */
 @Composable
-private fun PresetList(state: PlayerState, actions: HomeActions) {
-    Column(Modifier.selectableGroup()) {
-        state.presets.forEach { preset ->
+private fun QuickMixes(state: PlayerState, actions: HomeActions) {
+    var deleting by remember { mutableStateOf<Preset?>(null) }
+    val cs = MaterialTheme.colorScheme
+    val play = stringResource(R.string.play)
+    val delete = stringResource(R.string.delete)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(cs.surfaceContainerLow)
+            .horizontalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        state.allPresets.forEach { preset ->
             val on = preset == state.preset
-            Row(
+            Column(
                 Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .selectable(selected = on, role = Role.RadioButton, onClick = { actions.loadPreset(preset) }),
-                verticalAlignment = Alignment.CenterVertically,
+                    .width(164.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(cs.surface)
+                    .border(if (on) 1.5.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = play,
+                        onClick = { actions.loadPreset(preset) },
+                        onLongClickLabel = if (preset.readyMade) null else delete,
+                        onLongClick = if (preset.readyMade) null else ({ deleting = preset }),
+                    )
+                    .semantics { selected = on }
+                    .padding(14.dp),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(preset.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(preset.mix.name.lowercase(), style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    preset.mix.sounds.forEach { SoundIcon(it, cs.onSurface, Modifier.size(20.dp)) }
                 }
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                    if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                }
-                IconButton(onClick = { actions.deletePreset(preset) }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.delete_preset, preset.name))
-                }
+                Gap(12.dp)
+                Text(preset.name, style = MaterialTheme.typography.titleMedium)
+                Gap(2.dp)
+                Text(
+                    preset.line.ifEmpty { preset.mix.shortName },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    minLines = 2,
+                    maxLines = 3,
+                )
             }
-            Hairline()
         }
+    }
+    deleting?.let { preset ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.delete_preset_title, preset.name)) },
+            confirmButton = { TextButton(onClick = { actions.deletePreset(preset); deleting = null }) { Text(delete) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 

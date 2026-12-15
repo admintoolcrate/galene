@@ -51,8 +51,10 @@ data class PlayerState(
      */
     val mix: Mix get() = layers?.takeIf { it.lead == sound } ?: Mix.solo(sound)
 
+    /** Every preset: the person's own first, then the ready-made ones. */
+    val allPresets: List<Preset> get() = presets + Preset.ReadyMade
     /** The preset this mix is, if it's one of them. */
-    val preset: Preset? get() = presets.firstOrNull { it.mix == mix }
+    val preset: Preset? get() = allPresets.firstOrNull { it.mix == mix }
     /** What to call what's playing: the preset's name, or the sounds in it. */
     val title: String get() = preset?.name ?: mix.name
     /** The same, shorter where it can be ("Brown", not "Brown noise"): the home page's big name. */
@@ -195,23 +197,26 @@ class Playback(
     /** The colour scale and the sea line: set the mix's noise colour. */
     fun tuneColour(colour: Sound) = setMix(_state.value.mix.withColour(colour))
 
+    /** Tap a preset: its mix, playing at once (unlike tuning, this is asking for sound). */
+    fun playPreset(preset: Preset) {
+        setMix(preset.mix)
+        play()
+    }
+
     /**
-     * Next and previous (notification, headphones): through the presets when there are any,
-     * else the lead sound's siblings, played alone.
+     * Next and previous (notification, headphones): through the person's presets when there are
+     * any, else the ready-made ones.
      */
     fun nextSound() = step(+1)
     fun previousSound() = step(-1)
 
     private fun step(by: Int) {
         val st = _state.value
-        if (st.presets.isNotEmpty()) {
-            val i = st.presets.indexOfFirst { it.mix == st.mix }
-            val n = st.presets.size
-            val next = if (i < 0) (if (by > 0) 0 else n - 1) else (i + by + n) % n
-            setMix(st.presets[next].mix)
-        } else {
-            selectSound(if (by > 0) st.sound.next() else st.sound.previous())
-        }
+        val list = st.presets.ifEmpty { Preset.ReadyMade }
+        val i = list.indexOfFirst { it.mix == st.mix }
+        val n = list.size
+        val next = if (i < 0) (if (by > 0) 0 else n - 1) else (i + by + n) % n
+        setMix(list[next].mix)
     }
 
     /** Keep the current mix as [name]; a preset with the same name is replaced. */
@@ -223,7 +228,7 @@ class Playback(
         setPresets(kept + Preset(clean, st.mix))
     }
 
-    fun deletePreset(preset: Preset) = setPresets(_state.value.presets - preset)
+    fun deletePreset(preset: Preset) { if (!preset.readyMade) setPresets(_state.value.presets - preset) }
 
     private fun setPresets(list: List<Preset>) {
         _state.update { it.copy(presets = list) }

@@ -103,9 +103,29 @@ class Mix private constructor(val layers: List<Layer>) {
     }
 }
 
-/** A mix kept under a name the person chose. */
-data class Preset(val name: String, val mix: Mix) {
+/**
+ * A mix under a name: one the person saved, or one of the [ReadyMade] ones, which come with the
+ * app, have a [line] saying what they are, and can't be deleted.
+ */
+data class Preset(val name: String, val mix: Mix, val line: String = "", val readyMade: Boolean = false) {
     companion object {
+        private fun ready(name: String, line: String, vararg layers: Layer) = Preset(name, Mix.of(*layers), line, readyMade = true)
+
+        /**
+         * Ready to tap. Each line says what's in it, never what it does for you (no health claims:
+         * "settles a baby" is a promise; "steady white noise and a fan" is a description).
+         */
+        val ReadyMade: List<Preset> = listOf(
+            ready("Fussy baby", "Steady white noise and a fan, like a long shush.", Layer(Sound.White, 100), Layer(Sound.Fan, 60)),
+            ready("Deep focus", "Brown noise under soft rain.", Layer(Sound.Brown, 100), Layer(Sound.Rain, 35)),
+            ready("Rainy night", "Rain, and thunder far off.", Layer(Sound.Rain, 100), Layer(Sound.Thunder, 55), Layer(Sound.Brown, 30)),
+            ready("By the sea", "Waves, a breeze and birds.", Layer(Sound.Sea, 100), Layer(Sound.Wind, 30), Layer(Sound.Birds, 20)),
+            ready("Cabin", "A fire inside, rain on the windows.", Layer(Sound.Fire, 100), Layer(Sound.Rain, 50), Layer(Sound.Wind, 20)),
+            ready("Summer night", "Crickets, and chimes on the porch.", Layer(Sound.Crickets, 100), Layer(Sound.Chimes, 35), Layer(Sound.Wind, 15)),
+            ready("Woodland stream", "A brook over stones, and birdsong.", Layer(Sound.Brook, 100), Layer(Sound.Birds, 45)),
+            ready("Open office", "Pink noise and a fan, to cover voices.", Layer(Sound.Pink, 100), Layer(Sound.Fan, 50)),
+        )
+
         const val MAX = 12
         const val NAME_LENGTH = 32
 

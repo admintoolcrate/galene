@@ -36,7 +36,7 @@ No Android imports, so every part is unit-tested on the JVM.
 | File | What it does |
 |---|---|
 | `Sound.kt` | Every sound, in two `Category`s (Noise, Nature) and five display `Group`s (Noise, Water, Weather, Outdoors, Indoors), with its label, line, key (stored in prefs) and, for recordings, its `Recording` credit. `next()`/`previous()` cycle within a category. `fromKey("stream")` gives Bubbles (renamed in 0.3.0). |
-| `Mix.kt` | `Mix`: one to four `Layer`s (a sound and its level), never empty, no repeats; `gains()` adds levels by power and scales them so the whole is as loud as one sound. `withColour` (the line's tuning), `encode`/`decode`. `Preset`: a named mix, at most 12, saved one a line. |
+| `Mix.kt` | `Mix`: one to four `Layer`s (a sound and its level), never empty, no repeats; `gains()` adds levels by power and scales them so the whole is as loud as one sound. `withColour` (the line's tuning), `encode`/`decode`. `Preset`: a named mix, at most 12, saved one a line; `ReadyMade` are the eight that come with the app (with a plain line each, never a health claim; `MixTest` checks). |
 | `NoiseSource.kt` | The five colours: white, then filters for -3, -6, +3 and +6 dB/octave, the same as the toolcrate.cc noise generator. `TARGET_RMS` is the loudness every sound is set to. |
 | `NatureSources.kt` | Sea, rain, wind, bubbles, waterfall, thunder (slow rolls, no cracks), wind chimes (inharmonic partials, pentatonic, soft onsets) and fan, in stereo, built from `Dsp.kt` (`Svf`, `OnePole`, `Drift`, `Bubbles`, `Ticks`). Each has a measured `GAIN`. |
 | `Recordings.kt` | `Recording` (credit), `Clip` (decoded PCM), `ClipLibrary`, and `LoopSource`, which plays a clip from a random point and loops it. |
@@ -111,7 +111,8 @@ foreground service from the background). The rest of the widget opens `MainActiv
   `withInfiniteAnimationFrameNanos` only while playing and not with animations off, so tests and
   screenshots see it still); Play/Pause with a small square Stop; In the mix (a row per `Layer`:
   `SoundTile`, name, level slider saved when let go, a cross); Save as preset (a dialog for the
-  name); Presets (tap to load, delete); every sound by `Group`, tap to toggle into the mix, hold
+  name); Mixes (a scrolling row of cards, your presets then `Preset.ReadyMade`; a tap plays it
+  via `Playback.playPreset`, holding one of yours offers to delete it); every sound by `Group`, tap to toggle into the mix, hold
   (or TalkBack's long-press action) to play it alone; volume, timer. Dragging the line 40 dp
   steps the mix's colour (`Mix.withColour`) brighter or deeper; the same two are TalkBack custom
   actions. Nothing here starts playback. There is no colour scale or tick bar any more: the

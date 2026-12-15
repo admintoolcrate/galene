@@ -22,7 +22,7 @@ Brown is a deep rumble, pink is steady rain, white is an even hiss. Blue and vio
 Water, weather, outdoors and indoors: the sea, rain, a waterfall, wind, distant thunder, wind chimes, a fan and bubbles, made live. Plus four recordings, a brook, birds at dawn, crickets at night and a wood fire, joined so you can't hear the turn.
 >
 > **Mix your own**\
-Up to four sounds at once, each at its own level. Save a mix as a preset.
+Up to four sounds at once, each at its own level. Eight mixes come ready to tap, from Fussy baby to Rainy night; save your own beside them.
 >
 > **No jumps**\
 Every sound is set to the same loudness, and each fades into the next.

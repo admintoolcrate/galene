@@ -94,6 +94,8 @@ These can't be done in CI:
 - Mixing: while playing, tap Rain into brown noise, then Fire: each fades in, and the whole stays
   as loud as one sound. Move a level slider: it glides, no steps or clicks. Take sounds out: they
   fade. Hold a sound: it plays alone. Try four at once on a slow phone: no crackle or stutter.
+- With the phone locked and nothing playing, open Galene and tap Fussy baby: it plays at once.
+  Swipe the Mixes row; each card plays its mix. Hold a ready-made one: nothing to delete.
 - Save a mix as a preset, close the app, open it: the mix and the preset are there. Next and
   previous in the notification go through the presets. Delete one.
 - The new sounds, a few minutes each on headphones: thunder never startles (rolls swell in, no

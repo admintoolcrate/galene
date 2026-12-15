@@ -9,8 +9,8 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
   they never loop; brook, birds, crickets and fire are CC0 recordings from Freesound, bundled
   and looped without a seam (`tools/prepare_recordings.py`; credits in the app's About). Every
   sound at the same loudness, crossfading when you switch.
-- Mix them: up to four sounds at once, any together, each at its own level, and save a mix as a
-  named preset.
+- Mix them: up to four sounds at once, any together, each at its own level. Eight ready-made
+  mixes (Fussy baby, Deep focus, Rainy night, …) play with one tap; save your own beside them.
 - Plays with the screen locked; play, pause, stop and next sound in the notification and on the lock
   screen, and a home-screen widget with Play or Pause. Pauses when headphones come out or a call
   comes in. Unplugging headphones during a call keeps Galene paused until you press Play.

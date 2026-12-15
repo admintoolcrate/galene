@@ -74,7 +74,11 @@ class HomeScreenTest {
         rule.onNode(hasSetTextAction() and hasText("Pink + Sea")).assertExists() // the name it suggests
         rule.onNodeWithText("Save").performClick()
         rule.onNodeWithText("Night").performScrollTo().performClick()
-        rule.onNodeWithContentDescription("Delete the preset Night").performClick()
-        assertEquals(listOf("save Pink + Sea", "load Night", "delete Night"), log)
+        rule.onNodeWithText("Night").performTouchInput { longClick() }
+        rule.onNodeWithText("Delete").performClick()
+        rule.onNodeWithText("Fussy baby").performScrollTo().performClick() // ready-made, one tap
+        rule.onNodeWithText("Fussy baby").performTouchInput { longClick() } // holding just plays it: it can't be deleted
+        rule.onNodeWithText("Delete").assertDoesNotExist()
+        assertEquals(listOf("save Pink + Sea", "load Night", "delete Night", "load Fussy baby", "load Fussy baby"), log)
     }
 }
