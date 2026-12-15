@@ -88,6 +88,16 @@ toolcrate-family. Work since then is non-visual:
 - **toolcrate.cc** (`toolcrate-site` repo): the noise generator page links to Galene, and the
   other-crates page has a Galene card.
 
+
+## Cross-developer handover (15 December 2026)
+
+- A second development session inspected Galene's conventions, architecture and current priorities, alongside the shared `toolcrate-family/STATUS.md`, `NEXT.md` and approved `design/identities.md`.
+- The approved sea-line identity (horizon home, tuning interaction, Tide default, website opening) is the next substantial code/design item. **Not implemented in this branch.** The shared family components and site openings belong in `toolcrate-family` first; do not make competing edits to copied assets in Galene.
+- Before changing the horizon UI, resolve the interaction safely: direct dragging should not unexpectedly play audio, should have accessible alternatives for TalkBack and motor accessibility, and must preserve fade behaviour, the five sound colours and the existing noise/nature controls. Respect reduced-motion settings.
+- Device-dependent checks remain blocked on an actual Android phone: widget, MediaCodec recordings, timer and audio focus. Do not mark them passed from Robolectric alone.
+- **Coordination:** review the current shared-family identity rollout and other in-flight branches before coding. Work on a separate branch and PR; never push the Galene default branch (it publishes the site). No release without owner approval.
+- **Verification:** this is a documentation-only handover; Android build and tests have **not** been run for this note.
+
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
