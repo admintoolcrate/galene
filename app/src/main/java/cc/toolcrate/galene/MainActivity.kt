@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
 
-            GaleneTheme(dark = dark, accent = appearance?.accent ?: AccentChoice.Mono) {
+            GaleneTheme(dark = dark, accent = appearance?.accent ?: AccentChoice.Default) {
                 val scope = rememberCoroutineScope()
                 CoverGate(GaleneIdentity, launched, appearance?.coverOnOpening, MaterialTheme.colorScheme.background) {
                     val state by playback.state.collectAsStateWithLifecycle()

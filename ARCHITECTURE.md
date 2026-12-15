@@ -149,9 +149,9 @@ Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
 
 | Path | What it is |
 |---|---|
-| `_config.yml` | name, links, `cloth` and `foil` colours, the family list, excluded files |
+| `_config.yml` | name, links, Tide accent, the family list, excluded files |
 | `_layouts/default.html`, `assets/site.css`, `assets/site.js` | the shared family layout: identical in all five apps' repos, copied from `admintoolcrate/toolcrate-family`; change them there and sync |
-| `index.html` | home: opening, the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
+| `index.html` | home: horizon with a local Web Audio preview (only Listen starts it, Pause fades it out), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
 | `guide.md` | `/guide/`: how to use every part of the app |
 | `support.html` | `/support/`: Ko-fi |
 | `play-store/privacy-policy.md` | `/privacy/` |

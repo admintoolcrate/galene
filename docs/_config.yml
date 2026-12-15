@@ -2,11 +2,12 @@
 # It also hosts the privacy policy and the delete-your-data page Play needs. Keep it true to the app:
 # see "Website" in CLAUDE.md.
 title: Galene
-tagline: Steady Noise for Focus and Sleep
+tagline: Noise that never loops
+accent: tide
 url: "https://galene.toolcrate.cc"
-description: Steady noise for focus and sleep.
+description: Noise that never loops.
 repo: "https://github.com/admintoolcrate/galene"
-footer_blurb: Steady noise for focus and sleep. Free, offline, no ads, no accounts.
+footer_blurb: Noise that never loops. No internet, no ads, no account.
 og_alt: "Galene: Steady noise for focus and sleep. For Android."
 plugins:
   - jekyll-redirect-from

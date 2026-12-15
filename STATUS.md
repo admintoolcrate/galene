@@ -6,6 +6,18 @@ How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md
 
 Last updated: 15 December 2026, version 0.4.0.
 
+## Horizon and Tide (in review)
+
+- The site uses the synced family horizon and approved copy. Choosing a colour while
+  paused stays silent. Listen starts a local looping Web Audio sample and Pause fades it out.
+- Tide is the default for the site, app and widget. All saved accents, including Mono, win.
+  The Android horizon, accessible tuning and timer animation are still ahead.
+- Chromium checked all five samples, keyboard activation, rapid toggles and reduced motion
+  across phone and desktop layouts using a Liquid preview. Jekyll is unavailable here.
+- Gradle distribution download refused. Check branch CI and regenerate Android screenshots
+  on an SDK machine before replacing the current Mono examples and updating slide 7 alt text.
+  Phone checks below remain open. Merging to the default branch publishes the site.
+
 ## Branches
 - The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch. **Every push to
   it publishes the website**: the repo's deployments show a GitHub Pages build ("pages build and

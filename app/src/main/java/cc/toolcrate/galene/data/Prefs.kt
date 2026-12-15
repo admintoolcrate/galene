@@ -48,12 +48,13 @@ enum class ThemeChoice(val key: String) {
     }
 }
 
-/** The accent theme (docs/family-look.md, "Accent themes"): Mono, the ink itself, until chosen. */
+/** The accent theme (docs/family-look.md, "Accent themes"): Tide until chosen. */
 enum class AccentChoice(val key: String) {
     Mono("mono"), Slate("slate"), Sage("sage"), Dusk("dusk"), Tide("tide");
 
     companion object {
-        fun fromKey(key: String?): AccentChoice = entries.firstOrNull { it.key == key } ?: Mono
+        val Default = Tide
+        fun fromKey(key: String?): AccentChoice = entries.firstOrNull { it.key == key } ?: Default
     }
 }
 
@@ -61,7 +62,7 @@ enum class AccentChoice(val key: String) {
 data class Appearance(
     /** null: follow the phone. */
     val theme: ThemeChoice? = null,
-    val accent: AccentChoice = AccentChoice.Mono,
+    val accent: AccentChoice = AccentChoice.Default,
     val coverOnOpening: Boolean = true,
     /** The widget's transparency, 0..100 in steps of 10: 0 is the page colour, 100 is clear. */
     val widgetTransparency: Int = 0,
