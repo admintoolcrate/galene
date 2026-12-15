@@ -82,6 +82,9 @@ These can't be done in CI:
 - Pause, play, stop and previous/next from the notification and from the lock screen (next
   stays within Noise or Nature).
 - Pull headphones out while it plays: it pauses. Take a phone call: it pauses, then resumes.
+- With a timer running, unplug headphones during a call. End the call and check the speaker
+  stays silent and the timer stays paused. Press Play and check the countdown continues.
+  Repeat with Pause from a headset during the call instead of unplugging.
 - Set a 15 minute timer, pause halfway for a while, resume: it stops 15 minutes of playing after
   it started, fading out over the last twenty seconds.
 - Switch sounds while playing, within and across Noise and Nature: one fades into the next, at

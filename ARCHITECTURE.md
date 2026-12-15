@@ -47,10 +47,10 @@ No Android imports, so every part is unit-tested on the JVM.
 
 | File | What it does |
 |---|---|
-| `Playback.kt` | The controller: `play`, `pause`, `stop`, `toggle`, `selectSound`, `setVolume`, `setTimer`; the sleep timer tick; audio focus (pause on loss, resume after a transient loss; Play during a call asks again instead of playing over it); saving to `Prefs`. `whenLoaded` runs a command only after the last sound has been read, so a press from the widget after the app was killed plays the last sound, not the default. |
+| `Playback.kt` | The controller: `play`, `pause`, `stop`, `toggle`, `selectSound`, `setVolume`, `setTimer`; the sleep timer tick (once a second, only while playing with a timer set); audio focus (pause on loss, resume after a transient loss unless paused by hand or headphones came out; Play during a call asks again instead of playing over it); saving to `Prefs`. `whenLoaded` runs a command only after the last sound has been read, so a press from the widget after the app was killed plays the last sound, not the default. |
 | `NoiseEngine.kt` | One stereo 48 kHz `AudioTrack` and one thread, only while sounding. If Android refuses a track, `start` returns false and `Playback` stays as it was; if the track dies mid-play (the audio system restarted), a new one is opened. At the end of a fade it queues a buffer of silence before letting go, so the fade's tail is never cut. |
-| `AssetClips.kt` | Decodes the bundled `.ogg` recordings with MediaCodec in the background and keeps the last two. A decode that fails isn't kept, so choosing the sound again tries again. |
-| `PlaybackService.kt` | The `mediaPlayback` foreground service: media session, notification (Previous, Play/Pause, Next, Stop), wake lock while playing, headphones-out. Lives only while playing or paused (a command still waiting for the saved sound keeps it). The notification shows the timer in whole minutes and is redrawn only when what it shows changes, so about once a minute with the screen off. Commands arrive as intents (`ACTION_PLAY`, `ACTION_PAUSE`, `ACTION_TOGGLE`, `ACTION_STOP`, `ACTION_NEXT`, `ACTION_PREVIOUS`). |
+| `AssetClips.kt` | Decodes the bundled `.ogg` recordings with MediaCodec in the background and keeps the last two. A decode that fails isn't kept, so choosing the sound again tries again. A recording is decoded as soon as it's chosen (or loaded as the last sound), before Play, so it starts at once. |
+| `PlaybackService.kt` | The `mediaPlayback` foreground service: media session, notification (Previous, Play/Pause, Next, Stop), wake lock while playing, headphones-out receiver while playing or paused. Lives only while playing or paused (a command still waiting for the saved sound keeps it). The notification shows the timer in whole minutes and is redrawn only when what it shows changes, so about once a minute with the screen off. Commands arrive as intents (`ACTION_PLAY`, `ACTION_PAUSE`, `ACTION_TOGGLE`, `ACTION_STOP`, `ACTION_NEXT`, `ACTION_PREVIOUS`). |
 
 ### `data/Prefs.kt`: what's stored
 
@@ -62,6 +62,7 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 | `volume` | int | 0..100 |
 | `timer_minutes` | int | one of `SleepTimer.Choices` |
 | `theme` | string | `light` or `dark`; absent = follow the phone |
+| `accent` | string | chosen accent, Tide if absent or unknown |
 | `cover_on_opening` | bool | absent = on |
 | `widget_transparency` | int | 0..100, steps of 10 |
 
@@ -149,9 +150,9 @@ Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
 
 | Path | What it is |
 |---|---|
-| `_config.yml` | name, links, `cloth` and `foil` colours, the family list, excluded files |
+| `_config.yml` | name, links, Tide accent, the family list, excluded files |
 | `_layouts/default.html`, `assets/site.css`, `assets/site.js` | the shared family layout: identical in all five apps' repos, copied from `admintoolcrate/toolcrate-family`; change them there and sync |
-| `index.html` | home: opening, the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
+| `index.html` | home: horizon with a local Web Audio preview (only Listen starts it, Pause fades it out), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
 | `guide.md` | `/guide/`: how to use every part of the app |
 | `support.html` | `/support/`: Ko-fi |
 | `play-store/privacy-policy.md` | `/privacy/` |

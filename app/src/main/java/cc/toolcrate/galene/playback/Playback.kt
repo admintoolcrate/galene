@@ -60,6 +60,8 @@ class Playback(
         fun setSound(sound: Sound)
         fun setVolume(level: Float)
         fun fadeOutAndStop(fadeMs: Int = Mixer.FADE_MS, done: () -> Unit = {})
+        /** Get [sound] ready ahead of Play (a recording is decoded), so it starts at once. */
+        fun prepare(sound: Sound) {}
     }
 
     private val _state = MutableStateFlow(PlayerState())
@@ -84,6 +86,7 @@ class Playback(
                 loaded = true
                 timer.set(s.timerMinutes, ticker.now())
                 _state.update { it.copy(sound = s.sound, volume = s.volume, timerMinutes = s.timerMinutes) }
+                engine.prepare(s.sound)
                 engine.setVolume(shaped(s.volume))
             }
         }
@@ -122,6 +125,8 @@ class Playback(
     }
 
     fun pause() {
+        // Pause and headphones-out also cancel a pending return from a call.
+        resumeOnFocus = false
         if (_state.value.status != Status.Playing) return
         timer.pause(ticker.now())
         tick?.cancel()
@@ -147,7 +152,7 @@ class Playback(
     fun selectSound(sound: Sound) {
         loaded = true
         _state.update { it.copy(sound = sound) }
-        if (_state.value.status == Status.Playing) engine.setSound(sound)
+        if (_state.value.status == Status.Playing) engine.setSound(sound) else engine.prepare(sound)
         save()
     }
 
@@ -176,6 +181,7 @@ class Playback(
             _state.update { it.copy(fadingOut = false) }
         }
         refreshTimer()
+        if (_state.value.status == Status.Playing) startTicking()
         save()
     }
 
@@ -188,8 +194,16 @@ class Playback(
         _state.update { it.copy(timerLeftMs = left) }
     }
 
+    /** True while the once-a-second check runs; for tests. */
+    internal val ticking: Boolean get() = tick?.isActive == true
+
+    /**
+     * The once-a-second check, only while playing with the sleep timer on: without a timer
+     * there's nothing to count, so the phone isn't woken every second all night.
+     */
     private fun startTicking() {
         tick?.cancel()
+        if (!timer.isSet) return
         tick = scope.launch {
             while (isActive) {
                 onTick()
@@ -290,6 +304,7 @@ private class EngineSound(private val e: NoiseEngine) : Playback.Output {
     override fun setSound(sound: Sound) = e.setSound(sound)
     override fun setVolume(level: Float) = e.setVolume(level)
     override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) = e.fadeOutAndStop(fadeMs, done)
+    override fun prepare(sound: Sound) = e.prepare(sound)
 }
 
 private fun startPlaybackService(context: Context) {

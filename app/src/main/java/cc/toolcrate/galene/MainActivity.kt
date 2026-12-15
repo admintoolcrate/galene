@@ -3,6 +3,7 @@ package cc.toolcrate.galene
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.graphics.Color
+import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -38,6 +39,9 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // The phone's volume buttons set Galene's volume here even before Play, so it can be
+        // turned down at night before anything sounds (not the ringer, as they would otherwise).
+        volumeControlStream = AudioManager.STREAM_MUSIC
         val app = application as GaleneApp
         val playback = app.playback
         val prefs = app.prefs
@@ -54,7 +58,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
 
-            GaleneTheme(dark = dark, accent = appearance?.accent ?: AccentChoice.Mono) {
+            GaleneTheme(dark = dark, accent = appearance?.accent ?: AccentChoice.Default) {
                 val scope = rememberCoroutineScope()
                 CoverGate(GaleneIdentity, launched, appearance?.coverOnOpening, MaterialTheme.colorScheme.background) {
                     val state by playback.state.collectAsStateWithLifecycle()

@@ -6,6 +6,8 @@ import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,6 +30,7 @@ class PlaybackTest {
         override fun setSound(sound: Sound) { log += "sound $sound" }
         override fun setVolume(level: Float) { this.level = level }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
+        override fun prepare(sound: Sound) { log += "prepare $sound" }
     }
 
     private var now = 0L
@@ -169,6 +172,34 @@ class PlaybackTest {
         assertEquals(Status.Paused, p.state.value.status)
     }
 
+    @Test fun headphonesOutDuringACallRequiresPlayAndKeepsTheTimer() {
+        p.setTimer(15)
+        p.play()
+        now += 60_000
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        p.becomingNoisy()
+        now += 2 * 60_000
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Paused, p.state.value.status)
+        assertEquals(1, sound.log.count { it.startsWith("start ") })
+        assertEquals(14 * 60_000L, p.state.value.timerLeftMs)
+
+        p.play()
+        now += 60_000
+        p.onTick()
+        assertEquals(Status.Playing, p.state.value.status)
+        assertEquals(13 * 60_000L, p.state.value.timerLeftMs)
+    }
+
+    @Test fun pauseCommandDuringAnInterruptionCancelsResume() {
+        p.play()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        p.pause()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Paused, p.state.value.status)
+        assertEquals(1, serviceStarts)
+    }
+
     @Test fun stoppedDuringAnInterruptionStaysStopped() {
         p.play()
         p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
@@ -218,5 +249,34 @@ class PlaybackTest {
         assertEquals(0L, p.state.value.timerLeftMs)
         p.play()
         assertEquals(30 * 60_000L, p.state.value.timerLeftMs)
+    }
+
+    @Test fun theSecondCheckRunsOnlyWithATimer() {
+        // A scope that keeps launched jobs alive without running them.
+        val q = Playback(
+            ApplicationProvider.getApplicationContext(), prefs = null, engine = sound,
+            ticker = { now }, scope = TestScope(StandardTestDispatcher()), startService = {},
+        )
+        q.play()
+        assertFalse(q.ticking) // no timer: nothing to count, nothing woken every second
+        q.setTimer(15)
+        assertTrue(q.ticking)
+        q.setTimer(0)
+        assertFalse(q.ticking)
+        q.setTimer(30)
+        q.pause()
+        assertFalse(q.ticking)
+        q.play()
+        assertTrue(q.ticking)
+        q.stop()
+        assertFalse(q.ticking)
+    }
+
+    @Test fun aSoundChosenWhileStoppedIsMadeReady() {
+        p.selectSound(Sound.Fire)
+        assertEquals("prepare Fire", sound.log.last())
+        p.play()
+        p.selectSound(Sound.Birds) // while playing it crossfades instead
+        assertEquals("sound Birds", sound.log.last())
     }
 }

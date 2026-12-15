@@ -6,6 +6,20 @@ How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md
 
 Last updated: 15 December 2026, version 0.4.0.
 
+## Playback during interruptions
+
+- The service keeps listening for headphones coming out during a call. A disconnect or a
+  Pause command cancels automatic resume. Play continues the remaining sleep timer.
+- **Automated Android checks** — debug APK built, 72 tests passed including two new
+  interruption cases. All 26 screenshot tests passed on Robolectric API 35. Reviewed
+  home and settings in light, dark and 2× text, plus all seven Play slides.
+- **Automated website checks** — Jekyll built the site. Chromium measured signal and silence
+  for all five samples, keyboard navigation, reduced motion and responsive layouts from 320
+  to 1440 px, in both themes. The preview explains that the browser repeats a short sample.
+- **On a phone — pending.** Follow `docs/play-store/RELEASE.md`. Check ordinary call recovery
+  and unplugging during a call separately, with the timer running. Confirm the speaker stays
+  silent until Play in the second case. Also check the launcher widget and recorded sounds.
+
 ## Branches
 - The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch. **Every push to
   it publishes the website**: the repo's deployments show a GitHub Pages build ("pages build and
@@ -34,10 +48,16 @@ toolcrate-family. Work since then is non-visual:
 - A widget or notification press with the app closed no longer stops the service before it runs.
 - A recording that fails to decode is tried again the next time it's chosen (it stayed silent
   until a restart). The widget's words and TalkBack labels, and the sound order, are tested.
+- A recording starts decoding when it's chosen or loaded as the last sound, not on Play, so
+  Play is heard at once.
+- With Galene open, the volume buttons set the media volume even before Play, so it can be
+  turned down before anything sounds.
+- Without a sleep timer, nothing wakes the phone once a second while it plays (the timer's
+  check runs only when a timer is set).
 - CI runs lint (errors fail the build, findings print in the log); unused code removed.
 - Lint's remaining warnings are dependency updates (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and
-  others), an unused colour and widget layout hints; they wait for the family rework, since they
-  touch the build or the look.
+  others), an unused colour and widget layout hints. The updates touch the whole build, so they wait for the owner
+  to choose a moment.
 - **Stale branches** (none deleted; the owner decides): `ccr-b8a48d60-dtjtr9`,
   `claude/intelligent-bohr-hgyu1x`, `claude/confident-clarke-nyvti0`, `claude/merge-0.4.0`,
   `claude/admiring-tesla-cjy5sl` are fully merged. `claude/zen-goodall-2wl491` (a site wording
@@ -47,7 +67,7 @@ toolcrate-family. Work since then is non-visual:
 ## Where Galene sits in the family's plan
 - Galene is **first** in the family's work order (Galene, Stagira, Lyceum, Kairos, Telos): see
   `STATUS.md` and `NEXT.md` in `admintoolcrate/toolcrate-family`. Its to-do items there (and in
-  Todoist, 🧰 ToolCrate › Galene) are the ones below; tick them there when they're done.
+  Todoist, 🧰 ToolCrate › Galene) are the ones below; the lead tracks them there.
 
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
@@ -70,8 +90,7 @@ toolcrate-family. Work since then is non-visual:
   headphones-out handling, a wake lock.
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
-- **UI:** the family's new look, "precise and quiet" (branch `claude/new-look-galene`, not yet
-  merged): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
+- **UI:** the family's new look, "precise and quiet" (merged in galene#11): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
   header row (mark, name, the state in mono, Settings), the sound as its title with the sleep
   timer as tally ticks, a Noise | Nature switch, the sound list with small line drawings, volume
   and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
@@ -88,13 +107,21 @@ toolcrate-family. Work since then is non-visual:
 - **toolcrate.cc** (`toolcrate-site` repo): the noise generator page links to Galene, and the
   other-crates page has a Galene card.
 
+
+## Sea-line rollout (Galene #16–#18)
+
+- The family opening and Tide default landed in #18. The site uses the synced Web Audio
+  player. Only Listen starts a preview. Saved accents, including Mono, still win on Android.
+- Next for Android is a horizon that follows the chosen sound with a still version for reduced
+  motion. Keep sound generation outside rendering. Tuning must work without dragging, with
+  TalkBack and while paused, without starting playback. Preserve the five noise colours,
+  nature sounds and sleep fade. Shared assets stay in `toolcrate-family`.
+
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics** are current as of 14 December: seven slides (the seventh is Settings with the
-   widget preview), captions and alt text checked in `docs/index.html`;
-   `tools/family_graphics.py` reproduces the committed icon and feature graphic. (The shared
-   script can now draw in the cover's colours; only Kairos uses that so far.)
+2. **Store graphics** — the seven Tide slides now match the website carousel. The last
+   slide shows Appearance with Tide selected. The shared icon and feature graphic are unchanged.
 3. **Fire loudness: the owner is choosing by ear.** The bundled fire is -20.8 LUFS, the other
    recordings about -12.3 (8.5 dB quieter; -7.2 dB by RMS), with crackles already peaking at
    0.94, so it can only get louder by turning the crackles down. `tools/fire_candidates.py OUT`
@@ -130,12 +157,8 @@ toolcrate-family. Work since then is non-visual:
 ## Environment
 - `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. It passes at this
   update. CI also runs `lintDebug`.
-- A session without the Android SDK (the Default environment can't download it) can't build
-  here: push to its branch and let CI build and test.
-- If a session starts in the Default environment, Gradle can't reach Google's Maven: move to
-  "toolcrate Android". Its setup script runs only on a fresh machine; on a kept one, install the
-  SDK by hand (cmdline-tools, `platforms;android-36`, `build-tools;36.0.0`) and point
-  `local.properties` at it.
+- Local checks used JDK 17, Android platform 36 and a writable Gradle cache. If direct
+  downloads fail, check the Java HTTPS proxy settings. Keep SDK paths outside version control.
 - The cloud environment "toolcrate Android" allows the Android SDK and Maven hosts, plus
   freesound.org, cdn.freesound.org, commons.wikimedia.org and upload.wikimedia.org (for
   recordings).

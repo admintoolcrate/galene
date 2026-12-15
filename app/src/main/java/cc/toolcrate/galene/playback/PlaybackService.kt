@@ -40,7 +40,6 @@ class PlaybackService : Service() {
     private lateinit var session: MediaSessionCompat
     private lateinit var wakeLock: PowerManager.WakeLock
     private val playback get() = (application as GaleneApp).playback
-    private var noisyRegistered = false
     /** Commands waiting for the last sound to be read: don't go away before they've run. */
     private var pending = 0
 
@@ -52,6 +51,10 @@ class PlaybackService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        // A call can pause playback before headphones come out. Keep listening while paused.
+        ContextCompat.registerReceiver(
+            this, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         createChannel()
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "galene:playing")
@@ -103,7 +106,7 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
-        if (noisyRegistered) unregisterReceiver(noisy)
+        unregisterReceiver(noisy)
         if (wakeLock.isHeld) wakeLock.release()
         session.isActive = false
         session.release()
@@ -118,16 +121,6 @@ class PlaybackService : Service() {
         // The CPU must stay awake to keep making noise with the screen off.
         if (playing && !wakeLock.isHeld) wakeLock.acquire(12 * 60 * 60 * 1000L)
         if (!playing && wakeLock.isHeld) wakeLock.release()
-        if (playing && !noisyRegistered) {
-            ContextCompat.registerReceiver(
-                this, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
-            noisyRegistered = true
-        }
-        if (!playing && noisyRegistered) {
-            unregisterReceiver(noisy); noisyRegistered = false
-        }
-
         session.setMetadata(
             MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, state.sound.label)

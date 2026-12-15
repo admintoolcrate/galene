@@ -22,7 +22,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
   run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
 - In short ("precise and quiet"): black on white, or white on true black, neutral greys, and one
-  quiet accent the person chooses (Mono, the ink itself, until they do; Slate, Sage, Dusk, Tide).
+  quiet accent the person chooses (Mono, Slate, Sage, Dusk or Tide, the default).
   Galene's old cover colours (night cloth and moonlight foil) are no longer used anywhere. Geist for
   everything, Geist Mono for figures and short lower-case metadata. Small corners (10 dp buttons,
   14 dp cards), progress as tally ticks (`TickBar`: Galene's sleep timer), a 2 dp accent line beside
@@ -33,7 +33,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   motion switch, the shared
   section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
 - Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from
-  toolcrate-family). The sites are black and white; `cloth` and `foil` in `docs/_config.yml` no
+  toolcrate-family). The site uses Tide on black and white; `cloth` and `foil` in `docs/_config.yml` no
   longer colour them.
 
 ## Principles (non-negotiable)

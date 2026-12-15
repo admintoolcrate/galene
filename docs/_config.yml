@@ -2,7 +2,8 @@
 # It also hosts the privacy policy and the delete-your-data page Play needs. Keep it true to the app:
 # see "Website" in CLAUDE.md.
 title: Galene
-tagline: Noise that never loops.
+tagline: Noise that never loops
+accent: tide
 url: "https://galene.toolcrate.cc"
 description: Noise that never loops.
 repo: "https://github.com/admintoolcrate/galene"

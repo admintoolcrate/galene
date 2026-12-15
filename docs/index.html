@@ -1,19 +1,38 @@
 ---
 title: Galene
 body_class: home
-description: Noise that never loops. Galene is a free noise machine for Android, white, pink, brown, blue and violet noise and eight sounds of nature, most made live on your phone, with a sleep timer that fades. No internet permission, no ads, no account.
+description: Galene is a free noise machine for Android. White, pink, brown, blue and violet noise, and the sea, rain, a brook, birds, crickets and a fire, for focus or sleep, with a sleep timer that fades out gently. No ads, no account, no internet access.
 ---
-<section class="hero">
-  <div class="hero-copy">
-    <p class="kicker">galene, a noise machine for android</p>
-    <h1>Noise that never loops.</h1>
-    <p class="lede">Brown noise, rain, the sea, a wood fire. Most are made live on your phone, so there is no seam to listen for. Press play, set a timer, put the phone down.</p>
-    <p class="get">
-      <span class="btn btn-solid" aria-disabled="true">Coming soon to Google Play</span>
-    </p>
+<section class="opening horizon" aria-labelledby="headline">
+  <p class="kicker">galene, a noise machine for android</p>
+  <h1 id="headline">Noise that never loops.</h1>
+  <p class="lede">Brown noise, rain, the sea, a wood fire. Most are made live on your phone, so there is no seam to listen for. Press play, set a timer, put the phone down.</p>
+  <p class="facts" id="preview-note">Try a short sample on repeat here. The Android app makes all five noise colours live.</p>
+  <div class="tones" role="group" aria-label="Noise colour">
+    <button type="button" data-tone="violet" aria-pressed="false">violet</button>
+    <button type="button" data-tone="blue" aria-pressed="false">blue</button>
+    <button type="button" data-tone="white" aria-pressed="false">white</button>
+    <button type="button" data-tone="pink" aria-pressed="false">pink</button>
+    <button type="button" data-tone="brown" aria-pressed="true">brown</button>
+  </div>
+  <div class="sea">
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+      <path class="sea-body"/>
+      <path class="sea-line"/>
+    </svg>
+    <button class="btn btn-solid" id="listen" aria-describedby="preview-note" type="button" aria-pressed="false">Listen to brown noise</button>
+  </div>
+  <div class="sea-floor">
     <p class="facts">No internet permission. No ads, no account. Android 8.0 and later.</p>
   </div>
+</section>
 
+<section class="part" aria-labelledby="screens">
+  <div>
+    <h2 id="screens">Galene on Android</h2>
+    <p class="facts">Coming soon to Google Play</p>
+  </div>
+  <div class="part-body">
   <div class="demo" aria-roledescription="carousel" aria-label="The app's screens">
     <div class="phone">
       <div class="screen">
@@ -36,8 +55,8 @@ description: Noise that never loops. Galene is a free noise machine for Android,
           <figure class="slide" role="group" aria-roledescription="slide" aria-label="6 of 7" data-name="About the sounds" data-desc="What each one is, in plain words.">
             <img src="{{ '/play-store/screenshots/6-about.png' | relative_url }}" alt="The About page: Galene is the ancient Greek word for a calm sea, followed by a description of the noise colours." width="1080" height="1920" loading="lazy">
           </figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="7 of 7" data-name="Settings and the widget" data-desc="Light or dark, a quiet accent, the cover on opening, and how see-through the widget is.">
-            <img src="{{ '/play-store/screenshots/7-settings.png' | relative_url }}" alt="Settings: Theme with Light and Dark, Accent with Mono chosen among Mono, Slate, Sage, Dusk and Tide, and Cover on opening switched on." width="1080" height="1920" loading="lazy">
+          <figure class="slide" role="group" aria-roledescription="slide" aria-label="7 of 7" data-name="Appearance settings" data-desc="Choose light or dark, a quiet accent and whether to show the cover on opening.">
+            <img src="{{ '/play-store/screenshots/7-settings.png' | relative_url }}" alt="Settings: Theme with Light and Dark, Accent with Tide chosen among Mono, Slate, Sage, Dusk and Tide, and Cover on opening switched on." width="1080" height="1920" loading="lazy">
           </figure>
         </div>
       </div>
@@ -51,11 +70,12 @@ description: Noise that never loops. Galene is a free noise machine for Android,
         <button type="button" class="dot-btn" aria-label="Volume and sleep timer"></button>
         <button type="button" class="dot-btn" aria-label="Dark theme"></button>
         <button type="button" class="dot-btn" aria-label="About the sounds"></button>
-        <button type="button" class="dot-btn" aria-label="Settings and the widget"></button>
+        <button type="button" class="dot-btn" aria-label="Appearance settings"></button>
       </div>
       <button type="button" class="arrow" id="next" aria-label="Next screen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <p class="caption"><em id="caption-name">Playing</em><span id="caption-desc">One sound at a time, with pause and stop close at hand.</span></p>
+  </div>
   </div>
 </section>
 
@@ -84,10 +104,10 @@ description: Noise that never loops. Galene is a free noise machine for Android,
   <dl class="list part-body">
     <div><dt>Five colours</dt><dd>White, pink, brown, blue and violet. Every sound plays at the same loudness.</dd></div>
     <div><dt>Sea, rain, birds, a fire</dt><dd>Eight sounds of nature, from the sea to a wood fire.</dd></div>
-    <div><dt>Nothing to wait for</dt><dd>The noise colours, sea, rain, wind and bubbles are made live from random numbers and never repeat. The four recordings are joined end to start, so you can't hear the turn.</dd></div>
+    <div><dt>Nothing to wait for.</dt><dd>The noise colours, sea, rain, wind and bubbles are made live from random numbers and never repeat. The four recordings are joined end to start, so you can't hear the turn.</dd></div>
     <div><dt>Plays with the screen off</dt><dd>Controls in the notification and on the lock screen.</dd></div>
-    <div><dt>It fades, it doesn't stop</dt><dd>15 to 90 minutes, counted only while it plays. The last twenty seconds fade to silence, so nothing wakes you.</dd></div>
-    <div><dt>Never blares from the speaker</dt><dd>It pauses when headphones come out and when a call comes in.</dd></div>
+    <div><dt>It fades, it doesn't stop.</dt><dd>15 to 90 minutes, counted only while it plays. The last twenty seconds fade to silence, so nothing wakes you.</dd></div>
+    <div><dt>Never blares from the speaker.</dt><dd>It pauses when headphones come out and when a call comes in. Unplug during a call and it waits for you to press Play.</dd></div>
     <div><dt>A widget</dt><dd>Play or pause from your home screen.</dd></div>
     <div><dt>Easy in the dark</dt><dd>True black, large controls, nothing sudden.</dd></div>
   </dl>

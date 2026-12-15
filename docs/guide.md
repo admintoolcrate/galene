@@ -27,7 +27,8 @@ Everything you need to play is on the first page.
 - **The list of sounds.** Tap one to choose it. If something is playing, the old sound fades
   into the new one at the same loudness.
 - **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
-  if it's still too loud at the bottom, turn the phone's volume down as well.
+  if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
+  the phone's volume buttons set the media volume, even before you press Play.
 - **Sleep timer**: Off, 15, 30, 45, 60 or 90 minutes.
 - **The gear at the top right** opens Settings.
 
@@ -76,8 +77,8 @@ Galene plays as media, like music, so it keeps going with the screen locked or a
 - **Headphone and car buttons** work as they do for music.
 - **Headphones out:** Galene pauses, so it never suddenly plays from the speaker.
 - **A call or another app's sound:** Galene pauses. After a short interruption, like a call, it
-  carries on by itself; if another app starts playing for good, press Play when you want Galene
-  back.
+  carries on by itself. If you unplug headphones or press Pause during the call, it waits for
+  you to press Play. If another app takes over the sound, press Play when you want Galene back.
 - **Swiping Galene away** from your recent apps leaves the sound playing. Use Stop, or the
   timer, to end it.
 
@@ -102,7 +103,7 @@ Settings are in the same order in every ToolCrate app. Galene has only these:
 - **Theme: Light · Dark.** Until you choose, Galene follows your phone. Dark is true black, so it
   stays dark in a dark room.
 - **Accent: Mono · Slate · Sage · Dusk · Tide.** A quiet colour for the buttons and for what
-  you've chosen, each shown with a small swatch. Mono, black and white, to begin with. The widget
+  you've chosen, each shown with a small swatch. Tide to begin with. The widget
   follows it.
 - **Cover on opening.** On or off; on to begin with.
 - **Widget transparency**, from 0 % (the widget's own background) to 100 % (only its words and

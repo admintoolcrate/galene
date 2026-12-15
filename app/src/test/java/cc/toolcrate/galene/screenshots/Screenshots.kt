@@ -46,7 +46,7 @@ internal fun shoot(
     dir: String,
     name: String,
     content: @Composable () -> Unit,
-    accent: AccentChoice = AccentChoice.Mono,
+    accent: AccentChoice = AccentChoice.Default,
     before: () -> Unit = {},
 ) {
     rule.setContent { GaleneTheme(accent = accent) { content() } }

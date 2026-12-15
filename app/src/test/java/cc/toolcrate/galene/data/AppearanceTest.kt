@@ -31,11 +31,11 @@ class AppearanceTest {
         assertEquals(0, NoiseWidget.alphaFor(100))
     }
 
-    @Test fun accentIsMonoUntilChosen() {
-        assertEquals(AccentChoice.Mono, Appearance().accent)
-        assertEquals(AccentChoice.Mono, AccentChoice.fromKey(null))
-        assertEquals(AccentChoice.Mono, AccentChoice.fromKey("gold"))
-        assertEquals(AccentChoice.Tide, AccentChoice.fromKey("tide"))
+    @Test fun accentDefaultsToTideAndRespectsSavedChoices() {
+        assertEquals(AccentChoice.Tide, Appearance().accent)
+        assertEquals(AccentChoice.Tide, AccentChoice.fromKey(null))
+        assertEquals(AccentChoice.Tide, AccentChoice.fromKey("gold"))
+        AccentChoice.entries.forEach { assertEquals(it, AccentChoice.fromKey(it.key)) }
     }
 
     @Test fun unknownThemeKeyFollowsThePhone() {
