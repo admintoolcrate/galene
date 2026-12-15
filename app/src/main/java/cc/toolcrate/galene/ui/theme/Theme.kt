@@ -70,7 +70,7 @@ fun galeneColors(dark: Boolean, accent: AccentChoice): ColorScheme {
 @Composable
 fun GaleneTheme(
     dark: Boolean = isSystemInDarkTheme(),
-    accent: AccentChoice = AccentChoice.Mono,
+    accent: AccentChoice = AccentChoice.Default,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current

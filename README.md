@@ -13,7 +13,7 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
   comes in.
 - A sleep timer (15 to 90 minutes) that counts only while playing and fades out at the end.
 - Settings in the family's order: Theme (Light · Dark, follows the phone until chosen), Accent
-  (Mono, Slate, Sage, Dusk or Tide), Cover on opening, Widget transparency.
+  (Mono, Slate, Sage, Dusk or Tide, the default), Cover on opening, Widget transparency.
 - No ads, no accounts. Everything stays on your phone. No internet permission at all.
 
 Galene (γαλήνη) is the ancient Greek word for a calm sea.

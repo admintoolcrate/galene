@@ -5,8 +5,7 @@ import cc.toolcrate.galene.data.AccentChoice
 
 /**
  * The ToolCrate family palette (docs/family-look.md, "Colour"): black on white, or white on true
- * black, with neutral greys and one quiet accent the person chooses (Mono, the ink itself, until
- * they do). There is no red anywhere: errors are said in words, in ink.
+ * black, with neutral greys and one quiet accent the person chooses (Tide by default). There is no red anywhere: errors are said in words, in ink.
  */
 object Mono {
     // Light
