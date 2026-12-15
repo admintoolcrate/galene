@@ -69,7 +69,7 @@ object GaleneType {
     /** A screen's title. */
     val screenTitle = GaleneTypography.displaySmall
     /** Home's sound name: Geist 200 at 88 sp, the lightest weight in the family (the sea line). */
-    val soundName = geist(88, 92, FontWeight.ExtraLight, -0.04)
+    val soundName = geist(88, 92, FontWeight.ExtraLight, -0.03)
     /** A calm line to read. */
     val passage = geist(20, 28, FontWeight.Light, -0.01)
     /** A button's label. */

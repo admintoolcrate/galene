@@ -61,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -317,7 +318,10 @@ private fun ColourScale(selected: Sound, onSelect: (Sound) -> Unit) {
             ) {
                 Text(
                     c.shortName.lowercase(),
-                    style = GaleneType.meta.copy(fontSize = 14.sp, lineHeight = 18.sp),
+                    // Words, so Geist, not mono (mono is for figures and short meta).
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
+                    ),
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier
@@ -406,7 +410,7 @@ private fun SoundList(selected: Sound, onSelect: (Sound) -> Unit) {
                         .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(c) }),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(c.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(c.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
@@ -430,9 +434,9 @@ private fun statusLabel(state: PlayerState): String = stringResource(
 @Composable
 private fun timerLine(state: PlayerState): String? = when {
     state.timerMinutes == 0 || state.fadingOut -> null
-    state.status == Status.Stopped -> stringResource(R.string.timer_ready, state.timerMinutes)
-    state.status == Status.Paused -> stringResource(R.string.timer_held, formatDuration(state.timerLeftMs))
-    else -> stringResource(R.string.status_stops_in, formatDuration(state.timerLeftMs))
+    state.status == Status.Stopped -> stringResource(R.string.timer_meta_set, state.timerMinutes)
+    state.status == Status.Paused -> stringResource(R.string.timer_meta_held, formatDuration(state.timerLeftMs))
+    else -> stringResource(R.string.timer_meta_left, formatDuration(state.timerLeftMs))
 }
 
 @Composable

@@ -14,7 +14,6 @@
     <string name="status_playing">Playing</string>
     <string name="status_paused">Paused</string>
     <string name="status_fading">Fading out</string>
-    <string name="status_stops_in">Stops in %1$s</string>
     <plurals name="status_stops_in_minutes">
         <item quantity="one">Stops in %1$d minute</item>
         <item quantity="other">Stops in %1$d minutes</item>
@@ -29,8 +28,10 @@
     <string name="sleep_timer">Sleep timer</string>
     <string name="timer_off">Off</string>
     <string name="timer_minutes">%1$d min</string>
-    <string name="timer_ready">Stops %1$d minutes after you press play.</string>
-    <string name="timer_held">Timer held at %1$s while paused.</string>
+    <!-- The sleep timer under its ticks: short mono meta, lower case. -->
+    <string name="timer_meta_left">%1$s left</string>
+    <string name="timer_meta_held">held at %1$s</string>
+    <string name="timer_meta_set">%1$d min, from play</string>
     <string name="timer_note">The timer counts only while something is playing. Near the end it fades out gently.</string>
     <string name="privacy_line">No ads, no accounts. Everything stays on your phone.</string>
 
