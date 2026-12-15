@@ -1,0 +1,46 @@
+package cc.toolcrate.galene.ui.home
+
+import cc.toolcrate.galene.sound.Sound
+import kotlin.math.abs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The sea line's shape: brown rolls, white shivers, and each nature sound has its own. */
+class HorizonShapeTest {
+    /** How much the line turns: the mean size of its steps across the screen. */
+    private fun roughness(s: Sound) = horizon(s, 3f, 400).let { p -> (1 until p.size).map { abs(p[it] - p[it - 1]) }.average() }
+
+    @Test fun staysInRange() {
+        for (s in Sound.entries) for (t in listOf(0f, 1.7f, 40f)) for (v in horizon(s, t)) {
+            assertTrue("$s at $t: $v", v in -1f..1f)
+        }
+    }
+
+    @Test fun brownRollsAndVioletShivers() {
+        val r = Sound.Scale.map(::roughness) // violet .. brown
+        for (i in 1 until r.size) assertTrue("${Sound.Scale[i]} should be smoother than ${Sound.Scale[i - 1]}: $r", r[i] < r[i - 1])
+    }
+
+    @Test fun itMovesWithTime() {
+        for (s in Sound.entries) {
+            val a = horizon(s, 0f)
+            val b = horizon(s, 2f)
+            assertTrue("$s doesn't move", a.indices.any { abs(a[it] - b[it]) > 0.01f })
+        }
+    }
+
+    @Test fun theSameMomentDrawsTheSameLine() {
+        val a = horizon(Sound.Sea, 5f)
+        val b = horizon(Sound.Sea, 5f)
+        for (i in a.indices) assertEquals(a[i], b[i], 0f)
+    }
+
+    @Test fun natureShapesDiffer() {
+        val nature = Sound.entries.filter { it.slopeDbPerOctave == null }
+        for (x in nature) for (y in nature) if (x != y) {
+            val a = horizon(x, 1f); val b = horizon(y, 1f)
+            assertTrue("$x and $y look the same", a.indices.any { abs(a[it] - b[it]) > 0.05f })
+        }
+    }
+}

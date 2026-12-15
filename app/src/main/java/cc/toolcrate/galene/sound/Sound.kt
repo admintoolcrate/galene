@@ -57,6 +57,23 @@ enum class Sound(
     fun next(): Sound = siblings.let { it[(it.indexOf(this) + 1) % it.size] }
     fun previous(): Sound = siblings.let { it[(it.indexOf(this) + it.size - 1) % it.size] }
 
+    /** The colour's own name ("Brown" for brown noise); a nature sound's name as it is. */
+    val shortName: String get() = label.removeSuffix(" noise")
+
+    /**
+     * Tuning along the colour scale (the sea line): [brighter] moves towards violet, [deeper]
+     * towards brown, one colour at a time, and stops at the ends. A nature sound has no place on
+     * the scale, so tuning from it starts at white, the middle.
+     */
+    fun brighter(): Sound = tuned(-1)
+    fun deeper(): Sound = tuned(+1)
+
+    private fun tuned(step: Int): Sound {
+        val i = Scale.indexOf(this)
+        if (i < 0) return White
+        return Scale[(i + step).coerceIn(0, Scale.lastIndex)]
+    }
+
     /** A fresh, endless source of this sound. Recordings come from [clips], at 48 kHz. */
     fun source(sampleRate: Int, random: Random = Random.Default, clips: ClipLibrary = ClipLibrary.None): Source = when {
         recording != null -> LoopSource(clips.clip(this), random, fadeFrames = sampleRate / 2)
@@ -66,6 +83,8 @@ enum class Sound(
 
     companion object {
         val Default = Brown
+        /** The noise colours from brightest to deepest, as the colour scale shows them. */
+        val Scale = listOf(Violet, Blue, White, Pink, Brown)
         fun fromKey(key: String?): Sound = when (key) {
             "stream" -> Bubbles // its old name
             else -> entries.firstOrNull { it.key == key } ?: Default

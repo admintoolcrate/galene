@@ -22,6 +22,10 @@
 
     <string name="noise">Noise</string>
     <string name="nature">Nature</string>
+    <string name="sounds">Sounds</string>
+    <string name="brighter">Brighter</string>
+    <string name="deeper">Deeper</string>
+    <string name="sea_line">The sea line, drawn from %1$s. Drag up for brighter, down for deeper.</string>
     <string name="volume">Volume</string>
     <string name="volume_percent">%1$d%%</string>
     <string name="sleep_timer">Sleep timer</string>
@@ -37,7 +41,7 @@
     <string name="about_name">Galene (γαλήνη) is the ancient Greek word for a calm sea.</string>
     <string name="about_what">Galene plays steady noise and the sounds of nature, for focus, for sleep, or to soften the sounds around you. Choose a sound, set the volume, and let it run as long as you like.</string>
     <string name="about_colours_title">The colours</string>
-    <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. The little line beside each colour shows which way it leans.</string>
+    <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. On the first page they run in a line from the brightest to the deepest: violet, blue, white, pink, brown.</string>
     <string name="about_nature_title">Nature</string>
     <string name="about_nature">The sea, rain, wind and bubbles are made in the same way, from random numbers shaped into waves, drops, gusts and bubbles, so they never loop either. The brook, birds, crickets and fire are recordings, carried inside the app. They do loop, but each is joined end to start, so you can\'t hear the turn. Every sound is as loud as the noise colours, so switching never jumps.</string>
     <string name="about_recordings_title">Recordings</string>

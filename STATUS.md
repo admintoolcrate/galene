@@ -91,9 +91,10 @@ toolcrate-family. Work since then is non-visual:
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
 - **UI:** the family's new look, "precise and quiet" (merged in galene#11): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
-  header row (mark, name, the state in mono, Settings), the sound as its title with the sleep
-  timer as tally ticks, a Noise | Nature switch, the sound list with small line drawings, volume
-  and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
+  header row (mark, name, the state in mono, Settings), the sound's name large, the sea line
+  drawn from the sound (drag up for brighter, down for deeper; TalkBack actions; still with
+  animations off; sinks to a dashed floor with the timer), the colour scale, the timer as tally
+  ticks, Sounds and Play/Pause, the sound list as plain names, volume and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
   Accent Mono · Slate · Sage · Dusk · Tide; Cover on opening, on by default; Widget transparency
   with a preview), a Privacy line and About (opens the About page, version). About has the credits.
 - **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause button; the rest opens
@@ -112,17 +113,18 @@ toolcrate-family. Work since then is non-visual:
 
 - The family opening and Tide default landed in #18. The site uses the synced Web Audio
   player. Only Listen starts a preview. Saved accents, including Mono, still win on Android.
-- Next for Android is a horizon that follows the chosen sound with a still version for reduced
-  motion. Keep sound generation outside rendering. Tuning must work without dragging, with
-  TalkBack and while paused, without starting playback. Preserve the five noise colours,
-  nature sounds and sleep fade. Shared assets stay in `toolcrate-family`.
+- Android's home now has the sea line (`ui/home/HorizonShape`, drawn in `HomeScreen`): it follows
+  the chosen sound, is drawn still with animations off, tunes by drag, by the scale or by
+  TalkBack's Brighter / Deeper, and never starts playback. The store slides were redrawn with
+  it (dark first). Still to check on a phone: the drag feels right (40 dp a step) and the line
+  costs little battery while playing with the screen on.
 
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
 2. **Store graphics** — the seven Tide slides now match the website carousel. The last
    slide shows Appearance with Tide selected. The shared icon and feature graphic are unchanged.
-3. **Fire loudness: the owner is choosing by ear.** The bundled fire is -20.8 LUFS, the other
+3. **Fire loudness: the owner is choosing by ear** (leaning towards keeping the original). The bundled fire is -20.8 LUFS, the other
    recordings about -12.3 (8.5 dB quieter; -7.2 dB by RMS), with crackles already peaking at
    0.94, so it can only get louder by turning the crackles down. `tools/fire_candidates.py OUT`
    makes two candidates without touching the bundled file:
