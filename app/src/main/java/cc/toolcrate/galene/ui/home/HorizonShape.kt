@@ -73,6 +73,14 @@ private fun natureLine(sound: Sound, x: Float, t: Float): Float = when (sound) {
     Sound.Fire -> 0.75f * abs(wave(x, 5f, t, 1.4f)) * (0.5f + 0.5f * wave(x, 2.1f, t, 0.9f, 1f)).coerceAtLeast(0f)
     // Little rounded bumps rising.
     Sound.Bubbles -> 0.4f * bubbles(x, t)
+    // A dense, fine churn over a slow surge.
+    Sound.Waterfall -> 0.35f * wave(x, 0.7f, t, 0.4f) + 0.2f * wave(x, 17f, t, 4f) + 0.15f * wave(x, 23f, t, 5.5f, 1.3f)
+    // Nearly level, with one long, slow roll passing.
+    Sound.Thunder -> 0.1f * wave(x, 6f, t, 1.2f) + 0.75f * exp(-((x - ((0.05f * t) % 1.4f - 0.2f)).let { it * it }) / 0.03f).toFloat()
+    // Level, with a few small rings fading along it.
+    Sound.Chimes -> 0.6f * spikes(x, t, 5, 0.5f, width = 0.0015f) * sin(2f * PI.toFloat() * 40f * x)
+    // A low, even ripple that never changes.
+    Sound.Fan -> 0.12f * wave(x, 12f, t, 3f)
     else -> 0f
 }
 

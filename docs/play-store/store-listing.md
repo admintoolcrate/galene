@@ -18,8 +18,11 @@ sleep", "treats tinnitus", "clinically"). Say what the app does.
 > **Five colours of noise**\
 Brown is a deep rumble, pink is steady rain, white is an even hiss. Blue and violet are brighter.
 >
-> **Eight sounds of nature**\
-The sea, rain, wind and bubbles, made live: waves that build and break, drops, gusts. Plus four recordings, a brook, birds at dawn, crickets at night and a wood fire, joined so you can't hear the turn.
+> **Eleven more sounds**\
+Water, weather, outdoors and indoors: the sea, rain, a waterfall, wind, distant thunder, wind chimes, a fan and bubbles, made live. Plus four recordings, a brook, birds at dawn, crickets at night and a wood fire, joined so you can't hear the turn.
+>
+> **Mix your own**\
+Up to four sounds at once, each at its own level. Save a mix as a preset.
 >
 > **No jumps**\
 Every sound is set to the same loudness, and each fades into the next.

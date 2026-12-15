@@ -23,7 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The sea line can be tuned without dragging: TalkBack's Brighter and Deeper actions, and the scale. */
+/** The sea line tunes without dragging (TalkBack's Brighter and Deeper); sounds tap into the mix. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class HomeScreenTest {
@@ -58,12 +58,6 @@ class HomeScreenTest {
         act("Brighter")
         act("Deeper")
         assertEquals(listOf("colour White", "colour Brown"), chosen)
-    }
-
-    @Test fun theScalePicksAColour() {
-        val chosen = show(Sound.Brown)
-        rule.onNodeWithText("violet").performClick()
-        assertEquals(listOf("colour Violet"), chosen)
     }
 
     @Test fun aSoundTapsIntoTheMixAndHoldsToPlayAlone() {

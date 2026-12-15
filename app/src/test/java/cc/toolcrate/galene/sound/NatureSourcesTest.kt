@@ -106,8 +106,8 @@ class NatureSourcesTest {
 
     @Test fun nextAndPreviousStayInTheCategory() {
         assertEquals(Sound.Rain, Sound.Sea.next())
-        assertEquals(Sound.Sea, Sound.Bubbles.next())
-        assertEquals(Sound.Bubbles, Sound.Sea.previous())
+        assertEquals(Sound.Sea, Sound.Fan.next())
+        assertEquals(Sound.Fan, Sound.Sea.previous())
         assertEquals(Sound.Fire, Sound.Crickets.next())
         assertEquals(Sound.White, Sound.Violet.next())
         assertEquals(Sound.Bubbles, Sound.fromKey("stream")) // its name before 0.3

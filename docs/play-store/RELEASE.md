@@ -91,6 +91,13 @@ These can't be done in CI:
   Accessibility) it is drawn still. Drag it up and down: one colour per small step, the name
   and scale follow, and while paused it doesn't start playing. With TalkBack, the line offers
   Brighter and Deeper. With a timer on, it sinks slowly as the time runs out.
+- Mixing: while playing, tap Rain into brown noise, then Fire: each fades in, and the whole stays
+  as loud as one sound. Move a level slider: it glides, no steps or clicks. Take sounds out: they
+  fade. Hold a sound: it plays alone. Try four at once on a slow phone: no crackle or stutter.
+- Save a mix as a preset, close the app, open it: the mix and the preset are there. Next and
+  previous in the notification go through the presets. Delete one.
+- The new sounds, a few minutes each on headphones: thunder never startles (rolls swell in, no
+  crack), wind chimes ring softly with no clicks, the fan is steady, the waterfall isn't hissy.
 - Switch sounds while playing, within and across Noise and Nature: one fades into the next, at
   the same loudness.
 - Listen to each nature sound for a few minutes, on headphones and on the speaker: nothing

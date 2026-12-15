@@ -141,6 +141,59 @@ fun SoundIcon(sound: Sound, color: Color, modifier: Modifier = Modifier) {
                     cubicTo(0.63f * w, 0.72f * h, 0.63f * w, 0.9f * h, 0.5f * w, 0.92f * h)
                 }
             }
+            Sound.Waterfall -> {
+                // Water over a ledge, falling, and the pool at the foot.
+                path {
+                    moveTo(0.06f * w, 0.14f * h); lineTo(0.4f * w, 0.14f * h)
+                    cubicTo(0.5f * w, 0.14f * h, 0.52f * w, 0.24f * h, 0.52f * w, 0.34f * h)
+                }
+                for (x in listOf(0.46f, 0.58f, 0.7f)) line(color, x * w, 0.4f * h, x * w, 0.7f * h)
+                path {
+                    moveTo(0.2f * w, 0.84f * h)
+                    cubicTo(0.36f * w, 0.76f * h, 0.46f * w, 0.92f * h, 0.6f * w, 0.84f * h)
+                    cubicTo(0.74f * w, 0.76f * h, 0.84f * w, 0.92f * h, 0.96f * w, 0.84f * h)
+                }
+            }
+            Sound.Thunder -> {
+                // A cloud with a bolt under it.
+                path {
+                    moveTo(0.22f * w, 0.46f * h)
+                    cubicTo(0.06f * w, 0.46f * h, 0.06f * w, 0.22f * h, 0.24f * w, 0.22f * h)
+                    cubicTo(0.28f * w, 0.04f * h, 0.56f * w, 0.02f * h, 0.62f * w, 0.18f * h)
+                    cubicTo(0.84f * w, 0.14f * h, 0.94f * w, 0.46f * h, 0.74f * w, 0.46f * h)
+                    close()
+                }
+                path {
+                    moveTo(0.52f * w, 0.54f * h); lineTo(0.4f * w, 0.74f * h); lineTo(0.54f * w, 0.74f * h); lineTo(0.44f * w, 0.96f * h)
+                }
+            }
+            Sound.Chimes -> {
+                // A bar, with tubes of different lengths hanging from it.
+                line(color, 0.14f * w, 0.1f * h, 0.86f * w, 0.1f * h)
+                for ((x, len) in listOf(0.24f to 0.5f, 0.42f to 0.72f, 0.6f to 0.6f, 0.78f to 0.42f)) {
+                    line(color, x * w, 0.1f * h, x * w, 0.2f * h)
+                    drawRoundRect(
+                        color, Offset((x - 0.04f) * w, 0.22f * h), androidx.compose.ui.geometry.Size(0.08f * w, len * h),
+                        androidx.compose.ui.geometry.CornerRadius(0.04f * w), style = stroke,
+                    )
+                }
+            }
+            Sound.Fan -> {
+                // Three blades round a hub, in a ring.
+                drawCircle(color, 0.44f * w, Offset(0.5f * w, 0.5f * h), style = stroke)
+                drawCircle(color, 0.06f * w, Offset(0.5f * w, 0.5f * h), style = stroke)
+                for (k in 0 until 3) {
+                    val a = (k * 120f - 90f) * (Math.PI.toFloat() / 180f)
+                    val b = a + 0.9f
+                    path {
+                        moveTo(0.5f * w + 0.08f * w * kotlin.math.cos(a), 0.5f * h + 0.08f * h * kotlin.math.sin(a))
+                        quadraticTo(
+                            0.5f * w + 0.36f * w * kotlin.math.cos(a), 0.5f * h + 0.36f * h * kotlin.math.sin(a),
+                            0.5f * w + 0.3f * w * kotlin.math.cos(b), 0.5f * h + 0.3f * h * kotlin.math.sin(b),
+                        )
+                    }
+                }
+            }
             Sound.Bubbles -> for ((x, y, r) in listOf(Triple(0.34f, 0.7f, 0.18f), Triple(0.66f, 0.46f, 0.13f), Triple(0.42f, 0.24f, 0.09f), Triple(0.74f, 0.14f, 0.05f))) {
                 drawCircle(color, r * w, Offset(x * w, y * h), style = stroke)
             }

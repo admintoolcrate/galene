@@ -2,8 +2,13 @@ package cc.toolcrate.galene.sound
 
 import kotlin.random.Random
 
-/** The two kinds of sound, shown as the two tabs on the home screen. */
+/** The two kinds of sound: filtered noise, and everything else (nature and the like). */
 enum class Category(val label: String) { Noise("Noise"), Nature("Nature") }
+
+/** How the list of sounds is grouped on the home page, in this order. */
+enum class Group(val label: String) {
+    Noise("Noise"), Water("Water"), Weather("Weather"), Outdoors("Outdoors"), Indoors("Indoors"),
+}
 
 /**
  * Every sound Galene can play, in the order they're offered. Previous and next (in the
@@ -24,6 +29,8 @@ enum class Sound(
     val category: Category,
     val slopeDbPerOctave: Int? = null,
     val recording: Recording? = null,
+    /** Where it's listed: noise colours under Noise; nature sounds by what they are. */
+    val group: Group = Group.Noise,
 ) {
     White("white", "White noise", "Even at every pitch. A steady hiss, like static.", Category.Noise, 0),
     Pink("pink", "Pink noise", "Softer at the top. Like steady rain or wind.", Category.Noise, -3),
@@ -31,26 +38,30 @@ enum class Sound(
     Blue("blue", "Blue noise", "Brighter as it rises. An airy hiss.", Category.Noise, 3),
     Violet("violet", "Violet noise", "The brightest. A fine, sharp hiss.", Category.Noise, 6),
 
-    Sea("sea", "Sea", "Slow waves on a shore, never twice the same.", Category.Nature),
-    Rain("rain", "Rain", "Steady rain, close by.", Category.Nature),
-    Wind("wind", "Wind", "Wind that rises and falls.", Category.Nature),
+    Sea("sea", "Sea", "Slow waves on a shore, never twice the same.", Category.Nature, group = Group.Water),
+    Rain("rain", "Rain", "Steady rain, close by.", Category.Nature, group = Group.Water),
+    Wind("wind", "Wind", "Wind that rises and falls.", Category.Nature, group = Group.Weather),
     Brook(
         "brook", "Brook", "A small stream running over stones.", Category.Nature,
-        recording = Recording("brook.ogg", "Murmuring Stream", "borralbi", "https://freesound.org/s/337614/"),
+        recording = Recording("brook.ogg", "Murmuring Stream", "borralbi", "https://freesound.org/s/337614/"), group = Group.Water,
     ),
     Birds(
         "birds", "Birds", "Birdsong at dawn, near and far.", Category.Nature,
-        recording = Recording("birds.ogg", "Dawn Chorus Birdsong", "squashy555", "https://freesound.org/s/573080/"),
+        recording = Recording("birds.ogg", "Dawn Chorus Birdsong", "squashy555", "https://freesound.org/s/573080/"), group = Group.Outdoors,
     ),
     Crickets(
         "crickets", "Crickets", "Crickets on a warm night.", Category.Nature,
-        recording = Recording("crickets.ogg", "Crickets At Night", "Defelozedd94", "https://freesound.org/s/522299/"),
+        recording = Recording("crickets.ogg", "Crickets At Night", "Defelozedd94", "https://freesound.org/s/522299/"), group = Group.Outdoors,
     ),
     Fire(
         "fire", "Fire", "A wood fire crackling in the hearth.", Category.Nature,
-        recording = Recording("fire.ogg", "fireplace", "martats", "https://freesound.org/s/138018/"),
+        recording = Recording("fire.ogg", "fireplace", "martats", "https://freesound.org/s/138018/"), group = Group.Indoors,
     ),
-    Bubbles("bubbles", "Bubbles", "Small bubbles rising through water.", Category.Nature);
+    Bubbles("bubbles", "Bubbles", "Small bubbles rising through water.", Category.Nature, group = Group.Water),
+    Waterfall("waterfall", "Waterfall", "A deep roar of falling water, and its spray.", Category.Nature, group = Group.Water),
+    Thunder("thunder", "Thunder", "A storm far off: slow rolls over steady rain.", Category.Nature, group = Group.Weather),
+    Chimes("chimes", "Wind chimes", "Soft metal chimes in a light breeze.", Category.Nature, group = Group.Outdoors),
+    Fan("fan", "Fan", "A steady fan: a rush of air and a soft whir.", Category.Nature, group = Group.Indoors);
 
     private val siblings: List<Sound> get() = entries.filter { it.category == category }
 

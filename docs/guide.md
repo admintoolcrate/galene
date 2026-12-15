@@ -6,8 +6,8 @@ description: How to use Galene, the free noise machine for Android. Choosing a s
 
 # The Galene guide
 
-Everything Galene does, page by page. Galene is small: one sound at a time, a volume, a sleep
-timer, and a few settings. If something here doesn't match what you see, please
+Everything Galene does, page by page. Galene is small: a sound or a mix of up to four, a
+volume, a sleep timer, and a few settings. If something here doesn't match what you see, please
 [tell us](mailto:admin.toolcrate@gmail.com).
 
 ## Opening Galene
@@ -21,25 +21,29 @@ can turn it off in **Settings → Appearance → Cover on opening**.
 
 Everything you need to play is on the first page, from the top:
 
-- **The header**: Galene's name, what it's doing (ready, playing, paused, fading out) and the
-  gear for Settings.
-- **The sound's name**, large: Brown, Sea, Fire.
-- **The sea line.** A line across the page, drawn from the sound: brown rolls slowly, white
-  shivers, violet is all fine ripples, the sea swells, rain is pocked with drops, a fire
-  flickers. It moves only while something plays, and stays still if your phone's animations are
+- **The header**: Galene's name; what it's doing (ready, playing, paused, fading out), or with
+  the sleep timer on, the time left ("28:14 left"); and the gear for Settings.
+- **What's playing**, large: a sound's name (Brown, Sea), the sounds of a mix (Brown + Rain), or
+  the name of a preset.
+- **The sea line.** A line across the page, drawn from what's playing: brown rolls slowly, white
+  shivers, the sea swells, rain is pocked with drops, a fire flickers, and a mix draws a bit of
+  each. It moves only while something plays, and stays still if your phone's animations are
   off. With the sleep timer on, it sinks slowly as the time runs out, and the sound fades with
   it.
-- **Tune with the line.** Hold the line and drag up for a brighter colour, down for a deeper one:
-  violet, blue, white, pink, brown. The name and the scale under the line follow. With TalkBack,
-  the line has two actions, Brighter and Deeper.
-- **The colour scale**: violet blue white pink brown, the one playing in your accent colour.
-  Tap a colour to choose it.
-- **The sleep timer**, when it's on, as a row of small ticks that empty as it runs, and the time
-  left.
+- **Tune with the line.** Hold the line and drag up for a brighter colour of noise, down for a
+  deeper one: violet, blue, white, pink, brown. It changes the colour in your mix and leaves the
+  other sounds as they are; with no colour in the mix, it adds one. With TalkBack, the line has
+  two actions, Brighter and Deeper.
 - **Play** or **Pause**, and beside it a small square, **Stop**, while there's a sound.
-- **Nature**: the sounds of nature, as plain names. Tap one to choose it; to go back to a
-  colour of noise, tap it on the scale or drag the line. If something is playing, the old sound
-  fades into the new one at the same loudness, and the line takes the new sound's shape.
+- **In the mix**: each sound playing, with its icon, its name and a slider for its level. The
+  cross takes a sound out (the last one stays: something always plays).
+- **Save as preset** keeps the mix under a name you choose. Once it's saved, the button says so.
+- **Presets**, once you've saved some: tap one to play it, the bin deletes it. The one playing has
+  a tick.
+- **The sounds**, in five groups (Noise, Water, Weather, Outdoors, Indoors), each with its icon.
+  **Tap** a sound to add it to the mix, tap again to take it out. **Touch and hold** a sound to
+  play it alone. Up to four play at once. If something is playing, a new sound fades in and an
+  old one fades out, and the mix stays as loud as one sound would be.
 - **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
   if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
   the phone's volume buttons set the media volume, even before you press Play.
@@ -57,17 +61,21 @@ Everything you need to play is on the first page, from the top:
 | Blue noise | Brighter as it rises, 3 dB an octave. An airy hiss. |
 | Violet noise | The brightest, rising 6 dB an octave. A fine, sharp hiss. |
 
-On the first page the colours run in a line from the brightest to the deepest: violet, blue,
-white, pink, brown.
+Each colour's icon is a wave: slow and wide for brown, finer step by step to violet.
 
-### Nature
+### Water, Weather, Outdoors and Indoors
 
-- **Sea, rain, wind and bubbles** are made on your phone as they play, from random numbers
-  shaped into waves, drops, gusts and bubbles. They never loop.
-- **Brook, birds, crickets and fire** are recordings given to the public domain (CC0) on
-  Freesound, carried inside the app and joined end to start so you can't hear where they
-  repeat. The first time you play one it can take a second to start while it's unpacked.
-  The people who recorded them are named under **Settings → About Galene**.
+- **Water:** the sea, rain, a brook, bubbles and a waterfall.
+- **Weather:** wind, and thunder: a storm far off, whose rolls swell in slowly and never crack.
+- **Outdoors:** birds at dawn, crickets at night, and wind chimes in a light breeze.
+- **Indoors:** a wood fire and a fan.
+
+All of these but four are made on your phone as they play, from random numbers shaped into
+waves, drops, gusts, rolls of thunder and ringing tubes. They never loop. **Brook, birds,
+crickets and fire** are recordings given to the public domain (CC0) on Freesound, carried inside
+the app and joined end to start so you can't hear where they repeat. The first time you play one
+it can take a second to start while it's unpacked. The people who recorded them are named under
+**Settings → About Galene**.
 
 Every sound is set to the same loudness, so switching never jumps.
 
@@ -85,8 +93,8 @@ Galene plays as media, like music, so it keeps going with the screen locked or a
 
 - **The notification and the lock screen** have Previous, Play or Pause, Next and Stop, and
   with the sleep timer on, the minutes left.
-  Previous and Next move through the sounds in the same group as the one playing (the noise
-  colours, or nature). Swiping the
+  Previous and Next move through your presets; with none saved, through the sounds like the
+  one playing (the colours of noise, or the rest). Swiping the
   notification away while paused stops Galene.
 - **Headphone and car buttons** work as they do for music.
 - **Headphones out:** Galene pauses, so it never suddenly plays from the speaker.
@@ -136,7 +144,7 @@ and who recorded the nature sounds. The version number is below it.
 
 ## What Galene keeps
 
-Only your last sound, volume and timer, and the three Appearance settings, on your phone. No
+Only your last mix, volume and timer, your presets, and the Appearance settings, on your phone. No
 history, no sound recorded, nothing sent anywhere. Uninstalling removes it all; see
 [delete your data]({{ '/delete-data/' | relative_url }}).
 
