@@ -19,18 +19,31 @@ can turn it off in **Settings → Appearance → Cover on opening**.
 
 ## The home page
 
-Everything you need to play is on the first page.
+Everything you need to play is on the first page, from the top:
 
-- **At the top**, the playing sound in large type, what it's doing (Ready, Playing, Paused,
-  Fading out or Stops in …), and the **Play** or **Pause** button with **Stop** beside it.
-- **Noise** and **Nature**, at the top of the list, switch between the two lists of sounds.
-- **The list of sounds.** Tap one to choose it. If something is playing, the old sound fades
-  into the new one at the same loudness.
+- **The header**: Galene's name, what it's doing (ready, playing, paused, fading out) and the
+  gear for Settings.
+- **The sound's name**, large: Brown, Sea, Fire.
+- **The sea line.** A line across the page, drawn from the sound: brown rolls slowly, white
+  shivers, violet is all fine ripples, the sea swells, rain is pocked with drops, a fire
+  flickers. It moves only while something plays, and stays still if your phone's animations are
+  off. With the sleep timer on, it sinks towards a dashed line at the bottom as the time runs
+  out, and the sound fades with it.
+- **Tune with the line.** Hold the line and drag up for a brighter colour, down for a deeper one:
+  violet, blue, white, pink, brown. The name and the scale under the line follow. With TalkBack,
+  the line has two actions, Brighter and Deeper.
+- **The colour scale**: violet blue white pink brown, the one playing in your accent colour.
+  Tap a colour to choose it.
+- **The sleep timer**, when it's on, as a row of small ticks that empty as it runs, and the time
+  left.
+- **Sounds** takes you down to the list; **Play** or **Pause** beside it; **Stop** under them.
+- **The list of sounds**: the five colours of noise, then the sounds of nature, as plain names.
+  Tap one to choose it. If something is playing, the old sound fades into the new one at the
+  same loudness, and the line takes the new sound's shape.
 - **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
   if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
   the phone's volume buttons set the media volume, even before you press Play.
 - **Sleep timer**: Off, 15, 30, 45, 60 or 90 minutes.
-- **The gear at the top right** opens Settings.
 
 ## The sounds
 
@@ -44,8 +57,8 @@ Everything you need to play is on the first page.
 | Blue noise | Brighter as it rises, 3 dB an octave. An airy hiss. |
 | Violet noise | The brightest, rising 6 dB an octave. A fine, sharp hiss. |
 
-The little line beside each colour shows which way it leans: flat for white, falling for pink
-and brown, rising for blue and violet.
+On the first page the colours run in a line from the brightest to the deepest: violet, blue,
+white, pink, brown.
 
 ### Nature
 
@@ -72,7 +85,8 @@ Galene plays as media, like music, so it keeps going with the screen locked or a
 
 - **The notification and the lock screen** have Previous, Play or Pause, Next and Stop, and
   with the sleep timer on, the minutes left.
-  Previous and Next move through the sounds of the list you're in (Noise or Nature). Swiping the
+  Previous and Next move through the sounds in the same group as the one playing (the noise
+  colours, or nature). Swiping the
   notification away while paused stops Galene.
 - **Headphone and car buttons** work as they do for music.
 - **Headphones out:** Galene pauses, so it never suddenly plays from the speaker.

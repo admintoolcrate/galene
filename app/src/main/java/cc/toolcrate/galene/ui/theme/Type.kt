@@ -25,6 +25,7 @@ private fun variable(res: Int, weight: FontWeight) = Font(
 )
 
 val Geist = FontFamily(
+    variable(R.font.geist, FontWeight.ExtraLight),
     variable(R.font.geist, FontWeight.Light),
     variable(R.font.geist, FontWeight.Normal),
     variable(R.font.geist, FontWeight.Medium),
@@ -67,8 +68,8 @@ val GaleneTypography = Typography(
 object GaleneType {
     /** A screen's title. */
     val screenTitle = GaleneTypography.displaySmall
-    /** The sound that's on, large, at the top of the home screen. */
-    val nowPlaying = geist(36, 40, FontWeight.SemiBold, -0.035)
+    /** Home's sound name: Geist 200 at 88 sp, the lightest weight in the family (the sea line). */
+    val soundName = geist(88, 92, FontWeight.ExtraLight, -0.04)
     /** A calm line to read. */
     val passage = geist(20, 28, FontWeight.Light, -0.01)
     /** A button's label. */
