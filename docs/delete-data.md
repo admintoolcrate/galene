@@ -5,7 +5,7 @@ permalink: /delete-data/
 
 # Delete your data: Galene
 
-**Galene – Calm Noise**, by ToolCrate, has no accounts, no servers and no internet access.
+**Galene – White Noise & Nature**, by ToolCrate, has no accounts, no servers and no internet access.
 Everything it keeps stays on your phone. We (the developer) never receive any of it, so there is
 nothing for us to delete and no request you need to send.
 

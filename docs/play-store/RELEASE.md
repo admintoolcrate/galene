@@ -11,7 +11,7 @@ Galene runs on real phones, so use it for the on-device checks at the end.
 ## 1. Create the app (you)
 
 In [Play Console](https://play.google.com/console) (the ToolCrate account): **Create app** →
-name *Galene – Calm Noise*, **App**, **Free**. The package name `cc.toolcrate.galene` is fixed
+name *Galene – White Noise & Nature*, **App**, **Free**. The package name `cc.toolcrate.galene` is fixed
 forever once the first bundle is uploaded.
 
 ## 2. Upload key (you, once)
