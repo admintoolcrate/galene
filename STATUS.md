@@ -112,7 +112,7 @@ toolcrate-family. Work since then is non-visual:
 
 ## Sea-line rollout (Galene #16–#18)
 
-- The family opening and Tide default landed in #18. The site uses the synced Web Audio
+- The family opening landed in #18, with Tide as the default; Galene now starts in Mono. The site uses the synced Web Audio
   player. Only Listen starts a preview. Saved accents, including Mono, still win on Android.
 - Android's home now has the sea line (`ui/home/HorizonShape`, drawn in `HomeScreen`): it follows
   the chosen sound, is drawn still with animations off, tunes by drag, by the scale or by
@@ -123,8 +123,9 @@ toolcrate-family. Work since then is non-visual:
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics** — the seven Tide slides now match the website carousel. The last
-   slide shows Appearance with Tide selected. The shared icon and feature graphic are unchanged.
+2. **Store graphics** — the seven slides, now in Mono, match the website carousel. Galene
+   starts in Mono: the owner found Tide too blue. `docs/family-look.md` still lists Tide as
+   Galene's accent; change that in toolcrate-family. The shared icon and feature graphic are unchanged.
 3. **Fire loudness: done, the owner chose the matched fire over the original.** The old fire was
    -20.8 LUFS, the other recordings about -12.3, with crackles already peaking at 0.94, so it
    could only get louder by turning the crackles down. `prepare_recordings.py` now raises it to

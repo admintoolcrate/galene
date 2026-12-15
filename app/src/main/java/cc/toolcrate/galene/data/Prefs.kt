@@ -48,12 +48,15 @@ enum class ThemeChoice(val key: String) {
     }
 }
 
-/** The accent theme (docs/family-look.md, "Accent themes"): Tide until chosen. */
+/**
+ * The accent theme (docs/family-look.md, "Accent themes"): Mono until chosen. The family's Tide
+ * was Galene's first default; the owner found it too blue, so Galene starts in plain ink.
+ */
 enum class AccentChoice(val key: String) {
     Mono("mono"), Slate("slate"), Sage("sage"), Dusk("dusk"), Tide("tide");
 
     companion object {
-        val Default = Tide
+        val Default = Mono
         fun fromKey(key: String?): AccentChoice = entries.firstOrNull { it.key == key } ?: Default
     }
 }

@@ -61,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -303,6 +304,7 @@ private fun ColourScale(selected: Sound, onSelect: (Sound) -> Unit) {
         Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        val mark = MaterialTheme.colorScheme.primary
         Sound.Scale.forEach { c ->
             val on = c == selected
             Box(
@@ -318,7 +320,16 @@ private fun ColourScale(selected: Sound, onSelect: (Sound) -> Unit) {
                     style = GaleneType.meta.copy(fontSize = 14.sp, lineHeight = 18.sp),
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        // The chosen one is underlined with a short stroke, like the line above, so
+                        // it doesn't rest on colour alone (in Mono, the accent is plain ink).
+                        .drawBehind {
+                            if (on) {
+                                val y = size.height + 4.dp.toPx()
+                                drawLine(mark, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), StrokeCap.Round)
+                            }
+                        },
                     color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

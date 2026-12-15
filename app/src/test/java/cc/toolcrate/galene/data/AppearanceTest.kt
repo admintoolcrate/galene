@@ -31,10 +31,10 @@ class AppearanceTest {
         assertEquals(0, NoiseWidget.alphaFor(100))
     }
 
-    @Test fun accentDefaultsToTideAndRespectsSavedChoices() {
-        assertEquals(AccentChoice.Tide, Appearance().accent)
-        assertEquals(AccentChoice.Tide, AccentChoice.fromKey(null))
-        assertEquals(AccentChoice.Tide, AccentChoice.fromKey("gold"))
+    @Test fun accentDefaultsToMonoAndRespectsSavedChoices() {
+        assertEquals(AccentChoice.Mono, Appearance().accent)
+        assertEquals(AccentChoice.Mono, AccentChoice.fromKey(null))
+        assertEquals(AccentChoice.Mono, AccentChoice.fromKey("gold"))
         AccentChoice.entries.forEach { assertEquals(it, AccentChoice.fromKey(it.key)) }
     }
 
