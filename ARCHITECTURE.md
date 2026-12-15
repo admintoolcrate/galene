@@ -49,7 +49,7 @@ No Android imports, so every part is unit-tested on the JVM.
 |---|---|
 | `Playback.kt` | The controller: `play`, `pause`, `stop`, `toggle`, `selectSound`, `setVolume`, `setTimer`; the sleep timer tick; audio focus (pause on loss, resume after a transient loss; Play during a call asks again instead of playing over it); saving to `Prefs`. `whenLoaded` runs a command only after the last sound has been read, so a press from the widget after the app was killed plays the last sound, not the default. |
 | `NoiseEngine.kt` | One stereo 48 kHz `AudioTrack` and one thread, only while sounding. If Android refuses a track, `start` returns false and `Playback` stays as it was; if the track dies mid-play (the audio system restarted), a new one is opened. At the end of a fade it queues a buffer of silence before letting go, so the fade's tail is never cut. |
-| `AssetClips.kt` | Decodes the bundled `.ogg` recordings with MediaCodec in the background and keeps the last two. |
+| `AssetClips.kt` | Decodes the bundled `.ogg` recordings with MediaCodec in the background and keeps the last two. A decode that fails isn't kept, so choosing the sound again tries again. |
 | `PlaybackService.kt` | The `mediaPlayback` foreground service: media session, notification (Previous, Play/Pause, Next, Stop), wake lock while playing, headphones-out. Lives only while playing or paused (a command still waiting for the saved sound keeps it). The notification shows the timer in whole minutes and is redrawn only when what it shows changes, so about once a minute with the screen off. Commands arrive as intents (`ACTION_PLAY`, `ACTION_PAUSE`, `ACTION_TOGGLE`, `ACTION_STOP`, `ACTION_NEXT`, `ACTION_PREVIOUS`). |
 
 ### `data/Prefs.kt`: what's stored
@@ -132,6 +132,9 @@ foreground service from the background). The rest of the widget opens `MainActiv
 | `MixerTest`, `SleepTimerTest` | fades and the timer |
 | `PlaybackTest` (Robolectric) | the controller with a fake output |
 | `AppearanceTest` | theme choice, transparency steps, widget alpha |
+| `SoundTest` | previous and next stay in their category, saved keys, old and unknown keys |
+| `NoiseWidgetTest` (Robolectric) | the widget's words and TalkBack label in each state, theme colours, when it redraws |
+| `FormatTest` | timer durations and minutes left |
 | `PrefsTest` | settings and appearance round trip; a damaged or unreadable file gives the defaults |
 | `PrivacyTest` | no network code |
 | `screenshots/` (only with `-Pscreenshots=true`) | draws every screen and the widget to `app/build/screenshots`, store slides to `app/build/store-screenshots`, and 30 s of each synthesized sound |
