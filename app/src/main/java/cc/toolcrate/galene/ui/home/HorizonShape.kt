@@ -25,10 +25,10 @@ fun horizonAt(sound: Sound, x: Float, t: Float): Float = when {
 }
 
 /** [n] heights across the screen, each in -1..1. */
-fun horizon(sound: Sound, t: Float, n: Int = 160): FloatArray =
+fun horizon(sound: Sound, t: Float, n: Int = 240): FloatArray =
     FloatArray(n) { horizonAt(sound, it / (n - 1f), t) }
 
-private const val PARTS = 48
+private const val PARTS = 24
 
 /**
  * Fixed, unrelated starting phases, so the line looks random but is the same every time. Not a
@@ -58,14 +58,14 @@ private fun wave(x: Float, cycles: Float, t: Float, speed: Float, offset: Float 
 private fun natureLine(sound: Sound, x: Float, t: Float): Float = when (sound) {
     // Long swells that build and break.
     Sound.Sea -> 0.7f * wave(x, 1.6f, t, 0.5f) + 0.25f * wave(x, 3.3f, t, 0.8f, 1f)
-    // A level line, pocked by small drops.
-    Sound.Rain -> 0.35f * spikes(x, t, 40, 1.6f)
+    // A level line, pocked by small drops (narrow, or they run together into a flat line).
+    Sound.Rain -> -0.6f * spikes(x, t, 28, 1.6f, width = 0.00012f)
     // Slow rises and falls, gusting.
     Sound.Wind -> 0.6f * wave(x, 0.8f, t, 0.3f) * (0.6f + 0.4f * wave(x, 0.3f, t, 0.15f))
     // Small, close ripples running along.
     Sound.Brook -> 0.3f * wave(x, 9f, t, 2.2f) + 0.2f * wave(x, 13f, t, 3f, 2f)
     // Level, with a few short calls rising from it.
-    Sound.Birds -> 0.8f * spikes(x, t, 7, 0.9f, width = 0.008f)
+    Sound.Birds -> 0.8f * spikes(x, t, 7, 0.9f, width = 0.0008f)
     // A steady, even pulse.
     Sound.Crickets -> 0.25f * sin(2f * PI.toFloat() * 30f * x - 6f * t).let { it * it * it }
     // Flickering tongues, upward only.
@@ -76,7 +76,7 @@ private fun natureLine(sound: Sound, x: Float, t: Float): Float = when (sound) {
 }
 
 /** Narrow bumps at [count] places that drift along: drops or calls. */
-private fun spikes(x: Float, t: Float, count: Int, speed: Float, width: Float = 0.004f): Float {
+private fun spikes(x: Float, t: Float, count: Int, speed: Float, width: Float): Float {
     var y = 0f
     for (i in 0 until count) {
         val at = ((phase[i % PARTS] / (2f * PI.toFloat())) + i.toFloat() / count + speed * t * 0.01f * (1 + i % 3)) % 1f

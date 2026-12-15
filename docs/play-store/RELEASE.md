@@ -90,7 +90,7 @@ These can't be done in CI:
 - The sea line: it moves while playing and stops when paused; with animations off (Settings →
   Accessibility) it is drawn still. Drag it up and down: one colour per small step, the name
   and scale follow, and while paused it doesn't start playing. With TalkBack, the line offers
-  Brighter and Deeper. With a timer on, it sinks slowly towards the dashed floor.
+  Brighter and Deeper. With a timer on, it sinks slowly as the time runs out.
 - Switch sounds while playing, within and across Noise and Nature: one fades into the next, at
   the same loudness.
 - Listen to each nature sound for a few minutes, on headphones and on the speaker: nothing

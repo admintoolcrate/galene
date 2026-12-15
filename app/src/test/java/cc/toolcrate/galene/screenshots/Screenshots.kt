@@ -141,16 +141,12 @@ class StoreScreenshots {
 
     // Dark first (docs/family-look.md, "Dark first").
     @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(playing, HomeActions()) }) }
-    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(sound = Sound.Pink), HomeActions()) }, before = {
-        rule.onNodeWithText("Violet noise").performScrollTo()
-    })
-    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) }, before = {
-        rule.onNodeWithText("Fire").performScrollTo()
-    })
+    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(sound = Sound.Pink), HomeActions()) })
+    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) })
     @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }, before = {
         rule.onNodeWithText("No ads, no accounts. Everything stays on your phone.").performScrollTo()
     })
-    @Test fun s5() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "5-night", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) }) }
+    @Test fun s5() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "5-night", { HomeScreen(playing.copy(sound = Sound.Rain), HomeActions()) }) }
     @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
     @Test fun s7() = shoot(rule, dir, "7-settings", {
         SettingsScreen(Appearance(widgetTransparency = 30), playing.copy(sound = Sound.Sea), SettingsActions())
