@@ -3,7 +3,7 @@
 # see "Website" in CLAUDE.md.
 title: Galene
 tagline: Noise that never loops
-accent: tide
+accent: mono
 url: "https://galene.toolcrate.cc"
 description: Noise that never loops.
 repo: "https://github.com/admintoolcrate/galene"

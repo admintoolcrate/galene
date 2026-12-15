@@ -27,8 +27,8 @@ Everything you need to play is on the first page, from the top:
 - **The sea line.** A line across the page, drawn from the sound: brown rolls slowly, white
   shivers, violet is all fine ripples, the sea swells, rain is pocked with drops, a fire
   flickers. It moves only while something plays, and stays still if your phone's animations are
-  off. With the sleep timer on, it sinks towards a dashed line at the bottom as the time runs
-  out, and the sound fades with it.
+  off. With the sleep timer on, it sinks slowly as the time runs out, and the sound fades with
+  it.
 - **Tune with the line.** Hold the line and drag up for a brighter colour, down for a deeper one:
   violet, blue, white, pink, brown. The name and the scale under the line follow. With TalkBack,
   the line has two actions, Brighter and Deeper.
@@ -36,10 +36,10 @@ Everything you need to play is on the first page, from the top:
   Tap a colour to choose it.
 - **The sleep timer**, when it's on, as a row of small ticks that empty as it runs, and the time
   left.
-- **Sounds** takes you down to the list; **Play** or **Pause** beside it; **Stop** under them.
-- **The list of sounds**: the five colours of noise, then the sounds of nature, as plain names.
-  Tap one to choose it. If something is playing, the old sound fades into the new one at the
-  same loudness, and the line takes the new sound's shape.
+- **Play** or **Pause**, and beside it a small square, **Stop**, while there's a sound.
+- **Nature**: the sounds of nature, as plain names. Tap one to choose it; to go back to a
+  colour of noise, tap it on the scale or drag the line. If something is playing, the old sound
+  fades into the new one at the same loudness, and the line takes the new sound's shape.
 - **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
   if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
   the phone's volume buttons set the media volume, even before you press Play.
@@ -117,7 +117,7 @@ Settings are in the same order in every ToolCrate app. Galene has only these:
 - **Theme: Light · Dark.** Until you choose, Galene follows your phone. Dark is true black, so it
   stays dark in a dark room.
 - **Accent: Mono · Slate · Sage · Dusk · Tide.** A quiet colour for the buttons and for what
-  you've chosen, each shown with a small swatch. Tide to begin with. The widget
+  you've chosen, each shown with a small swatch. Mono, plain black and white, to begin with. The widget
   follows it.
 - **Cover on opening.** On or off; on to begin with.
 - **Widget transparency**, from 0 % (the widget's own background) to 100 % (only its words and

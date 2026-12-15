@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,8 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -60,6 +61,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -120,8 +123,6 @@ class HomeActions(
  */
 @Composable
 fun HomeScreen(state: PlayerState, actions: HomeActions) {
-    val sounds = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Column(Modifier.fillMaxSize()) {
         AppHeader(
@@ -133,27 +134,35 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                 Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
             }
         }
+        // The line is a horizon: the page above it, and everything under it on the sea (card colour)
+        // down to the bottom of the page, so the sea has no edge of its own.
         Column(
             Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                Gap(8.dp)
+            Column(
+                Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 20.dp),
+            ) {
                 SoundName(state.sound)
             }
-            Gap(12.dp)
             SeaLine(state, actions.selectSound)
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                Gap(16.dp)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+            ) {
+                Gap(8.dp)
                 ColourScale(state.sound, actions.selectSound)
                 TimerTicks(state)
                 Gap(24.dp)
-                Controls(state, actions, openSounds = { scope.launch { sounds.bringIntoView() } })
+                Controls(state, actions)
 
-                SectionHeading(stringResource(R.string.sounds), Modifier.bringIntoViewRequester(sounds))
+                SectionHeading(stringResource(R.string.nature))
                 SoundList(state.sound, actions.selectSound)
                 SectionHeading(stringResource(R.string.volume))
                 VolumeRow(state.volume, actions)
@@ -207,10 +216,10 @@ private fun SoundName(sound: Sound) {
 /**
  * The horizon, full width: the page above, the card colour below, and between them one 1.5 dp ink
  * line drawn from [PlayerState.sound]. It moves only while playing, and is drawn still when the
- * phone's animations are off. With the sleep timer running it sinks towards a dashed floor.
+ * phone's animations are off. With the sleep timer running it sinks as the time runs out.
  */
 @Composable
-private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 168.dp) {
+private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 84.dp) {
     val reduced = LocalReducedMotion.current
     val playing = state.status == Status.Playing && !state.fadingOut
     var time by remember { mutableFloatStateOf(0f) }
@@ -220,7 +229,7 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 16
         val t0 = withInfiniteAnimationFrameNanos { it }
         while (true) withInfiniteAnimationFrameNanos { time = start + (it - t0) / 1e9f }
     }
-    // How far the line has sunk: 0 at the top, 1 on the floor when the timer runs out.
+    // How far the line has sunk: 0 at the top, 1 at the bottom when the timer runs out.
     val timerOn = state.timerMinutes > 0 && state.status != Status.Stopped
     val sink = if (timerOn) 1f - (state.timerLeftMs / (state.timerMinutes * 60_000f)).coerceIn(0f, 1f) else 0f
 
@@ -236,7 +245,6 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 16
     val described = stringResource(R.string.sea_line, state.sound.label)
     val ink = MaterialTheme.colorScheme.onSurface
     val below = MaterialTheme.colorScheme.surfaceContainerLow
-    val floor = MaterialTheme.colorScheme.outline
     val points = horizon(state.sound, time)
 
     Canvas(
@@ -270,9 +278,9 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 16
     ) {
         val w = size.width
         val h = size.height
-        val amp = 18.dp.toPx()
-        val floorY = h - 14.dp.toPx()
-        val top = h * 0.4f
+        val amp = 14.dp.toPx()
+        val floorY = h - 10.dp.toPx()
+        val top = amp + 12.dp.toPx()
         val base = top + sink * (floorY - amp - top) + follow.value
         val line = Path()
         points.forEachIndexed { i, v ->
@@ -285,12 +293,6 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 16
             lineTo(w, h); lineTo(0f, h); close()
         }
         drawPath(body, below)
-        if (timerOn) {
-            drawLine(
-                floor, Offset(0f, floorY), Offset(w, floorY), 1.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())),
-            )
-        }
         drawPath(line, ink, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
@@ -303,6 +305,7 @@ private fun ColourScale(selected: Sound, onSelect: (Sound) -> Unit) {
         Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        val mark = MaterialTheme.colorScheme.primary
         Sound.Scale.forEach { c ->
             val on = c == selected
             Box(
@@ -315,10 +318,22 @@ private fun ColourScale(selected: Sound, onSelect: (Sound) -> Unit) {
             ) {
                 Text(
                     c.shortName.lowercase(),
-                    style = GaleneType.meta.copy(fontSize = 14.sp, lineHeight = 18.sp),
+                    // Words, so Geist, not mono (mono is for figures and short meta).
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
+                    ),
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        // The chosen one is underlined with a short stroke, like the line above, so
+                        // it doesn't rest on colour alone (in Mono, the accent is plain ink).
+                        .drawBehind {
+                            if (on) {
+                                val y = size.height + 4.dp.toPx()
+                                drawLine(mark, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), StrokeCap.Round)
+                            }
+                        },
                     color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -340,20 +355,11 @@ private fun TimerTicks(state: PlayerState) {
     Text(line.lowercase(), style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Sounds (outlined) and Play or Pause (primary); Stop as a quiet text button while there's a sound. */
+/** Play or Pause (primary), with a small Stop beside it while there's a sound. */
 @Composable
-private fun Controls(state: PlayerState, actions: HomeActions, openSounds: () -> Unit) {
+private fun Controls(state: PlayerState, actions: HomeActions) {
     val playing = state.status == Status.Playing && !state.fadingOut
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(
-            onClick = openSounds,
-            shape = MaterialTheme.shapes.medium,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            modifier = Modifier.heightIn(min = 48.dp).weight(1f),
-        ) {
-            Text(stringResource(R.string.sounds), style = GaleneType.button)
-        }
         Button(
             onClick = actions.toggle,
             shape = MaterialTheme.shapes.medium,
@@ -374,26 +380,28 @@ private fun Controls(state: PlayerState, actions: HomeActions, openSounds: () ->
                 style = GaleneType.button,
             )
         }
-    }
-    if (state.status != Status.Stopped) {
-        TextButton(onClick = actions.stop, modifier = Modifier.heightIn(min = 48.dp).padding(top = 4.dp)) {
-            Text(stringResource(R.string.stop), style = GaleneType.button, color = MaterialTheme.colorScheme.onSurface)
+        if (state.status != Status.Stopped) {
+            // Stop: a small square, the usual sign, beside them rather than on a line of its own.
+            val stop = stringResource(R.string.stop)
+            OutlinedButton(
+                onClick = actions.stop,
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(48.dp).semantics { contentDescription = stop },
+            ) {
+                Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.extraSmall))
+            }
         }
     }
 }
 
-/** Every sound as a plain name on hairlines: the colours, then nature. */
+/** The nature sounds as plain names on hairlines. The colours are chosen on the line and its scale. */
 @Composable
 private fun SoundList(selected: Sound, onSelect: (Sound) -> Unit) {
     Column(Modifier.selectableGroup()) {
-        Category.entries.forEach { category ->
-            Text(
-                stringResource(if (category == Category.Noise) R.string.noise else R.string.nature).lowercase(),
-                style = GaleneType.meta,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-            )
-            Sound.of(category).forEach { c ->
+        run {
+            Sound.of(Category.Nature).forEach { c ->
                 val on = c == selected
                 Row(
                     Modifier
@@ -402,7 +410,7 @@ private fun SoundList(selected: Sound, onSelect: (Sound) -> Unit) {
                         .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(c) }),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(c.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(c.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
@@ -426,9 +434,9 @@ private fun statusLabel(state: PlayerState): String = stringResource(
 @Composable
 private fun timerLine(state: PlayerState): String? = when {
     state.timerMinutes == 0 || state.fadingOut -> null
-    state.status == Status.Stopped -> stringResource(R.string.timer_ready, state.timerMinutes)
-    state.status == Status.Paused -> stringResource(R.string.timer_held, formatDuration(state.timerLeftMs))
-    else -> stringResource(R.string.status_stops_in, formatDuration(state.timerLeftMs))
+    state.status == Status.Stopped -> stringResource(R.string.timer_meta_set, state.timerMinutes)
+    state.status == Status.Paused -> stringResource(R.string.timer_meta_held, formatDuration(state.timerLeftMs))
+    else -> stringResource(R.string.timer_meta_left, formatDuration(state.timerLeftMs))
 }
 
 @Composable

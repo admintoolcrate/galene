@@ -93,8 +93,9 @@ toolcrate-family. Work since then is non-visual:
 - **UI:** the family's new look, "precise and quiet" (merged in galene#11): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
   header row (mark, name, the state in mono, Settings), the sound's name large, the sea line
   drawn from the sound (drag up for brighter, down for deeper; TalkBack actions; still with
-  animations off; sinks to a dashed floor with the timer), the colour scale, the timer as tally
-  ticks, Sounds and Play/Pause, the sound list as plain names, volume and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
+  animations off; sinks as the timer runs; the sea under it runs to the bottom of the page), the
+  colour scale (the only place colours are listed), the timer as tally ticks, Play/Pause with a
+  small Stop, the nature sounds as plain names, volume and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
   Accent Mono · Slate · Sage · Dusk · Tide; Cover on opening, on by default; Widget transparency
   with a preview), a Privacy line and About (opens the About page, version). About has the credits.
 - **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause button; the rest opens
@@ -111,7 +112,7 @@ toolcrate-family. Work since then is non-visual:
 
 ## Sea-line rollout (Galene #16–#18)
 
-- The family opening and Tide default landed in #18. The site uses the synced Web Audio
+- The family opening landed in #18, with Tide as the default; Galene now starts in Mono. The site uses the synced Web Audio
   player. Only Listen starts a preview. Saved accents, including Mono, still win on Android.
 - Android's home now has the sea line (`ui/home/HorizonShape`, drawn in `HomeScreen`): it follows
   the chosen sound, is drawn still with animations off, tunes by drag, by the scale or by
@@ -122,18 +123,18 @@ toolcrate-family. Work since then is non-visual:
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics** — the seven Tide slides now match the website carousel. The last
-   slide shows Appearance with Tide selected. The shared icon and feature graphic are unchanged.
-3. **Fire loudness: the owner is choosing by ear** (leaning towards keeping the original). The bundled fire is -20.8 LUFS, the other
-   recordings about -12.3 (8.5 dB quieter; -7.2 dB by RMS), with crackles already peaking at
-   0.94, so it can only get louder by turning the crackles down. `tools/fire_candidates.py OUT`
-   makes two candidates without touching the bundled file:
+2. **Store graphics** — the seven slides, now in Mono, match the website carousel. Galene
+   starts in Mono: the owner found Tide too blue. `docs/family-look.md` still lists Tide as
+   Galene's accent; change that in toolcrate-family. The shared icon and feature graphic are unchanged.
+3. **Fire loudness: done, the owner chose the matched fire over the original.** The old fire was
+   -20.8 LUFS, the other recordings about -12.3, with crackles already peaking at 0.94, so it
+   could only get louder by turning the crackles down. `prepare_recordings.py` now raises it to
+   -12.3 LUFS with a fast limiter (the bundled file measures -12.5). Still to do: listen on a
+   phone. `tools/fire_candidates.py OUT` remakes the candidates that were compared:
    - `fire-matched.ogg`: -12.4 LUFS; crest factor 23.7 → 14.2 dB, and less top end (energy above
      6 kHz 18 % → 8 %): the crackles are softer and duller.
    - `fire-halfway.ogg`: -16.6 LUFS; crest 19.0 dB, above 6 kHz 12 %.
-   When the owner picks one, copy it over `app/src/main/assets/sounds/fire.ogg`, put the LUFS
-   step into `prepare_recordings.py` (so a rebuild gives the same file), and play it on a phone.
-   If neither is right, try a denser recording. The candidates already measured, cleanest first:
+   If the matched fire sounds too dull on a phone, try a denser recording. The candidates already measured, cleanest first:
    - `martats` 138018 (in use)
    - `NoOneIsReal` 387128 (mono)
    - `mcmikai` 532191 (60 s only)

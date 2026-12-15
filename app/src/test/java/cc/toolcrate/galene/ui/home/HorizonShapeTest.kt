@@ -36,6 +36,15 @@ class HorizonShapeTest {
         for (i in a.indices) assertEquals(a[i], b[i], 0f)
     }
 
+    /** Drops and calls stay apart: run together, rain was once a flat line. */
+    @Test fun rainAndBirdsAreNotFlat() {
+        for (s in listOf(Sound.Rain, Sound.Birds)) {
+            val p = horizon(s, 1f)
+            val level = p.count { abs(it) < 0.05f }
+            assertTrue("$s: $level of ${p.size} level", level > p.size / 3 && level < p.size)
+        }
+    }
+
     @Test fun natureShapesDiffer() {
         val nature = Sound.entries.filter { it.slopeDbPerOctave == null }
         for (x in nature) for (y in nature) if (x != y) {

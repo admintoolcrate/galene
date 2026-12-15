@@ -62,7 +62,7 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 | `volume` | int | 0..100 |
 | `timer_minutes` | int | one of `SleepTimer.Choices` |
 | `theme` | string | `light` or `dark`; absent = follow the phone |
-| `accent` | string | chosen accent, Tide if absent or unknown |
+| `accent` | string | chosen accent, Mono if absent or unknown |
 | `cover_on_opening` | bool | absent = on |
 | `widget_transparency` | int | 0..100, steps of 10 |
 
@@ -102,11 +102,11 @@ foreground service from the background). The rest of the widget opens `MainActiv
   for 1.4 s on a launcher start if "Cover on opening" is on.
 - `home/HomeScreen`: `AppHeader` (mark, name, the state in mono, Settings); the sound's short
   name in Geist ExtraLight at 88 sp (`GaleneType.soundName`, shrunk to fit the width); the sea
-  line (a `Canvas`: ink line, card colour below, a dashed floor it sinks to as the sleep timer
-  runs; it animates with `withInfiniteAnimationFrameNanos` only while playing and not with
+  line (a `Canvas`: the ink line with the card colour below it, which the rest of the page
+  continues, so the sea has no edge; it sinks as the sleep timer runs; it animates with `withInfiniteAnimationFrameNanos` only while playing and not with
   animations off, so tests and screenshots see it still); the colour scale (`Sound.Scale`, a
-  `FlowRow` of radio buttons); the timer's `TickBar`; Sounds (scrolls to the list) and
-  Play/Pause, Stop; the sound list as plain names on hairlines, noise then nature; volume,
+  `FlowRow` of radio buttons); the timer's `TickBar`; Play/Pause with a small square Stop;
+  the nature sounds as plain names on hairlines (colours are chosen on the line, not twice); volume,
   timer. Dragging the line up or down 40 dp steps `Sound.brighter()` / `deeper()`; the same two
   are TalkBack custom actions. Tuning only calls `selectSound`, so it never starts playback.
 - `home/HorizonShape`: the line's shape, pure Kotlin (`horizon(sound, t)`, heights in -1..1).
@@ -125,8 +125,9 @@ foreground service from the background). The rest of the widget opens `MainActiv
 ## Resources and assets
 
 - `assets/sounds/*.ogg`: the four CC0 recordings, stored uncompressed in the APK. Made by
-  `tools/prepare_recordings.py`; credits in `Sound.kt`. `tools/fire_candidates.py` makes louder
-  fire versions to compare by ear (it doesn't touch the bundled file).
+  `tools/prepare_recordings.py`; credits in `Sound.kt`. The fire, sparse crackles, is
+  limited only and then raised to -12.3 LUFS to sound as loud as the rest;
+  `tools/fire_candidates.py` remakes the versions that were compared by ear.
 - `res/font`: Geist and Geist Mono, variable (`geist.ttf`, `geist_mono.ttf`; licence in
   `third_party/geist-OFL.txt`).
 - `res/drawable/ic_launcher_foreground.xml`: the mark, also used by the cover. Store graphics come
@@ -160,7 +161,7 @@ Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
 
 | Path | What it is |
 |---|---|
-| `_config.yml` | name, links, Tide accent, the family list, excluded files |
+| `_config.yml` | name, links, Mono accent, the family list, excluded files |
 | `_layouts/default.html`, `assets/site.css`, `assets/site.js` | the shared family layout: identical in all five apps' repos, copied from `admintoolcrate/toolcrate-family`; change them there and sync |
 | `index.html` | home: horizon with a local Web Audio preview (only Listen starts it, Pause fades it out), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
 | `guide.md` | `/guide/`: how to use every part of the app |
