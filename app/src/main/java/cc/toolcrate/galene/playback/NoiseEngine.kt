@@ -61,6 +61,14 @@ class NoiseEngine(
         }
     }
 
+    /**
+     * Start decoding [sound] if it's a recording, so Play is heard at once instead of after
+     * the decode. Synthesized sounds need nothing.
+     */
+    fun prepare(sound: Sound) {
+        if (sound.recording != null) clips.clip(sound)
+    }
+
     fun setSound(sound: Sound) {
         synchronized(lock) { mixer?.setSound(sound) }
     }

@@ -48,11 +48,13 @@ toolcrate-family. Work since then is non-visual:
 - A widget or notification press with the app closed no longer stops the service before it runs.
 - A recording that fails to decode is tried again the next time it's chosen (it stayed silent
   until a restart). The widget's words and TalkBack labels, and the sound order, are tested.
+- A recording starts decoding when it's chosen or loaded as the last sound, not on Play, so
+  Play is heard at once.
 - Without a sleep timer, nothing wakes the phone once a second while it plays (the timer's
   check runs only when a timer is set).
 - CI runs lint (errors fail the build, findings print in the log); unused code removed.
 - Lint's remaining warnings are dependency updates (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and
-  others) and widget layout hints. The updates touch the whole build, so they wait for the owner
+  others), an unused colour and widget layout hints. The updates touch the whole build, so they wait for the owner
   to choose a moment.
 - **Stale branches** (none deleted; the owner decides): `ccr-b8a48d60-dtjtr9`,
   `claude/intelligent-bohr-hgyu1x`, `claude/confident-clarke-nyvti0`, `claude/merge-0.4.0`,
