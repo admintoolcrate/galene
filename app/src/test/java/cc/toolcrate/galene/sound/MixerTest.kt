@@ -80,4 +80,41 @@ class MixerTest {
         render(m, Mixer.CROSSFADE_MS + 10)
         assertEquals(Sound.Blue, m.sound)
     }
+
+    /** Levels in 100 ms windows across [out]. */
+    private fun levels(m: Mixer, out: FloatArray): List<Double> {
+        val win = m.samples(100)
+        return (0 until out.size / win).map { rmsDb(out, it * win, (it + 1) * win) }
+    }
+
+    @Test fun addingASoundKeepsTheLoudness() {
+        val m = mixer(Sound.Brown)
+        m.fadeTo(1f, 0)
+        render(m, 300)
+        m.setMix(Mix.solo(Sound.Brown).with(Sound.Pink, 100).with(Sound.White, 100))
+        val out = render(m, Mixer.CROSSFADE_MS + 300)
+        val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble())
+        levels(m, out).forEach { assertTrue("level $it while mixing", abs(it - target) < 2.5) }
+        assertEquals(listOf(Sound.Brown, Sound.Pink, Sound.White), m.sounding)
+    }
+
+    @Test fun aSoundTakenOutFadesAndIsLetGo() {
+        val m = Mixer(rate, Mix.solo(Sound.Brown).with(Sound.Pink, 100), random = { Random(seed++) })
+        m.fadeTo(1f, 0)
+        render(m, 100)
+        m.setMix(Mix.solo(Sound.Brown))
+        render(m, 100)
+        assertEquals(listOf(Sound.Brown, Sound.Pink), m.sounding) // still fading
+        render(m, Mixer.CROSSFADE_MS)
+        assertEquals(listOf(Sound.Brown), m.sounding)
+    }
+
+    @Test fun aQuieterLayerIsQuieter() {
+        val m = mixer(Sound.Pink)
+        m.fadeTo(1f, 0)
+        m.setMix(Mix.solo(Sound.Pink).withLevel(Sound.Pink, 50), 0)
+        val out = render(m, 1000)
+        val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble()) - 6.0
+        assertTrue(abs(rmsDb(out, 0, out.size) - target) < 1.0)
+    }
 }

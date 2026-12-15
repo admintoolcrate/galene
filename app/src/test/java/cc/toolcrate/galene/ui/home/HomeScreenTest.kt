@@ -6,7 +6,13 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import cc.toolcrate.galene.sound.Mix
+import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.ui.theme.GaleneTheme
@@ -23,10 +29,22 @@ import org.robolectric.annotation.Config
 class HomeScreenTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun show(sound: Sound): MutableList<Sound> {
-        val chosen = mutableListOf<Sound>()
-        rule.setContent { GaleneTheme { HomeScreen(PlayerState(sound = sound), HomeActions(selectSound = { chosen += it })) } }
-        return chosen
+    /** Shows [sound] alone; what each action was called with goes into the returned log. */
+    private fun show(sound: Sound, state: PlayerState = PlayerState(sound = sound)): MutableList<String> {
+        val log = mutableListOf<String>()
+        rule.setContent {
+            GaleneTheme {
+                HomeScreen(state, HomeActions(
+                    selectSound = { log += "alone $it" },
+                    toggleSound = { log += "toggle $it" },
+                    tuneColour = { log += "colour $it" },
+                    savePreset = { log += "save $it" },
+                    loadPreset = { log += "load ${it.name}" },
+                    deletePreset = { log += "delete ${it.name}" },
+                ))
+            }
+        }
+        return log
     }
 
     private fun act(label: String) {
@@ -39,18 +57,30 @@ class HomeScreenTest {
         val chosen = show(Sound.Pink)
         act("Brighter")
         act("Deeper")
-        assertEquals(listOf(Sound.White, Sound.Brown), chosen)
+        assertEquals(listOf("colour White", "colour Brown"), chosen)
     }
 
     @Test fun theScalePicksAColour() {
         val chosen = show(Sound.Brown)
         rule.onNodeWithText("violet").performClick()
-        assertEquals(listOf(Sound.Violet), chosen)
+        assertEquals(listOf("colour Violet"), chosen)
     }
 
-    @Test fun natureSoundsAreListed() {
-        val chosen = show(Sound.Brown)
+    @Test fun aSoundTapsIntoTheMixAndHoldsToPlayAlone() {
+        val log = show(Sound.Brown)
         rule.onNodeWithText("Crickets").performScrollTo().performClick()
-        assertEquals(listOf(Sound.Crickets), chosen)
+        rule.onNodeWithText("Fire").performScrollTo().performTouchInput { longClick() }
+        assertEquals(listOf("toggle Crickets", "alone Fire"), log)
+    }
+
+    @Test fun aMixCanBeSavedAndPresetsLoaded() {
+        val night = Preset("Night", Mix.solo(Sound.Brown).with(Sound.Rain))
+        val log = show(Sound.Brown, PlayerState(sound = Sound.Pink, layers = Mix.solo(Sound.Pink).with(Sound.Sea), presets = listOf(night)))
+        rule.onNodeWithText("Save as preset").performScrollTo().performClick()
+        rule.onNode(hasSetTextAction() and hasText("Pink + Sea")).assertExists() // the name it suggests
+        rule.onNodeWithText("Save").performClick()
+        rule.onNodeWithText("Night").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Delete the preset Night").performClick()
+        assertEquals(listOf("save Pink + Sea", "load Night", "delete Night"), log)
     }
 }

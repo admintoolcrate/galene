@@ -9,7 +9,9 @@ import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import cc.toolcrate.galene.data.Prefs
 import cc.toolcrate.galene.data.Settings
+import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Mixer
+import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.sound.Ticker
@@ -38,7 +40,24 @@ data class PlayerState(
     val timerLeftMs: Long = 0,
     /** The sleep timer is letting the noise go. */
     val fadingOut: Boolean = false,
-)
+    /** The mix chosen, when there is one with [sound] as its lead; see [mix]. */
+    val layers: Mix? = null,
+    /** The saved mixes, in the order they were saved. */
+    val presets: List<Preset> = emptyList(),
+) {
+    /**
+     * Everything playing. [sound] is its lead; a state given only a sound (or copied with a new
+     * one) plays that sound alone, so the two can never disagree.
+     */
+    val mix: Mix get() = layers?.takeIf { it.lead == sound } ?: Mix.solo(sound)
+
+    /** The preset this mix is, if it's one of them. */
+    val preset: Preset? get() = presets.firstOrNull { it.mix == mix }
+    /** What to call what's playing: the preset's name, or the sounds in it. */
+    val title: String get() = preset?.name ?: mix.name
+    /** The same, shorter where it can be ("Brown", not "Brown noise"): the home page's big name. */
+    val shortTitle: String get() = preset?.name ?: mix.shortName
+}
 
 /**
  * The one place that decides what's playing. The screen, the notification, the lock screen,
@@ -56,12 +75,12 @@ class Playback(
     /** What [Playback] needs from the audio side; tests swap in a fake. */
     interface Output {
         /** Start sounding; false if the phone wouldn't give Galene an audio output. */
-        fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS): Boolean
-        fun setSound(sound: Sound)
+        fun start(mix: Mix, fadeMs: Int = Mixer.FADE_MS): Boolean
+        fun setMix(mix: Mix)
         fun setVolume(level: Float)
         fun fadeOutAndStop(fadeMs: Int = Mixer.FADE_MS, done: () -> Unit = {})
-        /** Get [sound] ready ahead of Play (a recording is decoded), so it starts at once. */
-        fun prepare(sound: Sound) {}
+        /** Get [mix] ready ahead of Play (recordings are decoded), so it starts at once. */
+        fun prepare(mix: Mix) {}
     }
 
     private val _state = MutableStateFlow(PlayerState())
@@ -85,10 +104,12 @@ class Playback(
             if (!loaded) {
                 loaded = true
                 timer.set(s.timerMinutes, ticker.now())
-                _state.update { it.copy(sound = s.sound, volume = s.volume, timerMinutes = s.timerMinutes) }
-                engine.prepare(s.sound)
+                _state.update { it.copy(sound = s.mix.lead, layers = s.mix, volume = s.volume, timerMinutes = s.timerMinutes) }
+                engine.prepare(s.mix)
                 engine.setVolume(shaped(s.volume))
             }
+            val saved = prefs.loadPresets()
+            _state.update { if (it.presets.isEmpty()) it.copy(presets = saved) else it }
         }
     }
 
@@ -108,7 +129,7 @@ class Playback(
         loaded = true
         if (!requestFocus()) return
         resumeOnFocus = false
-        if (!engine.start(st.sound)) {
+        if (!engine.start(st.mix)) {
             // No audio output to be had: stay as we were rather than show a silent "Playing".
             if (st.status == Status.Stopped) abandonFocus()
             return
@@ -149,15 +170,66 @@ class Playback(
 
     fun toggle() = if (_state.value.status == Status.Playing && !_state.value.fadingOut) pause() else play()
 
-    fun selectSound(sound: Sound) {
+    /** Play [sound] alone. */
+    fun selectSound(sound: Sound) = setMix(Mix.solo(sound))
+
+    /** Play [mix]: what's new fades in, what's gone fades out. Never starts playback by itself. */
+    fun setMix(mix: Mix) = setMix(mix, keep = true)
+
+    /** [keep]: save it now; a level slider saves only when it's let go ([levelSettled]). */
+    private fun setMix(mix: Mix, keep: Boolean) {
         loaded = true
-        _state.update { it.copy(sound = sound) }
-        if (_state.value.status == Status.Playing) engine.setSound(sound) else engine.prepare(sound)
-        save()
+        if (mix == _state.value.mix) return
+        _state.update { it.copy(sound = mix.lead, layers = mix) }
+        if (_state.value.status == Status.Playing) engine.setMix(mix) else engine.prepare(mix)
+        if (keep) save()
     }
 
-    fun nextSound() = selectSound(_state.value.sound.next())
-    fun previousSound() = selectSound(_state.value.sound.previous())
+    /** Add [sound] to the mix, or take it out. */
+    fun toggleSound(sound: Sound) = setMix(_state.value.mix.toggled(sound))
+
+    fun setLevel(sound: Sound, level: Int) = setMix(_state.value.mix.withLevel(sound, level), keep = false)
+
+    fun levelSettled() = save()
+
+    /** The colour scale and the sea line: set the mix's noise colour. */
+    fun tuneColour(colour: Sound) = setMix(_state.value.mix.withColour(colour))
+
+    /**
+     * Next and previous (notification, headphones): through the presets when there are any,
+     * else the lead sound's siblings, played alone.
+     */
+    fun nextSound() = step(+1)
+    fun previousSound() = step(-1)
+
+    private fun step(by: Int) {
+        val st = _state.value
+        if (st.presets.isNotEmpty()) {
+            val i = st.presets.indexOfFirst { it.mix == st.mix }
+            val n = st.presets.size
+            val next = if (i < 0) (if (by > 0) 0 else n - 1) else (i + by + n) % n
+            setMix(st.presets[next].mix)
+        } else {
+            selectSound(if (by > 0) st.sound.next() else st.sound.previous())
+        }
+    }
+
+    /** Keep the current mix as [name]; a preset with the same name is replaced. */
+    fun savePreset(name: String) {
+        val clean = Preset.cleanName(name).ifEmpty { _state.value.mix.name }
+        val st = _state.value
+        val kept = st.presets.filterNot { it.name.equals(clean, ignoreCase = true) }
+        if (kept.size >= Preset.MAX) return
+        setPresets(kept + Preset(clean, st.mix))
+    }
+
+    fun deletePreset(preset: Preset) = setPresets(_state.value.presets - preset)
+
+    private fun setPresets(list: List<Preset>) {
+        _state.update { it.copy(presets = list) }
+        val p = prefs ?: return
+        scope.launch { p.savePresets(list) }
+    }
 
     fun setVolume(volume: Int) {
         loaded = true
@@ -177,7 +249,7 @@ class Playback(
         _state.update { it.copy(timerMinutes = timer.minutes) }
         if (st.fadingOut) {
             // A new choice during the sleep fade: bring the noise back and start again.
-            engine.start(st.sound)
+            engine.start(st.mix)
             _state.update { it.copy(fadingOut = false) }
         }
         refreshTimer()
@@ -229,7 +301,7 @@ class Playback(
     private fun save() {
         val p = prefs ?: return
         val st = _state.value
-        scope.launch { p.save(Settings(st.sound, st.volume, st.timerMinutes)) }
+        scope.launch { p.save(Settings(st.mix.lead, st.volume, st.timerMinutes, st.mix)) }
     }
 
     // Audio focus: another app's sound (a call, a video) pauses Galene; a short interruption
@@ -300,11 +372,11 @@ class Playback(
 }
 
 private class EngineSound(private val e: NoiseEngine) : Playback.Output {
-    override fun start(sound: Sound, fadeMs: Int): Boolean = e.start(sound, fadeMs)
-    override fun setSound(sound: Sound) = e.setSound(sound)
+    override fun start(mix: Mix, fadeMs: Int): Boolean = e.start(mix, fadeMs)
+    override fun setMix(mix: Mix) = e.setMix(mix)
     override fun setVolume(level: Float) = e.setVolume(level)
     override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) = e.fadeOutAndStop(fadeMs, done)
-    override fun prepare(sound: Sound) = e.prepare(sound)
+    override fun prepare(mix: Mix) = e.prepare(mix)
 }
 
 private fun startPlaybackService(context: Context) {

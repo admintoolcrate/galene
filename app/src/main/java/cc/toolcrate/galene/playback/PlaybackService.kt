@@ -74,7 +74,7 @@ class PlaybackService : Service() {
             isActive = true
         }
         // Redrawn only when something shown changes: once a minute with the timer, not every second.
-        scope.launch { playback.state.distinctUntilChangedBy { Triple(it.status, it.sound, subtitle(it)) }.collect(::render) }
+        scope.launch { playback.state.distinctUntilChangedBy { Triple(it.status, it.title, subtitle(it)) }.collect(::render) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -123,7 +123,7 @@ class PlaybackService : Service() {
         if (!playing && wakeLock.isHeld) wakeLock.release()
         session.setMetadata(
             MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, state.sound.label)
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, state.title)
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getString(R.string.app_name))
                 .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, subtitle(state))
                 .build(),
@@ -184,7 +184,7 @@ class PlaybackService : Service() {
         val playing = state.status == Status.Playing && !state.fadingOut
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(state.sound.label)
+            .setContentTitle(state.title)
             .setContentText(subtitle(state))
             .setContentIntent(openApp())
             .setDeleteIntent(command(ACTION_STOP))

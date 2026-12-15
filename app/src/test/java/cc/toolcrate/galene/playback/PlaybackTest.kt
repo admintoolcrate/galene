@@ -2,6 +2,8 @@ package cc.toolcrate.galene.playback
 
 import android.media.AudioManager
 import androidx.test.core.app.ApplicationProvider
+import cc.toolcrate.galene.sound.Layer
+import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
 import kotlinx.coroutines.CoroutineScope
@@ -22,15 +24,17 @@ class PlaybackTest {
         var pendingDone: (() -> Unit)? = null
         var level = -1f
         var refuse = false
-        override fun start(sound: Sound, fadeMs: Int): Boolean {
+        override fun start(mix: Mix, fadeMs: Int): Boolean {
             if (refuse) return false
-            log += "start $sound"; pendingDone = null
+            log += "start ${name(mix)}"; pendingDone = null
             return true
         }
-        override fun setSound(sound: Sound) { log += "sound $sound" }
+        override fun setMix(mix: Mix) { log += "sound ${name(mix)}" }
         override fun setVolume(level: Float) { this.level = level }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
-        override fun prepare(sound: Sound) { log += "prepare $sound" }
+        override fun prepare(mix: Mix) { log += "prepare ${name(mix)}" }
+        /** A sound alone logs as its name, as before mixing; a mix as its saved text. */
+        private fun name(mix: Mix) = if (mix.isSolo) mix.lead.toString() else mix.encode()
     }
 
     private var now = 0L
@@ -61,6 +65,39 @@ class PlaybackTest {
         p.stop()
         assertEquals(Status.Stopped, p.state.value.status)
         assertTrue(sound.log.last().startsWith("fade"))
+    }
+
+    @Test fun mixingWhilePausedNeitherPlaysNorSounds() {
+        p.play(); p.pause()
+        sound.log.clear()
+        p.toggleSound(Sound.Rain)
+        p.setLevel(Sound.Rain, 30)
+        p.tuneColour(Sound.Pink)
+        assertEquals(Status.Paused, p.state.value.status)
+        assertFalse(sound.log.any { it.startsWith("sound") || it.startsWith("start") })
+        assertEquals(listOf(Layer(Sound.Pink, 100), Layer(Sound.Rain, 30)), p.state.value.mix.layers)
+        assertEquals(Sound.Pink, p.state.value.sound)
+        p.play()
+        assertEquals("start pink:100,rain:30", sound.log.last())
+        p.toggleSound(Sound.Rain)
+        assertEquals("sound Pink", sound.log.last())
+    }
+
+    @Test fun presetsSaveLoadAndStep() {
+        p.toggleSound(Sound.Rain)
+        p.savePreset("  Night\n")
+        assertEquals("Night", p.state.value.title)
+        p.selectSound(Sound.Pink)
+        p.savePreset("Desk")
+        p.savePreset("desk") // the same name replaces it
+        assertEquals(listOf("Night", "desk"), p.state.value.presets.map { it.name })
+        p.nextSound() // with presets, next goes through them
+        assertEquals("Night", p.state.value.title)
+        assertEquals(Mix.solo(Sound.Brown).with(Sound.Rain), p.state.value.mix)
+        p.nextSound()
+        assertEquals("desk", p.state.value.title)
+        p.deletePreset(p.state.value.presets.first())
+        assertEquals(listOf("desk"), p.state.value.presets.map { it.name })
     }
 
     @Test fun colourChangesReachTheSoundOnlyWhilePlaying() {

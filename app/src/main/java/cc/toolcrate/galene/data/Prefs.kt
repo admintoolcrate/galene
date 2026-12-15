@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import cc.toolcrate.galene.sound.Mix
+import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
 import java.io.IOException
@@ -28,11 +30,12 @@ internal val StartAfresh = ReplaceFileCorruptionHandler { emptyPreferences() }
 
 private val Context.galeneStore by preferencesDataStore(name = "galene", corruptionHandler = StartAfresh)
 
-/** What Galene remembers of what's playing: the last sound, volume and sleep timer. */
+/** What Galene remembers of what's playing: the last mix (its lead [sound]), volume and sleep timer. */
 data class Settings(
     val sound: Sound = Sound.Default,
     val volume: Int = DEFAULT_VOLUME,
     val timerMinutes: Int = 0,
+    val mix: Mix = Mix.solo(sound),
 ) {
     companion object {
         const val DEFAULT_VOLUME = 60
@@ -90,6 +93,8 @@ class Prefs(private val store: DataStore<Preferences>) {
     }
 
     private val sound = stringPreferencesKey("sound")
+    private val mix = stringPreferencesKey("mix")
+    private val presets = stringPreferencesKey("presets")
     private val volume = intPreferencesKey("volume")
     private val timer = intPreferencesKey("timer_minutes")
     private val theme = stringPreferencesKey("theme")
@@ -99,18 +104,27 @@ class Prefs(private val store: DataStore<Preferences>) {
 
     suspend fun load(): Settings {
         val p = data.first()
+        // Before mixing there was only "sound": that sound alone.
+        val m = Mix.decode(p[mix]) ?: Mix.solo(Sound.fromKey(p[sound]))
         return Settings(
-            sound = Sound.fromKey(p[sound]),
+            sound = m.lead,
+            mix = m,
             volume = (p[volume] ?: Settings.DEFAULT_VOLUME).coerceIn(0, 100),
             timerMinutes = (p[timer] ?: 0).takeIf { it in SleepTimer.Choices } ?: 0,
         )
     }
 
     suspend fun save(s: Settings) = edit {
-        it[sound] = s.sound.key
+        it[sound] = s.mix.lead.key
+        it[mix] = s.mix.encode()
         it[volume] = s.volume
         it[timer] = s.timerMinutes
     }
+
+    /** The saved mixes, by the names the person gave them. */
+    suspend fun loadPresets(): List<Preset> = Preset.decode(data.first()[presets])
+
+    suspend fun savePresets(list: List<Preset>) = edit { it[presets] = Preset.encode(list) }
 
     val appearance: Flow<Appearance> = data.map(::appearanceOf).distinctUntilChanged()
 

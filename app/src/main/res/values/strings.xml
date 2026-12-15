@@ -20,6 +20,20 @@
     </plurals>
 
     <string name="nature">Nature</string>
+    <string name="sounds">Sounds</string>
+    <string name="in_the_mix">In the mix</string>
+    <string name="presets">Presets</string>
+    <string name="level_of">Level of %1$s</string>
+    <string name="take_out">Take %1$s out of the mix</string>
+    <string name="save_as_preset">Save as preset</string>
+    <string name="saved_as">Saved as %1$s</string>
+    <string name="save_as_preset_title">Save this mix</string>
+    <string name="preset_name">Name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_preset">Delete the preset %1$s</string>
+    <string name="mix_full">Up to %1$d sounds at once. Take one out to add another.</string>
+    <string name="play_alone">Play alone</string>
     <string name="brighter">Brighter</string>
     <string name="deeper">Deeper</string>
     <string name="sea_line">The sea line, drawn from %1$s. Drag up for brighter, down for deeper.</string>

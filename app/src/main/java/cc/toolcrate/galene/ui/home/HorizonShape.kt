@@ -1,6 +1,7 @@
 package cc.toolcrate.galene.ui.home
 
 import cc.toolcrate.galene.sound.Category
+import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Sound
 import kotlin.math.PI
 import kotlin.math.abs
@@ -94,4 +95,20 @@ private fun bubbles(x: Float, t: Float): Float {
         if (abs(d) < 1f) y = maxOf(y, kotlin.math.sqrt(1f - d * d) * (0.5f + 0.5f * ((i * 7) % 5) / 4f))
     }
     return y
+}
+
+/**
+ * The line for a whole mix: each sound's shape, weighted by how loud it is in the mix. A mix of
+ * brown and rain rolls, pocked with drops; nothing playing above zero is a level line.
+ */
+fun horizon(mix: Mix, t: Float, n: Int = 240): FloatArray {
+    val gains = mix.gains().filterValues { it > 0f }
+    val total = gains.values.sum()
+    val out = FloatArray(n)
+    if (total == 0f) return out
+    for ((sound, g) in gains) {
+        val p = horizon(sound, t, n)
+        for (i in 0 until n) out[i] += p[i] * g / total
+    }
+    return out
 }
