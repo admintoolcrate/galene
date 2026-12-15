@@ -122,6 +122,8 @@ class Playback(
     }
 
     fun pause() {
+        // Pause and headphones-out also cancel a pending return from a call.
+        resumeOnFocus = false
         if (_state.value.status != Status.Playing) return
         timer.pause(ticker.now())
         tick?.cancel()

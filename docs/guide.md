@@ -76,8 +76,8 @@ Galene plays as media, like music, so it keeps going with the screen locked or a
 - **Headphone and car buttons** work as they do for music.
 - **Headphones out:** Galene pauses, so it never suddenly plays from the speaker.
 - **A call or another app's sound:** Galene pauses. After a short interruption, like a call, it
-  carries on by itself; if another app starts playing for good, press Play when you want Galene
-  back.
+  carries on by itself. If you unplug headphones or press Pause during the call, it waits for
+  you to press Play. If another app takes over the sound, press Play when you want Galene back.
 - **Swiping Galene away** from your recent apps leaves the sound playing. Use Stop, or the
   timer, to end it.
 

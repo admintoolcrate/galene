@@ -169,6 +169,34 @@ class PlaybackTest {
         assertEquals(Status.Paused, p.state.value.status)
     }
 
+    @Test fun headphonesOutDuringACallRequiresPlayAndKeepsTheTimer() {
+        p.setTimer(15)
+        p.play()
+        now += 60_000
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        p.becomingNoisy()
+        now += 2 * 60_000
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Paused, p.state.value.status)
+        assertEquals(1, sound.log.count { it.startsWith("start ") })
+        assertEquals(14 * 60_000L, p.state.value.timerLeftMs)
+
+        p.play()
+        now += 60_000
+        p.onTick()
+        assertEquals(Status.Playing, p.state.value.status)
+        assertEquals(13 * 60_000L, p.state.value.timerLeftMs)
+    }
+
+    @Test fun pauseCommandDuringAnInterruptionCancelsResume() {
+        p.play()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        p.pause()
+        p.onFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(Status.Paused, p.state.value.status)
+        assertEquals(1, serviceStarts)
+    }
+
     @Test fun stoppedDuringAnInterruptionStaysStopped() {
         p.play()
         p.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
