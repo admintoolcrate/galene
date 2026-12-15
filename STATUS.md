@@ -4,7 +4,7 @@ Where the app stands and what's next, so a new chat can pick it up. Read `CLAUDE
 (rules, layout, design language), then this. Update this file when something here changes.
 How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md`.
 
-Last updated: 14 December 2026 (evening), version 0.4.0.
+Last updated: 15 December 2026, version 0.4.0.
 
 ## Branches
 - The repo has no `main`. `claude/exciting-euler-mjnfev` is the default branch. **Every push to
@@ -24,7 +24,7 @@ Last updated: 14 December 2026 (evening), version 0.4.0.
   ("Visual Style") and `ccr-b8a48d60-dtjtr9`, are superseded: everything in them is in
   toolcrate-family.
 
-## Hardening before release (14 December 2026, galene#6 to #9)
+## Hardening before release (14 and 15 December 2026, galene#6 to #9 and #14)
 The owner asked for no release and no visual changes while the family look is reworked in
 toolcrate-family. Work since then is non-visual:
 - A damaged or unreadable settings file gives the defaults instead of crashing (`Prefs`).
@@ -32,6 +32,8 @@ toolcrate-family. Work since then is non-visual:
   audio output no longer crashes or spins; Play during a call asks again instead of playing over it.
 - The notification shows whole minutes left and is redrawn about once a minute, not every second.
 - A widget or notification press with the app closed no longer stops the service before it runs.
+- A recording that fails to decode is tried again the next time it's chosen (it stayed silent
+  until a restart). The widget's words and TalkBack labels, and the sound order, are tested.
 - CI runs lint (errors fail the build, findings print in the log); unused code removed.
 - Lint's remaining warnings are dependency updates (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and
   others), an unused colour and widget layout hints; they wait for the family rework, since they
