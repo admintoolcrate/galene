@@ -178,6 +178,7 @@ class Playback(
             _state.update { it.copy(fadingOut = false) }
         }
         refreshTimer()
+        if (_state.value.status == Status.Playing) startTicking()
         save()
     }
 
@@ -190,8 +191,16 @@ class Playback(
         _state.update { it.copy(timerLeftMs = left) }
     }
 
+    /** True while the once-a-second check runs; for tests. */
+    internal val ticking: Boolean get() = tick?.isActive == true
+
+    /**
+     * The once-a-second check, only while playing with the sleep timer on: without a timer
+     * there's nothing to count, so the phone isn't woken every second all night.
+     */
     private fun startTicking() {
         tick?.cancel()
+        if (!timer.isSet) return
         tick = scope.launch {
             while (isActive) {
                 onTick()

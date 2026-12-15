@@ -48,10 +48,12 @@ toolcrate-family. Work since then is non-visual:
 - A widget or notification press with the app closed no longer stops the service before it runs.
 - A recording that fails to decode is tried again the next time it's chosen (it stayed silent
   until a restart). The widget's words and TalkBack labels, and the sound order, are tested.
+- Without a sleep timer, nothing wakes the phone once a second while it plays (the timer's
+  check runs only when a timer is set).
 - CI runs lint (errors fail the build, findings print in the log); unused code removed.
 - Lint's remaining warnings are dependency updates (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and
-  others), an unused colour and widget layout hints; they wait for the family rework, since they
-  touch the build or the look.
+  others) and widget layout hints. The updates touch the whole build, so they wait for the owner
+  to choose a moment.
 - **Stale branches** (none deleted; the owner decides): `ccr-b8a48d60-dtjtr9`,
   `claude/intelligent-bohr-hgyu1x`, `claude/confident-clarke-nyvti0`, `claude/merge-0.4.0`,
   `claude/admiring-tesla-cjy5sl` are fully merged. `claude/zen-goodall-2wl491` (a site wording
@@ -84,8 +86,7 @@ toolcrate-family. Work since then is non-visual:
   headphones-out handling, a wake lock.
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
-- **UI:** the family's new look, "precise and quiet" (branch `claude/new-look-galene`, not yet
-  merged): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
+- **UI:** the family's new look, "precise and quiet" (merged in galene#11): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
   header row (mark, name, the state in mono, Settings), the sound as its title with the sleep
   timer as tally ticks, a Noise | Nature switch, the sound list with small line drawings, volume
   and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
