@@ -3,6 +3,7 @@ package cc.toolcrate.galene.ui.about
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -14,11 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cc.toolcrate.galene.BuildConfig
 import cc.toolcrate.galene.R
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.ui.components.Gap
+import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
 import cc.toolcrate.galene.ui.theme.GaleneType
 import cc.toolcrate.galene.ui.components.PassageLine
@@ -73,6 +76,14 @@ fun AboutScreen(onBack: () -> Unit) {
 
                 SectionHeading(stringResource(R.string.about_family_title))
                 Paragraph(R.string.about_family)
+                Gap(8.dp)
+                for ((name, line) in Family) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {}) {
+                        Text(name, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(line), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Hairline()
+                }
 
                 SectionHeading(stringResource(R.string.about_licences_title))
                 Paragraph(R.string.about_licences)
@@ -86,6 +97,14 @@ fun AboutScreen(onBack: () -> Unit) {
         }
     }
 }
+
+/** The other four apps, each with its one line (the family row). */
+private val Family = listOf(
+    "Stagira" to R.string.family_stagira,
+    "Lyceum" to R.string.family_lyceum,
+    "Telos" to R.string.family_telos,
+    "Kairos" to R.string.family_kairos,
+)
 
 @Composable
 private fun Paragraph(id: Int) {

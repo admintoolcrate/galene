@@ -8,7 +8,7 @@ url: "https://galene.toolcrate.cc"
 description: Noise that never loops.
 repo: "https://github.com/admintoolcrate/galene"
 footer_blurb: Noise that never loops. No internet, no ads, no account.
-og_alt: "Galene: Steady noise for focus and sleep. For Android."
+og_alt: "Galene: Noise that never loops. For Android."
 plugins:
   - jekyll-redirect-from
   # Writes /sitemap.xml for search engines (supported by GitHub Pages).
@@ -37,20 +37,20 @@ family:
   - name: Stagira
     url: "https://stagira.toolcrate.cc"
     mark: stagira
-    line: A habit tracker. Count the days you keep.
+    line: A habit tracker. Good days count themselves.
   - name: Lyceum
     url: "https://lyceum.toolcrate.cc"
     mark: lyceum
-    line: A daily journal. One quiet page a day.
+    line: A journal that asks one question a day.
   - name: Telos
     url: "https://telos.toolcrate.cc"
     mark: telos
-    line: Tasks and goals. Tasks with a reason.
+    line: The to-do list that remembers why.
   - name: Kairos
     url: "https://kairos.toolcrate.cc"
     mark: kairos
-    line: Calm tools for urges and panic.
+    line: Urge and panic help, from the lock screen.
   - name: Galene
     url: "https://galene.toolcrate.cc"
     mark: galene
-    line: A noise machine for focus and sleep.
+    line: Noise that never loops.

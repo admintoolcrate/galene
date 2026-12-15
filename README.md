@@ -1,6 +1,6 @@
 # Galene
 
-Steady noise and nature sounds for focus and sleep. A free noise machine for Android, in the ToolCrate family
+Noise that never loops. A free noise machine for Android, in the ToolCrate family
 with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
 
 - Five colours of noise (white, pink, brown, blue, violet) and eight sounds of nature. Sea, rain,
