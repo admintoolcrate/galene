@@ -30,6 +30,7 @@ class PlaybackTest {
         override fun setSound(sound: Sound) { log += "sound $sound" }
         override fun setVolume(level: Float) { this.level = level }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
+        override fun prepare(sound: Sound) { log += "prepare $sound" }
     }
 
     private var now = 0L
@@ -269,5 +270,13 @@ class PlaybackTest {
         assertTrue(q.ticking)
         q.stop()
         assertFalse(q.ticking)
+    }
+
+    @Test fun aSoundChosenWhileStoppedIsMadeReady() {
+        p.selectSound(Sound.Fire)
+        assertEquals("prepare Fire", sound.log.last())
+        p.play()
+        p.selectSound(Sound.Birds) // while playing it crossfades instead
+        assertEquals("sound Birds", sound.log.last())
     }
 }
