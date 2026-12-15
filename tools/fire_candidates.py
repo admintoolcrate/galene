@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Louder fire candidates to compare by ear, without touching app/src/main/assets/sounds/fire.ogg.
+"""Fire candidates to compare by ear, without touching app/src/main/assets/sounds/fire.ogg.
+
+The owner chose fire-matched (prepare_recordings.py now makes the bundled fire that way); this
+stays to remake the others if the choice is ever revisited.
 
 The fire is made as in prepare_recordings.py, then raised to a loudness target (LUFS, as the ear
 hears it) with a fast look-ahead limiter catching the crackles at 0.9. The other recordings
@@ -16,7 +19,7 @@ import numpy as np
 import prepare_recordings as pr
 
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
-url, start, length, hp, lp, level_db, ceiling = pr.SOUNDS["fire"]
+url, start, length, hp, lp, level_db, ceiling, _ = pr.SOUNDS["fire"]
 src = os.path.join(out, "src-" + os.path.basename(url))  # cached download
 if not os.path.exists(src):
     subprocess.run(["curl", "-sSfL", "-m", "600", "-o", src, url], check=True)

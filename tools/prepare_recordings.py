@@ -8,7 +8,7 @@ Ogg Vorbis in app/src/main/assets/sounds/. Credits: app/src/main/java/.../sound/
 
 Needs ffmpeg and numpy. Run from the repository root:  python3 tools/prepare_recordings.py
 """
-import os, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 import numpy as np
 
 RATE = 48000
@@ -16,11 +16,15 @@ TARGET_RMS = 0.14
 PEAK = 4.0  # times TARGET_RMS
 SEAM = 6.0  # seconds of crossfade at the loop point
 
-# name: (Freesound preview, start s, length s, high-pass Hz, low-pass Hz[, level dB, peak ceiling])
+# name: (Freesound preview, start s, length s, high-pass Hz, low-pass Hz[, level dB, peak ceiling[, LUFS]])
 # Sharp, sparse sounds (crackles) keep their peaks: they're limited only near full scale. Levelled and limited like the steady sounds, the quiet
 # between crackles would be pushed up into a background hiss.
+# The fire then needs a loudness target of its own: limited only, it was 8 dB quieter than the
+# rest to the ear (-20.8 LUFS against about -12.3). It is raised to match, with a fast limiter
+# at 0.9 turning the crackles down (the owner chose this by ear over the original and a halfway
+# version; tools/fire_candidates.py makes those to compare).
 SOUNDS = {
-    "fire": ("https://cdn.freesound.org/previews/138/138018_464357-hq.ogg", 8, 90, 80, 10000, 0.0, 0.65),
+    "fire": ("https://cdn.freesound.org/previews/138/138018_464357-hq.ogg", 8, 90, 80, 10000, 0.0, 0.65, -12.3),
     "birds": ("https://cdn.freesound.org/previews/573/573080_1149179-hq.ogg", 90, 100, 150, 11000),
     "crickets": ("https://cdn.freesound.org/previews/522/522299_9084007-hq.ogg", 30, 100, 300, 9000),
     "brook": ("https://cdn.freesound.org/previews/337/337614_2774517-hq.ogg", 6, 90, 60, 10000),
@@ -49,10 +53,26 @@ def seamless(x):
     body[:n] = body[:n] * np.sin(t) + tail * np.cos(t)  # equal power: unrelated material
     return body
 
+def lufs(y):
+    """Integrated loudness, as the ear hears it (EBU R 128)."""
+    r = subprocess.run(["ffmpeg", "-nostats", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-", "-af", "ebur128", "-f", "null", "-"],
+                       input=y.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+
+def to_lufs(x, target):
+    """Raise [x] to [target] LUFS, a fast limiter at 0.9 catching what would clip."""
+    g = 1.0
+    for _ in range(8):
+        y = limit(x * g, 0.9, attack=0.5, release=5)
+        d = target - lufs(y)
+        if abs(d) < 0.15: break
+        g *= 10 ** (d / 20)
+    return y
+
 def main(out="app/src/main/assets/sounds", cache=os.path.join(tempfile.gettempdir(), "galene-recordings")):
     os.makedirs(out, exist_ok=True); os.makedirs(cache, exist_ok=True)
     for name, (url, start, length, hp, lp, *rest) in SOUNDS.items():
-        level_db, ceiling = rest if rest else (0.0, PEAK * TARGET_RMS)
+        level_db, ceiling, loudness = (list(rest) + [None])[:3] if rest else (0.0, PEAK * TARGET_RMS, None)
         target = TARGET_RMS * 10 ** (level_db / 20)
         src = os.path.join(cache, os.path.basename(url))
         if not os.path.exists(src):
@@ -67,6 +87,8 @@ def main(out="app/src/main/assets/sounds", cache=os.path.join(tempfile.gettempdi
             # after: that would lift the quiet between crackles. So these end up a few dB
             # under TARGET_RMS, which sparse clicks don't notice.
             x = limit(x, ceiling, attack=0.5, release=5)
+            if loudness is not None:
+                x = to_lufs(x, loudness)
         else:
             for _ in range(3):
                 x = limit(x, ceiling)
