@@ -12,8 +12,8 @@ timer, and a few settings. If something here doesn't match what you see, please
 
 ## Opening Galene
 
-When you open Galene from its icon, its cover shows for a moment: the moon over a calm sea,
-the name and the line "Steady noise for focus and sleep." Tap it to go straight on, or wait and
+When you open Galene from its icon, its cover shows for a moment, white on black: the moon over
+a calm sea, the name and the line "Noise that never loops." Tap it to go straight on, or wait and
 it lifts by itself. It never shows when you come back from the notification or the widget. You
 can turn it off in **Settings → Appearance → Cover on opening**.
 
@@ -50,7 +50,7 @@ and brown, rising for blue and violet.
 ### Nature
 
 - **Sea, rain, wind and bubbles** are made on your phone as they play, from random numbers
-  shaped into waves, drops, gusts and bubbles. They never repeat.
+  shaped into waves, drops, gusts and bubbles. They never loop.
 - **Brook, birds, crickets and fire** are recordings given to the public domain (CC0) on
   Freesound, carried inside the app and joined end to start so you can't hear where they
   repeat. The first time you play one it can take a second to start while it's unpacked.

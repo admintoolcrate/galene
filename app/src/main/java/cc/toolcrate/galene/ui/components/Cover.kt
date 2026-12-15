@@ -186,7 +186,7 @@ fun isLauncherStart(intent: android.content.Intent?, savedInstanceState: android
 /** Galene: a low moon over a level sea line. */
 val GaleneIdentity = Identity(
     name = "Galene",
-    tagline = "Steady noise for focus and sleep.",
+    tagline = "Noise that never loops.",
     mark = cc.toolcrate.galene.R.drawable.ic_launcher_foreground,
     markSpan = 46f,
 )
