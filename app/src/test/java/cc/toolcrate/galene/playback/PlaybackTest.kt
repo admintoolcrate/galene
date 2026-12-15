@@ -107,7 +107,7 @@ class PlaybackTest {
         p.playPreset(Preset.ReadyMade.first())
         assertEquals(Status.Playing, p.state.value.status)
         assertEquals("Fussy baby", p.state.value.title)
-        assertEquals("start white:100,fan:60", sound.log.last())
+        assertEquals("start brown:100,fan:50", sound.log.last())
     }
 
     @Test fun colourChangesReachTheSoundOnlyWhilePlaying() {
@@ -118,7 +118,7 @@ class PlaybackTest {
         // With no presets of your own, next and previous go through the ready-made ones.
         p.nextSound()
         assertEquals("Fussy baby", p.state.value.title)
-        assertEquals("sound white:100,fan:60", sound.log.last())
+        assertEquals("sound brown:100,fan:50", sound.log.last())
         p.previousSound()
         assertEquals(Preset.ReadyMade.last().name, p.state.value.title)
     }

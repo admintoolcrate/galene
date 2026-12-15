@@ -113,10 +113,10 @@ data class Preset(val name: String, val mix: Mix, val line: String = "", val rea
 
         /**
          * Ready to tap. Each line says what's in it, never what it does for you (no health claims:
-         * "settles a baby" is a promise; "steady white noise and a fan" is a description).
+         * "settles a baby" is a promise; "deep brown noise and a fan" is a description).
          */
         val ReadyMade: List<Preset> = listOf(
-            ready("Fussy baby", "Steady white noise and a fan, like a long shush.", Layer(Sound.White, 100), Layer(Sound.Fan, 60)),
+            ready("Fussy baby", "Deep brown noise and a fan, like a long, low shush.", Layer(Sound.Brown, 100), Layer(Sound.Fan, 50)),
             ready("Deep focus", "Brown noise under soft rain.", Layer(Sound.Brown, 100), Layer(Sound.Rain, 35)),
             ready("Rainy night", "Rain, and thunder far off.", Layer(Sound.Rain, 100), Layer(Sound.Thunder, 55), Layer(Sound.Brown, 30)),
             ready("By the sea", "Waves, a breeze and birds.", Layer(Sound.Sea, 100), Layer(Sound.Wind, 30), Layer(Sound.Birds, 20)),

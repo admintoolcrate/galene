@@ -85,7 +85,7 @@ Every sound is set to the same loudness, so switching never jumps.
 
 | Mix | What's in it |
 |---|---|
-| Fussy baby | Steady white noise and a fan, like a long shush. |
+| Fussy baby | Deep brown noise and a fan, like a long, low shush. |
 | Deep focus | Brown noise under soft rain. |
 | Rainy night | Rain, thunder far off, and a little brown noise. |
 | By the sea | Waves, a breeze and birds. |
