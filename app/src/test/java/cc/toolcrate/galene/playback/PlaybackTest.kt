@@ -6,6 +6,8 @@ import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -246,5 +248,26 @@ class PlaybackTest {
         assertEquals(0L, p.state.value.timerLeftMs)
         p.play()
         assertEquals(30 * 60_000L, p.state.value.timerLeftMs)
+    }
+
+    @Test fun theSecondCheckRunsOnlyWithATimer() {
+        // A scope that keeps launched jobs alive without running them.
+        val q = Playback(
+            ApplicationProvider.getApplicationContext(), prefs = null, engine = sound,
+            ticker = { now }, scope = TestScope(StandardTestDispatcher()), startService = {},
+        )
+        q.play()
+        assertFalse(q.ticking) // no timer: nothing to count, nothing woken every second
+        q.setTimer(15)
+        assertTrue(q.ticking)
+        q.setTimer(0)
+        assertFalse(q.ticking)
+        q.setTimer(30)
+        q.pause()
+        assertFalse(q.ticking)
+        q.play()
+        assertTrue(q.ticking)
+        q.stop()
+        assertFalse(q.ticking)
     }
 }
