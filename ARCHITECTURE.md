@@ -160,6 +160,7 @@ foreground service from the background). The rest of the widget opens `MainActiv
 | `FormatTest` | timer durations and minutes left |
 | `PrefsTest` | settings and appearance round trip; a damaged or unreadable file gives the defaults |
 | `PrivacyTest` | no network code |
+| `SiteTest` | the home page lists every ready-made mix as the app words it, and the guide names each |
 | `screenshots/` (only with `-Pscreenshots=true`) | draws every screen and the widget to `app/build/screenshots`, store slides to `app/build/store-screenshots`, and 30 s of each synthesized sound |
 
 `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. CI
@@ -174,7 +175,7 @@ Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
 |---|---|
 | `_config.yml` | name, links, Mono accent, the family list, excluded files |
 | `_layouts/default.html`, `assets/site.css`, `assets/site.js` | the shared family layout: identical in all five apps' repos, copied from `admintoolcrate/toolcrate-family`; change them there and sync |
-| `index.html` | home: horizon with a local Web Audio preview (only Listen starts it, Pause fades it out), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
+| `index.html` | home: horizon (one smooth, still sea line; the site plays no sound), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
 | `guide.md` | `/guide/`: how to use every part of the app |
 | `support.html` | `/support/`: Ko-fi |
 | `play-store/privacy-policy.md` | `/privacy/` |

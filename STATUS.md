@@ -4,7 +4,7 @@ Where the app stands and what's next, so a new chat can pick it up. Read `CLAUDE
 (rules, layout, design language), then this. Update this file when something here changes.
 How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md`.
 
-Last updated: 15 December 2026, version 0.4.0.
+Last updated: 16 December 2026, version 0.4.0.
 
 ## Playback during interruptions
 
@@ -120,7 +120,7 @@ toolcrate-family. Work since then is non-visual:
   it (dark first). Still to check on a phone: the drag feels right (40 dp a step) and the line
   costs little battery while playing with the screen on.
 
-## Mixing, presets, groups (in progress on claude/confident-clarke-nyvti0)
+## Mixing, presets, groups (galene#25 and #26, live 16 December 2026)
 
 - Up to four sounds at once (`sound/Mix`, `Mixer` with a voice per sound), each at its own
   level, saved as named presets (`Prefs` keys `mix`, `presets`; privacy policy and delete-data
@@ -131,8 +131,11 @@ toolcrate-family. Work since then is non-visual:
 - Eight ready-made mixes (`Preset.ReadyMade`: Fussy baby, Deep focus, Rainy night, By the sea,
   Cabin, Summer night, Woodland stream, Open office) as one-tap cards under Pause; a tap plays.
   Next/previous go through your own mixes, else these.
-- `docs/family-look.md` still names Tide and the tick bar for Galene; change that in
-  toolcrate-family.
+- Polish (16 December): mix cards in a row are one height; sliders have no end dot and share one
+  look (`QuietSlider`); "Save as preset" lines up with the names. The site lists the eight mixes
+  (checked against the app by `SiteTest`), answers "more than one sound at once?", and its phone
+  of screenshots is phone-sized on wide screens (shared `site.css`, from toolcrate-family, which
+  also now names Mono and no tick bar for Galene).
 - Phone checks for all of it are in `RELEASE.md`.
 
 ## To do, in order

@@ -22,6 +22,15 @@ class HorizonShapeTest {
         for (i in 1 until r.size) assertTrue("${Sound.Scale[i]} should be smoother than ${Sound.Scale[i - 1]}: $r", r[i] < r[i - 1])
     }
 
+    /** No line turns sharply: the owner found the fine ones jagged. A step is a 240th of the screen. */
+    @Test fun everyLineIsSmooth() {
+        for (s in Sound.entries) for (t in listOf(0f, 1.7f, 40f)) {
+            val p = horizon(s, t)
+            val bend = (2 until p.size).maxOf { abs(p[it] - 2 * p[it - 1] + p[it - 2]) }
+            assertTrue("$s at $t bends by $bend in one step", bend < 0.03f)
+        }
+    }
+
     @Test fun itMovesWithTime() {
         for (s in Sound.entries) {
             val a = horizon(s, 0f)

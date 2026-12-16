@@ -111,8 +111,8 @@ retired.
 - The chosen tab, a focused field and a switch that is on are the accent.
 - No rule under a screen title and none above a section's name: the title's size and weight carry
   it. Dividers between items stay neutral hairlines.
-- Galene and Kairos have little to count; their ticks appear only where there is progress
-  (Galene's sleep timer, Kairos's breathing rounds).
+- Galene and Kairos have little to count. Kairos's ticks appear only where there is progress
+  (its breathing rounds); Galene shows none: its sleep timer is a mono figure in the header.
 
 ## Components
 
@@ -161,7 +161,7 @@ screenshots lead with dark, and the Play graphics are dark.
 | Lyceum | Lyceum – Daily Journal | the daily journal | One quiet page a day. |
 | Telos | Telos – Tasks & Goals | the task book | Tasks with a reason. |
 | Kairos | Kairos – Calm Tools | the calm kit | Calm tools for hard moments. |
-| Galene | Galene – Calm Noise | the noise machine | Steady noise for focus and sleep. |
+| Galene | Galene – White Noise & Nature | the noise machine | Steady noise for focus and sleep. |
 
 ## Plain, not a template
 
@@ -236,7 +236,7 @@ a switch or the current value on the right, hairlines between groups, section na
   - Lyceum: today's prompt; tap to write.
   - Telos: today's tasks; add a task.
   - Kairos: urge and panic, two buttons.
-  - Galene: the colour that's playing, with play/pause.
+  - Galene: the sound or mix that's playing, with play/pause.
 - With the app lock on and "Hide widgets while locked" set, a widget shows "Locked" and the app's
   name only. Kairos's panic button is never hidden.
 - Widget previews (`previewLayout`/`previewImage`) and descriptions say what the widget does in
@@ -251,7 +251,7 @@ and the full description of each are in toolcrate-family's `design/identities.md
 
 | App | Idea | Motif | Signature interaction | Home accent | Site opening |
 |---|---|---|---|---|---|
-| Galene | The sea line | One horizon line, drawn from the playing sound | Drag the line to tune between noise colours; the sleep timer lowers it and the sound fades with it | Tide | `horizon` |
+| Galene | The sea line | One horizon line, drawn from the playing sound | Drag the line to tune between noise colours; the sleep timer lowers it and the sound fades with it | Mono | `horizon` |
 | Stagira | The ledger | Real tallies struck in fives; names and figures joined by dotted leaders | Hold to strike the day; the fifth stroke crosses the four, with one firm tap | Mono | `ledger` |
 | Lyceum | The page and its margin | A margin rule holding the date, word count and week in mono | Keep the page: your words step back, a hairline draws, the passage answers below | Sage, light first | `journal-page` |
 | Kairos | Two doors and a breath | Concentric rings around the breathing circle | Eyes-closed breathing: a thumb on the circle, a soft tap at each turn (the pace stays the engine's; never a hold) | Dusk | `breath` |
@@ -273,13 +273,10 @@ after it (the sections, the footer) stays shared. `site.css` styles them and `si
 work, in the browser only: nothing is sent or stored.
 
 - **`horizon` (Galene):** `<section class="opening horizon">` with `.kicker`, `h1` and `.lede`;
-  `<div class="tones" role="group" aria-label="Noise colour">` holding a `<button type="button"
-  data-tone="…" aria-pressed="…">` for each of `violet blue white pink brown` (one pressed); then
-  `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
-  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>` and `<button
-  class="btn btn-solid" id="listen" type="button">`; then `<div class="sea-floor">` with a
-  `.facts` line. The line is drawn from the chosen colour, and the button plays that noise,
-  generated with Web Audio.
+  then `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
+  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>`; then `<div
+  class="sea-floor">` with a `.facts` line. `site.js` draws one smooth, still line of a few long
+  swells. The site plays no sound (the owner asked for no samples): the app is where to listen.
 - **`ledger` (Stagira):** `<section class="opening ledger">` with `<div class="ledger-count"><span
   class="count">214</span><p class="kicker">…</p></div>`, `<div class="ledger-copy">` (kicker,
   `h1`, `.lede`, a `.get` with `<button class="btn btn-solid" id="strike" type="button">`), `<div
