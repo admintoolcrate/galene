@@ -273,13 +273,10 @@ after it (the sections, the footer) stays shared. `site.css` styles them and `si
 work, in the browser only: nothing is sent or stored.
 
 - **`horizon` (Galene):** `<section class="opening horizon">` with `.kicker`, `h1` and `.lede`;
-  `<div class="tones" role="group" aria-label="Noise colour">` holding a `<button type="button"
-  data-tone="…" aria-pressed="…">` for each of `violet blue white pink brown` (one pressed); then
-  `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
-  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>` and `<button
-  class="btn btn-solid" id="listen" type="button">`; then `<div class="sea-floor">` with a
-  `.facts` line. The line is drawn from the chosen colour, and the button plays that noise,
-  generated with Web Audio.
+  then `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
+  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>`; then `<div
+  class="sea-floor">` with a `.facts` line. `site.js` draws one smooth, still line of a few long
+  swells. The site plays no sound (the owner asked for no samples): the app is where to listen.
 - **`ledger` (Stagira):** `<section class="opening ledger">` with `<div class="ledger-count"><span
   class="count">214</span><p class="kicker">…</p></div>`, `<div class="ledger-copy">` (kicker,
   `h1`, `.lede`, a `.get` with `<button class="btn btn-solid" id="strike" type="button">`), `<div
