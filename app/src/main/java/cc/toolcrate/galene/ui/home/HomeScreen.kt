@@ -36,6 +36,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -412,11 +415,10 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                         Text("${layer.level} %", style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     val levelLabel = stringResource(R.string.level_of, name)
-                    Slider(
-                        value = layer.level.toFloat(),
-                        onValueChange = { actions.setLevel(layer.sound, it.roundToInt()) },
+                    QuietSlider(
+                        value = layer.level,
+                        onValueChange = { actions.setLevel(layer.sound, it) },
                         onValueChangeFinished = actions.levelSettled,
-                        valueRange = 0f..100f,
                         modifier = Modifier.height(32.dp).semantics { contentDescription = levelLabel },
                     )
                 }
@@ -432,6 +434,8 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
         TextButton(
             onClick = { naming = true },
             enabled = state.preset == null && (state.presets.size < Preset.MAX),
+            // No inset, so the words line up with the names above.
+            contentPadding = PaddingValues(end = 12.dp),
             modifier = Modifier.heightIn(min = 48.dp).padding(top = 4.dp),
         ) {
             Text(
@@ -482,14 +486,17 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
             .background(cs.surfaceContainerLow)
             .horizontalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-            .padding(horizontal = 20.dp, vertical = 4.dp),
+            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // Every card as tall as the tallest, so the row reads as one shelf.
         state.allPresets.forEach { preset ->
             val on = preset == state.preset
             Column(
                 Modifier
                     .width(164.dp)
+                    .fillMaxHeight()
                     .clip(MaterialTheme.shapes.large)
                     .background(cs.surface)
                     .border(if (on) 1.5.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
@@ -614,16 +621,10 @@ private fun timerLine(state: PlayerState): String? = when {
 private fun VolumeRow(volume: Int, actions: HomeActions) {
     val label = stringResource(R.string.volume_percent, volume)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = volume.toFloat(),
-            onValueChange = { actions.setVolume(it.toInt()) },
+        QuietSlider(
+            value = volume,
+            onValueChange = actions.setVolume,
             onValueChangeFinished = actions.volumeSettled,
-            valueRange = 0f..100f,
-            colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = LocalOff.current,
-            ),
             modifier = Modifier.weight(1f).semantics { stateDescription = label },
         )
         Spacer(Modifier.width(16.dp))
@@ -656,4 +657,27 @@ private fun TimerChoices(minutes: Int, onSet: (Int) -> Unit) {
             )
         }
     }
+}
+
+/**
+ * A slider in the family look: the active part in the accent, the rest in the "off" grey, and
+ * no dot at the end of the track (Material's stop indicator read as a stray mark).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuietSlider(value: Int, onValueChange: (Int) -> Unit, onValueChangeFinished: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = SliderDefaults.colors(
+        thumbColor = MaterialTheme.colorScheme.primary,
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = LocalOff.current,
+    )
+    Slider(
+        value = value.toFloat(),
+        onValueChange = { onValueChange(it.roundToInt()) },
+        onValueChangeFinished = onValueChangeFinished,
+        valueRange = 0f..100f,
+        colors = colors,
+        track = { SliderDefaults.Track(sliderState = it, colors = colors, drawStopIndicator = null) },
+        modifier = modifier,
+    )
 }

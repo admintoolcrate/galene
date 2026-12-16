@@ -129,6 +129,9 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 .slide { flex: 0 0 100%; margin: 0; padding: 16px 0 14px; scroll-snap-align: start; scroll-snap-stop: always; background: var(--slide-bg, #fff); }
 .slide img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; pointer-events: none; -webkit-user-drag: none; }
 .slide.dark { --slide-bg: #000; }
+/* The phone in a section rather than the opening (Galene shows its screens there): no wider than
+   it is beside the opening's text, and on the left of the section's text column. */
+.part-body > .demo { max-width: 340px; }
 .status, .home-ind { display: none; }
 .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
 .arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); cursor: pointer; }
@@ -229,6 +232,7 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 @media (max-width: 960px) {
   .hero { display: block; padding-top: 56px; }
   .demo { max-width: 300px; margin: 56px auto 0; }
+  .part-body > .demo { margin: 0 auto; }
   .part, .foot-inner { grid-template-columns: 1fr; gap: 20px; }
   .foot-small { grid-column: 1; }
   .support { grid-template-columns: 1fr; }

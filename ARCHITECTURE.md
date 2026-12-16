@@ -160,6 +160,7 @@ foreground service from the background). The rest of the widget opens `MainActiv
 | `FormatTest` | timer durations and minutes left |
 | `PrefsTest` | settings and appearance round trip; a damaged or unreadable file gives the defaults |
 | `PrivacyTest` | no network code |
+| `SiteTest` | the home page lists every ready-made mix as the app words it, and the guide names each |
 | `screenshots/` (only with `-Pscreenshots=true`) | draws every screen and the widget to `app/build/screenshots`, store slides to `app/build/store-screenshots`, and 30 s of each synthesized sound |
 
 `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. CI
