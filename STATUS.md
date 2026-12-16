@@ -72,7 +72,8 @@ toolcrate-family. Work since then is non-visual:
 ## What's built
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
   toolcrate.cc noise generator.
-- **Nature, made live** (`sound/NatureSources`): sea, rain, wind and bubbles. They're in stereo,
+- **Nature, made live** (`sound/NatureSources`): sea, rain, wind, bubbles, waterfall, thunder, wind
+  chimes and fan. They're in stereo,
   never loop, are soft at the top, and every one plays at `NoiseSource.TARGET_RMS`. Bubbles was
   called Stream before 0.3.0: `Sound.fromKey("stream")` gives Bubbles. The synthesized fire was
   removed.
@@ -90,18 +91,29 @@ toolcrate-family. Work since then is non-visual:
   headphones-out handling, a wake lock.
   - Crossfades between sounds; fades on start, pause and stop.
   - The sleep timer (off, 15 to 90 min) counts only while playing and fades out over the last 20 s.
-- **UI:** the family's new look, "precise and quiet" (merged in galene#11): Geist and Geist Mono, black and white with a chosen accent, small corners. Home has the
-  header row (mark, name, the state in mono, Settings), the sound's name large, the sea line
-  drawn from the sound (drag up for brighter, down for deeper; TalkBack actions; still with
-  animations off; sinks as the timer runs; the sea under it runs to the bottom of the page), the
-  colour scale (the only place colours are listed), the timer as tally ticks, Play/Pause with a
-  small Stop, the nature sounds as plain names, volume and the timer. Settings has Appearance (Theme Light · Dark, following the phone until chosen;
-  Accent Mono · Slate · Sage · Dusk · Tide; Cover on opening, on by default; Widget transparency
-  with a preview), a Privacy line and About (opens the About page, version). About has the credits.
+- **UI:** the family's look, "precise and quiet": Geist and Geist Mono, black and white with a
+  chosen accent (Mono by default), small corners. Home, top to bottom:
+  - the header row (mark, name, a mono state or "28:14 left", Settings);
+  - the sound or mix's name, large;
+  - the sea line drawn from what's playing. It is smooth by design: at most eight waves across,
+    no sharp bends (`HorizonShapeTest`). Drag it up for brighter, down for deeper. It's still
+    with animations off and sinks as the timer runs;
+  - Play/Pause with a small Stop;
+  - Mixes: the eight ready-made ones and your own, as one-tap cards (hold your own to delete);
+  - In the mix: each sound with its icon, a level slider and a remove button, then Save as preset;
+  - every sound by group (Noise, Water, Weather, Outdoors, Indoors) with an icon: tap to add or
+    remove, hold to play it alone;
+  - volume and the sleep timer.
+
+  Settings has Appearance (Theme Light · Dark, following the phone until chosen; Accent Mono ·
+  Slate · Sage · Dusk · Tide; Cover on opening; Widget transparency with a preview), a Privacy
+  line and About (credits, version).
 - **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause button; the rest opens
   the app. Follows the theme, the accent and the transparency setting.
-- **Site:** https://galene.toolcrate.cc (`docs/`). Its features and FAQ cover the eight nature
-  sounds, the recordings, the widget and the theme choice. `/guide/` walks through every screen.
+- **Site:** https://galene.toolcrate.cc (`docs/`). The opening is the heading and one smooth,
+  still sea line; the site plays no sound (the owner asked for no samples). Then the app's screens
+  in a phone, How it works, What it does, the eight ready-made mixes (`SiteTest` keeps them in
+  step with the app), Privacy, Questions. `/guide/` walks through every screen.
 - **Documentation:** `ARCHITECTURE.md` (app and site) and `docs/guide.md` (for people using it).
   Keep both current with every change.
 - **Play drafts:** `docs/play-store/` holds the listing, privacy policy and `RELEASE.md` with the
@@ -112,8 +124,9 @@ toolcrate-family. Work since then is non-visual:
 
 ## Sea-line rollout (Galene #16–#18)
 
-- The family opening landed in #18, with Tide as the default; Galene now starts in Mono. The site uses the synced Web Audio
-  player. Only Listen starts a preview. Saved accents, including Mono, still win on Android.
+- The family opening landed in #18, with Tide as the default; Galene now starts in Mono. The
+  site's Web Audio preview was removed on 16 December (galene#27, toolcrate-family#13): no
+  samples. Saved accents still win on Android.
 - Android's home now has the sea line (`ui/home/HorizonShape`, drawn in `HomeScreen`): it follows
   the chosen sound, is drawn still with animations off, tunes by drag, by the scale or by
   TalkBack's Brighter / Deeper, and never starts playback. The store slides were redrawn with
@@ -139,38 +152,95 @@ toolcrate-family. Work since then is non-visual:
 - Phone checks for all of it are in `RELEASE.md`.
 
 ## To do, in order
-1. **Check the widget and settings on a phone** (with item 4): see the new lines in
-   `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.
-2. **Store graphics** — the seven slides, now in Mono, match the website carousel. Galene
-   starts in Mono: the owner found Tide too blue. `docs/family-look.md` still lists Tide as
-   Galene's accent; change that in toolcrate-family. The shared icon and feature graphic are unchanged.
-3. **Fire loudness: done, the owner chose the matched fire over the original.** The old fire was
-   -20.8 LUFS, the other recordings about -12.3, with crackles already peaking at 0.94, so it
-   could only get louder by turning the crackles down. `prepare_recordings.py` now raises it to
-   -12.3 LUFS with a fast limiter (the bundled file measures -12.5). Still to do: listen on a
-   phone. `tools/fire_candidates.py OUT` remakes the candidates that were compared:
-   - `fire-matched.ogg`: -12.4 LUFS; crest factor 23.7 → 14.2 dB, and less top end (energy above
-     6 kHz 18 % → 8 %): the crackles are softer and duller.
-   - `fire-halfway.ogg`: -16.6 LUFS; crest 19.0 dB, above 6 kHz 12 %.
-   If the matched fire sounds too dull on a phone, try a denser recording. The candidates already measured, cleanest first:
-   - `martats` 138018 (in use)
-   - `NoOneIsReal` 387128 (mono)
-   - `mcmikai` 532191 (60 s only)
-   - `uniuniversal` 620007
-4. **On a phone**, which can't be done here. No emulator has run the MediaCodec decoder yet.
-   - A recorded sound starts within about a second.
-   - There's no click at the loop point.
-   - Then go through the checks in `docs/play-store/RELEASE.md`.
-5. **Later, if wanted:**
-   - Mixes (two or three sounds at once).
-   - Mention the nature sounds on the toolcrate.cc noise generator page and Galene card.
-   - Release to Play: steps in `RELEASE.md`.
+Everything left in the app needs the owner and a phone; the code side is done.
+
+1. **On a phone** (can't be done here; no emulator has run the MediaCodec decoder yet). Install
+   the debug APK and go through `docs/play-store/RELEASE.md` in order. Above all:
+   - long playback with the screen locked; notification and lock-screen controls;
+   - headphones out, a phone call, the sleep timer across a pause;
+   - mixing: four sounds at once on a slower phone (no stutter), crossfades when adding or
+     removing one, a ready-made mix starts at once from a tap;
+   - the new sounds (waterfall, thunder, wind chimes, fan) and the louder fire: does anything
+     startle, is the fire too dull? (Other fire recordings already measured, cleanest first:
+     `martats` 138018 in use, `NoOneIsReal` 387128 mono, `mcmikai` 532191 60 s only,
+     `uniuniversal` 620007; `tools/fire_candidates.py OUT` remakes the compared versions.)
+   - a recording starts within about a second, with no click at the loop;
+   - the sea line: the drag feels right (40 dp a step), little battery with the screen on;
+   - the widget in a launcher; TalkBack; the largest font.
+2. **Release to Play** (owner only): steps in `RELEASE.md`. The store slides are current.
+3. **Owner's choice, any time:**
+   - The Play feature graphic's tagline still reads "Steady noise for focus and sleep." (the
+     family's table in `family-look.md`). Say if it should mention mixing; then remake it with
+     `tools/family_graphics.py`.
+   - Dependency updates lint lists (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and others) touch the
+     whole build; choose a moment.
+   - The other four sites get toolcrate-family#13's `site.css`/`site.js` at their next sync
+     (`tools/sync.py pr` there); it only changes Galene's parts.
+   - Mention the nature sounds and mixing on the toolcrate.cc noise generator page and Galene
+     card (`toolcrate-site` repo, not reachable from a Galene session).
+4. **Visuals:** see the brief below. Optional; only where they help.
+
+## Brief: visuals for the site and app (for ChatGPT, or anyone making images)
+
+The owner would like a few visuals added to the site, and to the app only where they fit
+quietly. This brief is for ChatGPT (or another image maker) to draw them; a Galene coding
+session then wires them in, runs the tests and redraws the screenshots. Read
+`docs/family-look.md` first: it is the design language for the app and the site.
+
+**The look, in short.** Precise and quiet. Black line drawings on white, and the same drawings
+white on true black (#000) in dark mode. Neutral greys only; no colour except, at most, the
+person's chosen accent, which the code applies (so draw in one ink). Strokes about 1.5 px at
+24 px (scale up evenly), round caps and joins, no fills or only flat ones. No gradients, glows,
+shadows, textures, 3D, photos, people, faces, hands, babies, beds, brands, text or lettering in
+the image, red, or anything that startles. Calm, still, a lot of empty space. The motif is
+Galene's own: a low moon over a level sea line; long, smooth swells, never jagged.
+
+**Deliver** SVG (preferred: strokes only, `stroke="currentColor"`, `fill="none"`, a `viewBox`, no
+embedded raster, under 10 KB each) or, only where SVG can't work, PNG at 2x with a transparent
+background (under 150 KB). Give each a file name, one line of alt text in plain words (what it
+shows, not what it means), and where it goes from the list below. Own work only, or CC0 with
+the source named (it is then credited on the site's FAQ).
+
+**Where visuals would help (pick a few, not all):**
+1. *Site, Ready-made mixes* (`docs/index.html`, `#mixes`): a small line icon beside each of the
+   eight mixes, built from the app's own sound icons (`ui/components/SoundIcon.kt` draws them:
+   colours as sine waves, sea, rain, wind, brook, birds, crickets, fire, bubbles, waterfall,
+   thunder, chimes, fan). 24 px, same stroke. File names `docs/assets/mix-<name>.svg`.
+2. *Site, The name* (the γαλήνη passage): one wide, quiet drawing of a still sea at night, a
+   low moon and its line on the water. About 1200x300, mostly empty. `docs/assets/calm-sea.svg`.
+3. *Site, How it works*: three tiny drawings for the three steps (a card tapped, a timer dial
+   with a short arc, a phone face down). 48 px. `docs/assets/step-1.svg` to `step-3.svg`.
+4. *Share image* (`docs/assets/og.jpg`, 1200x630, the picture link previews show): the mark,
+   "Galene" and "Noise that never loops." on true black, with one smooth sea line. Text is
+   allowed here only, in Geist (`docs/assets/fonts/`). JPG under 120 KB.
+5. *App, only if it reads as calm:* one small drawing at the top of About (the moon over the sea
+   line, 120 dp wide), and perhaps the same, smaller, on the cover shown on opening. Android vector
+   drawables are made from the SVG (`res/drawable/`, `android:strokeColor="?attr/colorOnSurface"`
+   or set in code), so keep paths simple: no masks, no filters, no text.
+
+**Don't:**
+- change the shared files (`docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, fonts,
+  family marks): style changes go through `admintoolcrate/toolcrate-family`;
+- add anything that loads from the internet (the app has no network permission; the site
+  serves its own files);
+- add pictures to the sea line, the header or the sound list: those are kept bare on purpose;
+- add health claims in alt text or captions ("for better sleep", "soothes").
+
+**Wiring in (the coding session's part):** put the files in place, add `alt` (or `aria-hidden`
+when a picture only repeats the text), check light, dark and phone width with `cd docs && jekyll
+build`, add a test if a list of images must match the app (as `SiteTest` does for the mixes),
+then update `ARCHITECTURE.md`, this file and, if the app changed, the screenshots and the guide.
 
 ## Decisions made with the owner
 - Name: Galene (γαλήνη, a calm sea). Scope: a full app, site and Play drafts.
-- Tabs: "Noise" and "Nature".
+- Sounds are listed by group (Noise, Water, Weather, Outdoors, Indoors), and any of them mix
+  with any other, up to four (the owner: "mix and match or use them solo").
 - Synthesize where it sounds right; use CC0 recordings where it can't (birds, crickets, fire, a
-  brook). Recordings are bundled, never downloaded. No thunder: it startles.
+  brook). Recordings are bundled, never downloaded. Thunder was added at the owner's request, far
+  off and without cracks, so it doesn't startle.
+- Default accent Mono (the owner found Tide too blue). No colour scale or tick bar on home (the
+  owner found them redundant). Fussy baby is brown noise and a fan (the owner's choice over white).
+  The sea line is smooth. The site plays no sound.
 - The synthesized stream "sounds like bubbles", so it's called Bubbles. The synthesized fire
   wasn't good enough, so it was replaced by a recording. The first fire recording had background
   noise, so it was replaced as well.
