@@ -1,6 +1,8 @@
 package cc.toolcrate.galene.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import cc.toolcrate.galene.sound.Mix
+import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import java.io.File
 import java.nio.file.Files
@@ -37,6 +39,18 @@ class PrefsTest {
         assertEquals(Settings(), p.load())
         p.save(Settings(Sound.Rain, 35, 45))
         assertEquals(Settings(Sound.Rain, 35, 45), p.load())
+    }
+
+    @Test fun keepsTheMixAndThePresets() = runBlocking {
+        val p = prefs(File(dir, "m.preferences_pb"))
+        val mix = Mix.solo(Sound.Brown).with(Sound.Rain, 40).with(Sound.Fire)
+        p.save(Settings(mix.lead, 50, 30, mix))
+        assertEquals(mix, p.load().mix)
+        assertEquals(Sound.Brown, p.load().sound)
+        assertEquals(emptyList<Preset>(), p.loadPresets())
+        val presets = listOf(Preset("Night", mix), Preset("Desk", Mix.solo(Sound.Pink)))
+        p.savePresets(presets)
+        assertEquals(presets, p.loadPresets())
     }
 
     @Test fun keepsTheAppearance() = runBlocking {

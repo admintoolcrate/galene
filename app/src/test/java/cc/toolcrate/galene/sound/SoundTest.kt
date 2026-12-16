@@ -26,7 +26,7 @@ class SoundTest {
     @Test fun oldAndUnknownKeys() {
         assertEquals(Sound.Bubbles, Sound.fromKey("stream"))
         assertEquals(Sound.Default, Sound.fromKey(null))
-        assertEquals(Sound.Default, Sound.fromKey("thunder"))
+        assertEquals(Sound.Default, Sound.fromKey("gong"))
     }
 
     @Test fun onlyNoiseHasASlope() {

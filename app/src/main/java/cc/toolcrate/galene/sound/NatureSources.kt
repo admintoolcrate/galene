@@ -22,6 +22,10 @@ object NatureSources {
         Sound.Rain -> RainSource(sampleRate, random)
         Sound.Wind -> WindSource(sampleRate, random)
         Sound.Bubbles -> BubblesSource(sampleRate, random)
+        Sound.Waterfall -> WaterfallSource(sampleRate, random)
+        Sound.Thunder -> ThunderSource(sampleRate, random)
+        Sound.Chimes -> ChimesSource(sampleRate, random)
+        Sound.Fan -> FanSource(sampleRate, random)
         else -> error("$sound is not a synthesized nature sound")
     }
 
@@ -232,4 +236,205 @@ private class BubblesSource(private val rate: Int, private val random: Random) :
     }
 
     companion object { const val GAIN = 0.547f }
+}
+
+/**
+ * Thunder: a storm far off. Slow rolls of thunder come every half a minute or so, each swelling
+ * in over a second or two and grumbling away for several more; nothing cracks or starts
+ * suddenly. Under them, the hush of rain across the fields and a low, steady rumble.
+ */
+private class ThunderSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 2400f, GAIN) {
+
+    private inner class Roll {
+        private var t = 0; private var attack = 1; private var length = 1
+        private var strength = 0f
+        var pan = 0f; private set
+        var env = 0f; private set
+        /** Samples until this roll begins; it waits silent till then. */
+        private var wait = 0
+
+        init { schedule(random.nextFloat() * 12f) }
+
+        private fun schedule(inSeconds: Float) {
+            wait = (inSeconds * rate).toInt()
+            attack = (rate * (1.2f + 1.6f * random.nextFloat())).toInt()
+            length = attack + (rate * (5f + 6f * random.nextFloat())).toInt()
+            val r = random.nextFloat()
+            strength = 0.35f + 0.65f * r * r
+            pan = random.nextFloat() * 1.4f - 0.7f
+            t = 0
+        }
+
+        fun next() {
+            if (wait > 0) { wait--; env = 0f; return }
+            env = if (t < attack) {
+                val x = t.toFloat() / attack
+                x * x * (3 - 2 * x) * strength
+            } else {
+                kotlin.math.exp(-3.2f * (t - attack).toFloat() / (length - attack)) * strength
+            }
+            if (++t >= length) schedule(14f + 30f * random.nextFloat())
+        }
+    }
+
+    private val rolls = arrayOf(Roll(), Roll())
+    private val grumble = Drift(rate, random, 0.45f, 1f, 3f, 2.5f)
+    private val brownL = Brownian(); private val brownR = Brownian()
+    private val lowL = Svf(rate, 220f, 0.7f); private val lowR = Svf(rate, 240f, 0.7f)
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val hushL = Svf(rate, 1300f, 0.6f); private val hushR = Svf(rate, 1300f, 0.6f)
+    private val farL = OnePole(rate, 90f); private val farR = OnePole(rate, 90f)
+
+    override fun step() {
+        val wl = random.white(); val wr = random.white()
+        val bl = brownL.process(wl); val br = brownR.process(wr)
+        lowL.process(bl); lowR.process(br)
+        hushL.process(pinkL.process(random.white())); hushR.process(pinkR.process(random.white()))
+        val g = grumble.next()
+        var l = hushL.low * 0.16f + farL.process(bl) * 2.4f
+        var r = hushR.low * 0.16f + farR.process(br) * 2.4f
+        for (roll in rolls) {
+            roll.next()
+            val e = roll.env * g * 14f
+            l += lowL.low * e * panL(roll.pan)
+            r += lowR.low * e * panR(roll.pan)
+        }
+        emit(l, r)
+    }
+
+    companion object { const val GAIN = 0.534f }
+}
+
+/**
+ * Wind chimes: metal tubes in a soft breeze. Each strike rings a few inharmonic partials (as a
+ * hanging tube does) that fade over seconds; the tubes are tuned to a pentatonic scale, so any
+ * two sound well together, and they're struck more often as the breeze gusts. Each strike comes
+ * in over a few milliseconds, never with a click.
+ */
+private class ChimesSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 6500f, GAIN) {
+
+    /** A pool of ringing partials, each a slowly shrinking rotating phasor. */
+    private val size = 48
+    private val re = FloatArray(size); private val im = FloatArray(size)
+    private val cw = FloatArray(size); private val sw = FloatArray(size)
+    private val decay = FloatArray(size); private val amp = FloatArray(size)
+    private val onset = FloatArray(size); private val pan = FloatArray(size)
+    private var next = 0
+    private val attack = decayFor(0.004f, rate)
+
+    private val breeze = Drift(rate, random, 0.15f, 1f, 0.25f, 0.25f)
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val airL = Svf(rate, 500f, 0.8f); private val airR = Svf(rate, 540f, 0.8f)
+
+    private fun strike() {
+        val tube = random.nextInt(NOTES.size)
+        val hz = NOTES[tube]
+        val velocity = 0.25f + 0.75f * random.nextFloat()
+        val p = TUBE_PAN[tube]
+        for (k in RATIOS.indices) {
+            val i = next; next = (next + 1) % size
+            val w = (2.0 * Math.PI * hz * RATIOS[k] / rate)
+            cw[i] = kotlin.math.cos(w).toFloat(); sw[i] = kotlin.math.sin(w).toFloat()
+            re[i] = 1f; im[i] = 0f
+            decay[i] = decayFor(DECAYS[k] * (0.8f + 0.4f * random.nextFloat()), rate)
+            amp[i] = velocity * LEVELS[k]
+            onset[i] = 1f
+            pan[i] = p
+        }
+    }
+
+    override fun step() {
+        val b = breeze.next()
+        if (random.happens(0.5f + 3.2f * b * b, rate)) strike()
+        var l = 0f; var r = 0f
+        for (i in 0 until size) {
+            if (amp[i] < 1e-5f) continue
+            val x = re[i] * cw[i] - im[i] * sw[i]
+            val y = re[i] * sw[i] + im[i] * cw[i]
+            re[i] = x; im[i] = y
+            onset[i] *= attack
+            amp[i] *= decay[i]
+            val a = amp[i] * (1f - onset[i])
+            // The right ear hears each partial a quarter-cycle later, as a tube to one side
+            // reaches the ears at different times: a ringing tube, not a tone inside the head.
+            l += y * a * panL(pan[i]); r += x * a * panR(pan[i])
+        }
+        airL.process(pinkL.process(random.white())); airR.process(pinkR.process(random.white()))
+        emit(l + airL.band * 0.05f * b, r + airR.band * 0.05f * b)
+    }
+
+    companion object {
+        const val GAIN = 0.284f
+        /** A major pentatonic from C5: no two tubes clash. */
+        private val NOTES = floatArrayOf(523.25f, 587.33f, 659.26f, 783.99f, 880f, 1046.5f)
+        private val TUBE_PAN = floatArrayOf(-0.8f, -0.4f, 0.15f, 0.5f, -0.15f, 0.8f)
+        /** A free tube's first partials, and how loud and how long each rings. */
+        private val RATIOS = floatArrayOf(1f, 2.756f, 5.404f)
+        private val LEVELS = floatArrayOf(1f, 0.3f, 0.08f)
+        private val DECAYS = floatArrayOf(2.6f, 1.2f, 0.45f)
+    }
+}
+
+/**
+ * A fan: a steady rush of air, a soft low whir from the motor and the faint, even beat of the
+ * blades. It doesn't change, which is the point.
+ */
+private class FanSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 3200f, GAIN) {
+
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val airL = Svf(rate, 650f, 0.6f); private val airR = Svf(rate, 700f, 0.6f)
+    private val lowL = OnePole(rate, 160f); private val lowR = OnePole(rate, 160f)
+    private val wobble = Drift(rate, random, 0.97f, 1.03f, 0.3f, 0.3f)
+    private var phase = 0f
+    private var blade = 0f
+
+    override fun step() {
+        val w = wobble.next()
+        phase += (2f * Math.PI.toFloat() * HUM_HZ * w / rate); if (phase > 2f * Math.PI.toFloat()) phase -= 2f * Math.PI.toFloat()
+        blade += (2f * Math.PI.toFloat() * BLADE_HZ * w / rate); if (blade > 2f * Math.PI.toFloat()) blade -= 2f * Math.PI.toFloat()
+        val beat = 1f + 0.06f * kotlin.math.sin(blade)
+        val hum = 0.012f * (kotlin.math.sin(phase) + 0.4f * kotlin.math.sin(2f * phase))
+        val xl = pinkL.process(random.white()); val xr = pinkR.process(random.white())
+        airL.process(xl); airR.process(xr)
+        val l = (airL.low * 0.5f + lowL.process(xl) * 0.4f) * beat + hum
+        val r = (airR.low * 0.5f + lowR.process(xr) * 0.4f) * beat + hum
+        emit(l, r)
+    }
+
+    companion object {
+        const val GAIN = 0.12f
+        private const val HUM_HZ = 100f
+        private const val BLADE_HZ = 16f
+    }
+}
+
+/**
+ * A waterfall: a great deal of water falling a long way. A deep, wide roar, and over it the
+ * dense spray of thousands of bubbles a second, steady but never still.
+ */
+private class WaterfallSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 4200f, GAIN) {
+
+    private val pinkL = Pink(); private val pinkR = Pink()
+    private val roarL = Svf(rate, 900f, 0.5f); private val roarR = Svf(rate, 950f, 0.5f)
+    private val brownL = Brownian(); private val brownR = Brownian()
+    private val deepL = OnePole(rate, 200f); private val deepR = OnePole(rate, 200f)
+    private val sprayL = Bubbles(rate, 96); private val sprayR = Bubbles(rate, 96)
+    private val surge = Drift(rate, random, 0.85f, 1.1f, 0.8f, 0.6f)
+
+    override fun step() {
+        val s = surge.next()
+        if (random.happens(900f * s, rate)) sprayL.spawn(random.logBetween(600f, 3600f), 0.02f + 0.05f * random.nextFloat())
+        if (random.happens(900f * s, rate)) sprayR.spawn(random.logBetween(600f, 3600f), 0.02f + 0.05f * random.nextFloat())
+        val wl = random.white(); val wr = random.white()
+        roarL.process(pinkL.process(wl)); roarR.process(pinkR.process(wr))
+        val l = roarL.low * 0.3f * s + deepL.process(brownL.process(wl)) * 3f + sprayL.next()
+        val r = roarR.low * 0.3f * s + deepR.process(brownR.process(wr)) * 3f + sprayR.next()
+        emit(l, r)
+    }
+
+    companion object { const val GAIN = 0.266f }
 }

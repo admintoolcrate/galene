@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
+import cc.toolcrate.galene.sound.Mix
+import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.data.Appearance
 import cc.toolcrate.galene.data.ThemeChoice
@@ -62,6 +64,15 @@ internal fun shoot(
 
 internal val playing = PlayerState(
     status = Status.Playing, sound = Sound.Brown, volume = 60, timerMinutes = 30, timerLeftMs = 28 * 60_000L + 14_000,
+)
+
+/** Brown with rain under it, and two saved presets. */
+internal val mixing = playing.copy(
+    layers = Mix.solo(Sound.Brown).with(Sound.Rain, 55),
+    presets = listOf(
+        Preset("Night", Mix.solo(Sound.Brown).with(Sound.Rain, 40).with(Sound.Fire, 30)),
+        Preset("Focus", Mix.solo(Sound.Pink).with(Sound.Brook, 50)),
+    ),
 )
 
 /**
@@ -123,6 +134,9 @@ class Screenshots {
             SettingsScreen(Appearance(theme = ThemeChoice.Dark, accent = AccentChoice.Slate), playing, SettingsActions())
         }, AccentChoice.Slate)
     }
+    @Test fun mixLight() = shoot(rule, dir, "light-home-mix", { HomeScreen(mixing, HomeActions()) })
+    @Test fun mixDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-home-mix", { HomeScreen(mixing, HomeActions()) }) }
+    @Test fun mixBig() { RuntimeEnvironment.setFontScale(2f); shoot(rule, dir, "big-home-mix", { HomeScreen(mixing, HomeActions()) }) }
     @Test fun cover() = shoot(rule, dir, "cover", { CoverPage(GaleneIdentity) })
     @Test fun aboutDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-about", { AboutScreen {} }) }
 }
@@ -140,9 +154,14 @@ class StoreScreenshots {
     private val dir = "build/store-screenshots"
 
     // Dark first (docs/family-look.md, "Dark first").
-    @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(playing, HomeActions()) }) }
-    @Test fun s2() = shoot(rule, dir, "2-colours", { HomeScreen(playing.copy(sound = Sound.Pink), HomeActions()) })
-    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) })
+    @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(mixing.copy(presets = emptyList()), HomeActions()) }) }
+    @Test fun s2() = shoot(rule, dir, "2-colours", {
+        val baby = Preset.ReadyMade.first().mix
+        HomeScreen(playing.copy(sound = baby.lead, layers = baby, timerMinutes = 0, timerLeftMs = 0), HomeActions())
+    })
+    @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(mixing, HomeActions()) }, before = {
+        rule.onNodeWithText("Bubbles").performScrollTo()
+    })
     @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }, before = {
         rule.onNodeWithText("No ads, no accounts. Everything stays on your phone.").performScrollTo()
     })

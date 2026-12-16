@@ -19,7 +19,8 @@ nothing, sends nothing, and has no internet access at all.**
 Galene stores a few settings **only on your phone**, in the app's private storage, so it starts
 the way you left it:
 
-- the sound you last chose;
+- the sounds you last chose, and the level of each in your mix;
+- the mixes you saved as presets, under the names you gave them;
 - the volume you set;
 - the sleep timer length you chose;
 - how it looks: Light or Dark, whether its cover shows on opening, and how transparent its

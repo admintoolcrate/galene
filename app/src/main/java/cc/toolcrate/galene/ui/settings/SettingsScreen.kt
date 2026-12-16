@@ -328,7 +328,7 @@ private fun WidgetPreview(transparency: Int, state: PlayerState) {
             val playing = state.status == Status.Playing && !state.fadingOut
             // A fully clear widget shows its text as the page would: in the page's ink.
             Column(Modifier.weight(1f)) {
-                Text(state.sound.label, style = MaterialTheme.typography.titleMedium, color = cs.onBackground)
+                Text(state.title, style = MaterialTheme.typography.titleMedium, color = cs.onBackground)
                 Text(
                     stringResource(
                         when {

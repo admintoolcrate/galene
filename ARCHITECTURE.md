@@ -35,11 +35,12 @@ No Android imports, so every part is unit-tested on the JVM.
 
 | File | What it does |
 |---|---|
-| `Sound.kt` | Every sound, in two `Category`s (Noise, Nature), with its label, line, key (stored in prefs) and, for recordings, its `Recording` credit. `next()`/`previous()` cycle within a category. `fromKey("stream")` gives Bubbles (renamed in 0.3.0). |
+| `Sound.kt` | Every sound, in two `Category`s (Noise, Nature) and five display `Group`s (Noise, Water, Weather, Outdoors, Indoors), with its label, line, key (stored in prefs) and, for recordings, its `Recording` credit. `next()`/`previous()` cycle within a category. `fromKey("stream")` gives Bubbles (renamed in 0.3.0). |
+| `Mix.kt` | `Mix`: one to four `Layer`s (a sound and its level), never empty, no repeats; `gains()` adds levels by power and scales them so the whole is as loud as one sound. `withColour` (the line's tuning), `encode`/`decode`. `Preset`: a named mix, at most 12, saved one a line; `ReadyMade` are the eight that come with the app (with a plain line each, never a health claim; `MixTest` checks). |
 | `NoiseSource.kt` | The five colours: white, then filters for -3, -6, +3 and +6 dB/octave, the same as the toolcrate.cc noise generator. `TARGET_RMS` is the loudness every sound is set to. |
-| `NatureSources.kt` | Sea, rain, wind and bubbles, in stereo, built from `Dsp.kt` (`Svf`, `OnePole`, `Drift`, `Bubbles`, `Ticks`). Each has a measured `GAIN`. |
+| `NatureSources.kt` | Sea, rain, wind, bubbles, waterfall, thunder (slow rolls, no cracks), wind chimes (inharmonic partials, pentatonic, soft onsets) and fan, in stereo, built from `Dsp.kt` (`Svf`, `OnePole`, `Drift`, `Bubbles`, `Ticks`). Each has a measured `GAIN`. |
 | `Recordings.kt` | `Recording` (credit), `Clip` (decoded PCM), `ClipLibrary`, and `LoopSource`, which plays a clip from a random point and loops it. |
-| `Mixer.kt`, `Ramp.kt` | Crossfades between sounds and fades on start, pause and stop (`FADE_MS`), and the long sleep fade (`SLEEP_FADE_MS`). |
+| `Mixer.kt`, `Ramp.kt` | Plays a `Mix`: a voice per sound, each with its power (gain squared) ramping in a straight line, so sounds coming and going keep a steady loudness; voices faded out are let go. Fades on start, pause and stop (`FADE_MS`), and the long sleep fade (`SLEEP_FADE_MS`). |
 | `SleepTimer.kt` | The timer: `Choices` (0, 15, 30, 45, 60, 90 min); counts only while running. |
 | `Clock.kt`, `Format.kt` | A `Ticker` for tests; `formatDuration`. |
 
@@ -58,7 +59,9 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 
 | Key | Type | Meaning |
 |---|---|---|
-| `sound` | string | the last `Sound.key` |
+| `sound` | string | the last mix's lead `Sound.key` (read only when `mix` is absent, from before mixing) |
+| `mix` | string | the last mix, `Mix.encode()`: `brown:100,rain:60` |
+| `presets` | string | `Preset.encode()`: one a line, name, tab, mix |
 | `volume` | int | 0..100 |
 | `timer_minutes` | int | one of `SleepTimer.Choices` |
 | `theme` | string | `light` or `dark`; absent = follow the phone |
@@ -66,7 +69,7 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 | `cover_on_opening` | bool | absent = on |
 | `widget_transparency` | int | 0..100, steps of 10 |
 
-`Settings` holds the first three (saved by `Playback`); `Appearance` the rest, read as a flow
+`Settings` holds the sound, mix, volume and timer (saved by `Playback`); presets are read and written on their own (`loadPresets`, `savePresets`); `Appearance` the rest, read as a flow
 (`Prefs.appearance`) and written by the settings page. Adding a key means updating the privacy
 policy, the delete-your-data page, the site's privacy panel, the guide and this table.
 
@@ -100,17 +103,25 @@ foreground service from the background). The rest of the widget opens `MainActiv
   `Appearance` to choose light or dark and the accent (`GaleneTheme(dark = …, accent = …)`) and
   the system-bar icons, and wraps everything in `CoverGate`, which shows the black opening cover
   for 1.4 s on a launcher start if "Cover on opening" is on.
-- `home/HomeScreen`: `AppHeader` (mark, name, the state in mono, Settings); the sound's short
-  name in Geist ExtraLight at 88 sp (`GaleneType.soundName`, shrunk to fit the width); the sea
+- `home/HomeScreen`: `AppHeader` (mark, name, and in mono the state or, with the timer on, the
+  time left); what's playing (`PlayerState.shortTitle`: a preset's name or the mix's short names)
+  in Geist ExtraLight at 88 sp, shrunk to fit but never under 44 sp (it wraps instead); the sea
   line (a `Canvas`: the ink line with the card colour below it, which the rest of the page
-  continues, so the sea has no edge; it sinks as the sleep timer runs; it animates with `withInfiniteAnimationFrameNanos` only while playing and not with
-  animations off, so tests and screenshots see it still); the colour scale (`Sound.Scale`, a
-  `FlowRow` of radio buttons); the timer's `TickBar`; Play/Pause with a small square Stop;
-  the nature sounds as plain names on hairlines (colours are chosen on the line, not twice); volume,
-  timer. Dragging the line up or down 40 dp steps `Sound.brighter()` / `deeper()`; the same two
-  are TalkBack custom actions. Tuning only calls `selectSound`, so it never starts playback.
-- `home/HorizonShape`: the line's shape, pure Kotlin (`horizon(sound, t)`, heights in -1..1).
-  A colour is 48 sines with amplitudes k^(slope/6 - 1/2), small ones faster: brown rolls, white
+  continues, so the sea has no edge; it sinks as the sleep timer runs; it animates with
+  `withInfiniteAnimationFrameNanos` only while playing and not with animations off, so tests and
+  screenshots see it still); Play/Pause with a small square Stop; In the mix (a row per `Layer`:
+  `SoundTile`, name, level slider saved when let go, a cross); Save as preset (a dialog for the
+  name); Mixes (a scrolling row of cards, your presets then `Preset.ReadyMade`; a tap plays it
+  via `Playback.playPreset`, holding one of yours offers to delete it); every sound by `Group`, tap to toggle into the mix, hold
+  (or TalkBack's long-press action) to play it alone; volume, timer. Dragging the line 40 dp
+  steps the mix's colour (`Mix.withColour`) brighter or deeper; the same two are TalkBack custom
+  actions. Nothing here starts playback. There is no colour scale or tick bar any more: the
+  owner found them redundant beside the list and the line.
+- `components/SoundIcon.kt`: each sound's line icon on a tile (`SoundTile`); the colours are
+  sine waves, finer from brown to violet, the rest small pictures.
+- `home/HorizonShape`: the line's shape, pure Kotlin (`horizon(sound, t)`, heights in -1..1;
+  `horizon(mix, t)` weights each sound's shape by its gain).
+  A colour is 24 sines with amplitudes k^(slope/6 - 1/2), small ones faster: brown rolls, white
   shivers. Each nature sound has its own (swells, drops, gusts, ripples, calls, pulse, flicker,
   bubbles). `HorizonShapeTest` keeps it in range, moving and ordered brightest to smoothest.
 - `settings/SettingsScreen`: Appearance (Theme, Accent, Cover on opening, Widget transparency

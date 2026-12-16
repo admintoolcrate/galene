@@ -50,7 +50,7 @@ class NoiseWidget : AppWidgetProvider() {
         data class Shown(val status: Status, val fading: Boolean, val sound: String, val appearance: Appearance)
 
         fun shown(state: PlayerState, appearance: Appearance) =
-            Shown(state.status, state.fadingOut, state.sound.key, appearance)
+            Shown(state.status, state.fadingOut, state.title, appearance)
 
         /** Draws every Galene widget on the home screen, if there are any. */
         fun push(context: Context, state: PlayerState, appearance: Appearance) {
@@ -63,7 +63,7 @@ class NoiseWidget : AppWidgetProvider() {
         fun views(context: Context, state: PlayerState, appearance: Appearance): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget)
             val playing = state.status == Status.Playing && !state.fadingOut
-            v.setTextViewText(R.id.widget_sound, state.sound.label)
+            v.setTextViewText(R.id.widget_sound, state.title)
             v.setTextViewText(
                 R.id.widget_status,
                 context.getString(
@@ -77,7 +77,7 @@ class NoiseWidget : AppWidgetProvider() {
             )
             val button = context.getString(if (playing) R.string.pause else R.string.play)
             v.setTextViewText(R.id.widget_button_text, button)
-            v.setContentDescription(R.id.widget_button, "$button, ${state.sound.label}")
+            v.setContentDescription(R.id.widget_button, "$button, ${state.title}")
 
             // 0 % transparent is the page colour itself; 100 % leaves only the text.
             v.setInt(R.id.widget_ground, "setImageAlpha", alphaFor(appearance.widgetTransparency))

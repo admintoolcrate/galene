@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -61,8 +59,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import cc.toolcrate.galene.ui.components.SoundIcon
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import cc.toolcrate.galene.sound.Mix
+import cc.toolcrate.galene.sound.Preset
+import cc.toolcrate.galene.ui.components.SoundTile
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -90,6 +110,7 @@ import cc.toolcrate.galene.R
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
 import cc.toolcrate.galene.sound.Category
+import cc.toolcrate.galene.sound.Group
 import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.formatDuration
@@ -98,7 +119,6 @@ import cc.toolcrate.galene.ui.components.GaleneIdentity
 import cc.toolcrate.galene.ui.components.Gap
 import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
-import cc.toolcrate.galene.ui.components.TickBar
 import cc.toolcrate.galene.ui.theme.GaleneType
 import cc.toolcrate.galene.ui.theme.LocalOff
 import cc.toolcrate.galene.ui.theme.LocalReducedMotion
@@ -109,7 +129,18 @@ import kotlinx.coroutines.launch
 class HomeActions(
     val toggle: () -> Unit = {},
     val stop: () -> Unit = {},
+    /** Play a sound alone. */
     val selectSound: (Sound) -> Unit = {},
+    /** Add a sound to the mix, or take it out. */
+    val toggleSound: (Sound) -> Unit = {},
+    /** A sound's level in the mix, 0..100, while its slider moves; [levelSettled] when let go. */
+    val setLevel: (Sound, Int) -> Unit = { _, _ -> },
+    val levelSettled: () -> Unit = {},
+    /** The colour scale and the sea line: set the mix's noise colour. */
+    val tuneColour: (Sound) -> Unit = {},
+    val loadPreset: (Preset) -> Unit = {},
+    val savePreset: (String) -> Unit = {},
+    val deletePreset: (Preset) -> Unit = {},
     val setVolume: (Int) -> Unit = {},
     val volumeSettled: () -> Unit = {},
     val setTimer: (Int) -> Unit = {},
@@ -117,9 +148,10 @@ class HomeActions(
 )
 
 /**
- * Galene's home, the sea line (docs/family-look.md, "Each app's own"): the header row, the sound's
- * name set large and light, one horizon drawn from the sound, the colour scale, the sleep timer as
- * ticks, then Sounds and Play. Hold the line and drag up for brighter, down for deeper.
+ * Galene's home, the sea line (docs/family-look.md, "Each app's own"): the header row, what's
+ * playing set large and light, one horizon drawn from the mix, the sleep timer as ticks, Play;
+ * then the mix with a level for each sound, the presets, and every sound to add, by group.
+ * Hold the line and drag up for brighter, down for deeper.
  */
 @Composable
 fun HomeScreen(state: PlayerState, actions: HomeActions) {
@@ -128,7 +160,9 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
         AppHeader(
             GaleneIdentity,
             Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
-            meta = statusLabel(state).lowercase(),
+            // The state, or with the sleep timer on, the time left ("28:14 left"): a figure in mono,
+            // not a bar (a bar read as loading; the line sinking shows the same).
+            meta = (timerLine(state) ?: statusLabel(state)).lowercase(),
         ) {
             IconButton(onClick = actions.openSettings) {
                 Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
@@ -146,9 +180,9 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                     .padding(horizontal = 20.dp),
             ) {
-                SoundName(state.sound)
+                SoundName(state.shortTitle)
             }
-            SeaLine(state, actions.selectSound)
+            SeaLine(state, actions.tuneColour)
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -156,14 +190,30 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
                     .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
             ) {
-                Gap(8.dp)
-                ColourScale(state.sound, actions.selectSound)
-                TimerTicks(state)
-                Gap(24.dp)
+                Gap(16.dp)
                 Controls(state, actions)
+            }
+            // Mixes run edge to edge, so the row scrolls under the page's margins.
+            SectionHeading(
+                stringResource(R.string.mixes),
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 20.dp),
+            )
+            QuickMixes(state, actions)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+            ) {
 
-                SectionHeading(stringResource(R.string.nature))
-                SoundList(state.sound, actions.selectSound)
+                SectionHeading(stringResource(R.string.in_the_mix))
+                MixList(state, actions)
+                SoundList(state.mix, actions)
                 SectionHeading(stringResource(R.string.volume))
                 VolumeRow(state.volume, actions)
                 SectionHeading(stringResource(R.string.sleep_timer))
@@ -188,30 +238,33 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
     }
 }
 
-/** The sound's name in Geist 200 at 88 sp, made smaller only if it wouldn't fit on one line. */
+/**
+ * What's playing in Geist 200 at 88 sp: a sound's name, a preset's, or the sounds of a mix. Made
+ * smaller to fit one line, but never below [MIN_NAME] sp: a longer mix wraps instead.
+ */
 @Composable
-private fun SoundName(sound: Sound) {
+private fun SoundName(name: String) {
     val style = GaleneType.soundName.capped()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val room = with(density) { maxWidth.toPx() }
-        val natural = measurer.measure(sound.shortName, style).size.width.toFloat()
-        val fitted: TextStyle = if (natural <= room) style else
-            style.copy(fontSize = style.fontSize * (room / natural) * 0.98f, lineHeight = style.lineHeight * (room / natural))
+        val natural = measurer.measure(name, style).size.width.toFloat()
+        val scale = if (natural <= room) 1f else maxOf(room / natural * 0.98f, MIN_NAME / style.fontSize.value)
+        val fitted: TextStyle = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
         Text(
-            sound.shortName,
+            name,
             style = fitted,
-            maxLines = 1,
-            softWrap = false,
+            maxLines = 3,
             modifier = Modifier.semantics {
                 heading()
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = sound.label
             },
         )
     }
 }
+
+private const val MIN_NAME = 44f
 
 /**
  * The horizon, full width: the page above, the card colour below, and between them one 1.5 dp ink
@@ -219,7 +272,7 @@ private fun SoundName(sound: Sound) {
  * phone's animations are off. With the sleep timer running it sinks as the time runs out.
  */
 @Composable
-private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 84.dp) {
+private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 72.dp) {
     val reduced = LocalReducedMotion.current
     val playing = state.status == Status.Playing && !state.fadingOut
     var time by remember { mutableFloatStateOf(0f) }
@@ -234,7 +287,8 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 84
     val sink = if (timerOn) 1f - (state.timerLeftMs / (state.timerMinutes * 60_000f)).coerceIn(0f, 1f) else 0f
 
     // Dragging: the line follows the finger a little; every step's worth tunes one colour.
-    val sound by rememberUpdatedState(state.sound)
+    // What the line tunes: the mix's colour, or from the middle of the scale if it has none.
+    val sound by rememberUpdatedState(state.mix.colour ?: state.sound)
     val follow = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { 40.dp.toPx() }
@@ -242,10 +296,10 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 84
 
     val brighter = stringResource(R.string.brighter)
     val deeper = stringResource(R.string.deeper)
-    val described = stringResource(R.string.sea_line, state.sound.label)
+    val described = stringResource(R.string.sea_line, state.title)
     val ink = MaterialTheme.colorScheme.onSurface
     val below = MaterialTheme.colorScheme.surfaceContainerLow
-    val points = horizon(state.sound, time)
+    val points = horizon(state.mix, time)
 
     Canvas(
         Modifier
@@ -297,63 +351,7 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 84
     }
 }
 
-/** violet blue white pink brown, in mono; the chosen colour in the accent. A tap chooses it. */
-@Composable
-private fun ColourScale(selected: Sound, onSelect: (Sound) -> Unit) {
-    // A row at ordinary sizes; with very large text it wraps between words, never inside one.
-    FlowRow(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        val mark = MaterialTheme.colorScheme.primary
-        Sound.Scale.forEach { c ->
-            val on = c == selected
-            Box(
-                Modifier
-                    .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp)
-                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(c) })
-                    .semantics { contentDescription = c.label },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    c.shortName.lowercase(),
-                    // Words, so Geist, not mono (mono is for figures and short meta).
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
-                    ),
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        // The chosen one is underlined with a short stroke, like the line above, so
-                        // it doesn't rest on colour alone (in Mono, the accent is plain ink).
-                        .drawBehind {
-                            if (on) {
-                                val y = size.height + 4.dp.toPx()
-                                drawLine(mark, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), StrokeCap.Round)
-                            }
-                        },
-                    color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
 
-/** The sleep timer as ticks: how much is left, with a mono line under it. */
-@Composable
-private fun TimerTicks(state: PlayerState) {
-    val line = timerLine(state) ?: return
-    Gap(12.dp)
-    val left = when {
-        state.status == Status.Stopped -> 1f
-        else -> state.timerLeftMs / (state.timerMinutes * 60_000f)
-    }
-    TickBar(left)
-    Gap(8.dp)
-    Text(line.lowercase(), style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
 
 /** Play or Pause (primary), with a small Stop beside it while there's a sound. */
 @Composable
@@ -396,28 +394,201 @@ private fun Controls(state: PlayerState, actions: HomeActions) {
     }
 }
 
-/** The nature sounds as plain names on hairlines. The colours are chosen on the line and its scale. */
+/**
+ * What's playing, a row for each sound: its icon, its name, its level, and a way to take it out
+ * (not the last one: something always plays). Then Save as preset.
+ */
 @Composable
-private fun SoundList(selected: Sound, onSelect: (Sound) -> Unit) {
-    Column(Modifier.selectableGroup()) {
-        run {
-            Sound.of(Category.Nature).forEach { c ->
-                val on = c == selected
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(c) }),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(c.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                        if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+private fun MixList(state: PlayerState, actions: HomeActions) {
+    val mix = state.mix
+    Column {
+        mix.layers.forEach { layer ->
+            val name = layer.sound.label
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                SoundTile(layer.sound)
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(layer.sound.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Text("${layer.level} %", style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    val levelLabel = stringResource(R.string.level_of, name)
+                    Slider(
+                        value = layer.level.toFloat(),
+                        onValueChange = { actions.setLevel(layer.sound, it.roundToInt()) },
+                        onValueChangeFinished = actions.levelSettled,
+                        valueRange = 0f..100f,
+                        modifier = Modifier.height(32.dp).semantics { contentDescription = levelLabel },
+                    )
+                }
+                if (!mix.isSolo) {
+                    IconButton(onClick = { actions.toggleSound(layer.sound) }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.take_out, name))
                     }
                 }
-                Hairline()
+            }
+            Hairline()
+        }
+        var naming by remember { mutableStateOf(false) }
+        TextButton(
+            onClick = { naming = true },
+            enabled = state.preset == null && (state.presets.size < Preset.MAX),
+            modifier = Modifier.heightIn(min = 48.dp).padding(top = 4.dp),
+        ) {
+            Text(
+                stringResource(if (state.preset != null) R.string.saved_as else R.string.save_as_preset, state.preset?.name ?: ""),
+                style = GaleneType.button,
+            )
+        }
+        if (naming) SavePresetDialog(mix.shortName, onDismiss = { naming = false }) { actions.savePreset(it); naming = false }
+    }
+}
+
+@Composable
+private fun SavePresetDialog(suggested: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(suggested) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.save_as_preset_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.replace("\n", " ").take(Preset.NAME_LENGTH) },
+                label = { Text(stringResource(R.string.preset_name)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onSave(name) }),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/**
+ * Mixes to play with one tap, as cards in a row: the person's own first, then the ready-made
+ * ones. A tap plays it straight away. Holding one of your own offers to delete it.
+ */
+@Composable
+private fun QuickMixes(state: PlayerState, actions: HomeActions) {
+    var deleting by remember { mutableStateOf<Preset?>(null) }
+    val cs = MaterialTheme.colorScheme
+    val play = stringResource(R.string.play)
+    val delete = stringResource(R.string.delete)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(cs.surfaceContainerLow)
+            .horizontalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        state.allPresets.forEach { preset ->
+            val on = preset == state.preset
+            Column(
+                Modifier
+                    .width(164.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(cs.surface)
+                    .border(if (on) 1.5.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = play,
+                        onClick = { actions.loadPreset(preset) },
+                        onLongClickLabel = if (preset.readyMade) null else delete,
+                        onLongClick = if (preset.readyMade) null else ({ deleting = preset }),
+                    )
+                    .semantics { selected = on }
+                    .padding(14.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    preset.mix.sounds.forEach { SoundIcon(it, cs.onSurface, Modifier.size(20.dp)) }
+                }
+                Gap(12.dp)
+                Text(preset.name, style = MaterialTheme.typography.titleMedium)
+                Gap(2.dp)
+                Text(
+                    preset.line.ifEmpty { preset.mix.shortName },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    minLines = 2,
+                    maxLines = 3,
+                )
             }
         }
+    }
+    deleting?.let { preset ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.delete_preset_title, preset.name)) },
+            confirmButton = { TextButton(onClick = { actions.deletePreset(preset); deleting = null }) { Text(delete) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/**
+ * Every sound, with its icon: tap to add it to the mix or take it out; hold to play it alone.
+ * The colours first, then nature, in one list: any of them goes with any other.
+ */
+@Composable
+private fun SoundList(mix: Mix, actions: HomeActions) {
+    if (mix.isFull) {
+        Gap(16.dp)
+        Text(
+            stringResource(R.string.mix_full, Mix.MAX),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+    }
+    val alone = stringResource(R.string.play_alone)
+    Group.entries.forEach { group ->
+      SectionHeading(group.label)
+      Column {
+        Sound.entries.filter { it.group == group }
+            .sortedBy { if (it.category == Category.Noise) Sound.Scale.indexOf(it) else it.ordinal }
+            .forEach { c ->
+            val on = c in mix
+            val enabled = on || !mix.isFull
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .combinedClickable(
+                        enabled = enabled,
+                        role = Role.Checkbox,
+                        onLongClickLabel = alone,
+                        onLongClick = { actions.selectSound(c) },
+                        onClick = { actions.toggleSound(c) },
+                    )
+                    .semantics { toggleableState = ToggleableState(on) }
+                    .alpha(if (enabled) 1f else 0.4f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SoundTile(c, selected = on)
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text(c.label, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        c.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        if (on) Icons.Filled.Check else Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Hairline()
+        }
+      }
     }
 }
 
@@ -434,7 +605,7 @@ private fun statusLabel(state: PlayerState): String = stringResource(
 @Composable
 private fun timerLine(state: PlayerState): String? = when {
     state.timerMinutes == 0 || state.fadingOut -> null
-    state.status == Status.Stopped -> stringResource(R.string.timer_meta_set, state.timerMinutes)
+    state.status == Status.Stopped -> null
     state.status == Status.Paused -> stringResource(R.string.timer_meta_held, formatDuration(state.timerLeftMs))
     else -> stringResource(R.string.timer_meta_left, formatDuration(state.timerLeftMs))
 }

@@ -19,7 +19,20 @@
         <item quantity="other">Stops in %1$d minutes</item>
     </plurals>
 
-    <string name="nature">Nature</string>
+    <string name="in_the_mix">In the mix</string>
+    <string name="mixes">Mixes</string>
+    <string name="delete">Delete</string>
+    <string name="delete_preset_title">Delete %1$s?</string>
+    <string name="level_of">Level of %1$s</string>
+    <string name="take_out">Take %1$s out of the mix</string>
+    <string name="save_as_preset">Save as preset</string>
+    <string name="saved_as">Saved as %1$s</string>
+    <string name="save_as_preset_title">Save this mix</string>
+    <string name="preset_name">Name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="mix_full">Up to %1$d sounds at once. Take one out to add another.</string>
+    <string name="play_alone">Play alone</string>
     <string name="brighter">Brighter</string>
     <string name="deeper">Deeper</string>
     <string name="sea_line">The sea line, drawn from %1$s. Drag up for brighter, down for deeper.</string>
@@ -31,7 +44,6 @@
     <!-- The sleep timer under its ticks: short mono meta, lower case. -->
     <string name="timer_meta_left">%1$s left</string>
     <string name="timer_meta_held">held at %1$s</string>
-    <string name="timer_meta_set">%1$d min, from play</string>
     <string name="timer_note">The timer counts only while something is playing. Near the end it fades out gently.</string>
     <string name="privacy_line">No ads, no accounts. Everything stays on your phone.</string>
 
@@ -40,17 +52,17 @@
     <string name="about_name">Galene (γαλήνη) is the ancient Greek word for a calm sea.</string>
     <string name="about_what">Galene plays steady noise and the sounds of nature, for focus, for sleep, or to soften the sounds around you. Choose a sound, set the volume, and let it run as long as you like.</string>
     <string name="about_colours_title">The colours</string>
-    <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. On the first page they run in a line from the brightest to the deepest: violet, blue, white, pink, brown.</string>
+    <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. Drag the line on the first page up for a brighter colour, down for a deeper one.</string>
     <string name="about_nature_title">Nature</string>
-    <string name="about_nature">The sea, rain, wind and bubbles are made in the same way, from random numbers shaped into waves, drops, gusts and bubbles, so they never loop either. The brook, birds, crickets and fire are recordings, carried inside the app. They do loop, but each is joined end to start, so you can\'t hear the turn. Every sound is as loud as the noise colours, so switching never jumps.</string>
+    <string name="about_nature">The sea, rain, wind, bubbles, waterfall, thunder, wind chimes and fan are made in the same way, from random numbers shaped into waves, drops, gusts, rolls and ringing tubes, so they never loop either. Thunder is a storm far off: its rolls swell in slowly and never crack. The brook, birds, crickets and fire are recordings, carried inside the app. They do loop, but each is joined end to start, so you can\'t hear the turn. Every sound is as loud as the noise colours, so switching never jumps.</string>
     <string name="about_recordings_title">Recordings</string>
     <string name="about_recordings">The recordings were given to the public domain (CC0) by their makers on Freesound. Thank you to them.</string>
     <string name="about_recording_credit">%1$s: “%2$s” by %3$s, %4$s</string>
     <string name="about_playing_title">How it plays</string>
-    <string name="about_playing">The noise colours, the sea, rain, wind and bubbles are made on your phone, live, from random numbers. They never loop, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next change the sound. It pauses by itself when headphones come out or a call comes in.</string>
+    <string name="about_playing">All but the four recordings are made on your phone, live, from random numbers. They never loop, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next go through your presets (or the sounds, if you have none). You can play up to four sounds at once, each at its own level. It pauses by itself when headphones come out or a call comes in.</string>
     <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. Over the last twenty seconds the noise fades away. You can change the timer at any point.</string>
     <string name="about_private_title">Private</string>
-    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last sound, volume and timer, and how you like it to look.</string>
+    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last mix, volume and timer, the presets you save, and how you like it to look.</string>
     <string name="about_family_title">The family</string>
     <string name="about_family">Galene is one of five apps from ToolCrate. All free, all private.</string>
     <!-- The family row: the same lines as `family:` in docs/_config.yml (toolcrate-family's design/copy.md). -->
@@ -82,7 +94,7 @@
     <string name="widget_transparency_detail">How much of your wallpaper shows through the widget.</string>
     <string name="widget_transparency_value">%1$d%%</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_settings_line">Nothing leaves this phone. Galene has no internet access, so there is nothing to lock or back up: it keeps only your last sound, volume, timer and these settings.</string>
+    <string name="privacy_settings_line">Nothing leaves this phone. Galene has no internet access, so there is nothing to lock or back up: it keeps only your last mix, volume, timer, your presets and these settings.</string>
     <string name="about_detail">What Galene is, the sounds and the people who recorded them.</string>
     <string name="version">Version</string>
 

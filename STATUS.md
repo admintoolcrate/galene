@@ -120,6 +120,21 @@ toolcrate-family. Work since then is non-visual:
   it (dark first). Still to check on a phone: the drag feels right (40 dp a step) and the line
   costs little battery while playing with the screen on.
 
+## Mixing, presets, groups (in progress on claude/confident-clarke-nyvti0)
+
+- Up to four sounds at once (`sound/Mix`, `Mixer` with a voice per sound), each at its own
+  level, saved as named presets (`Prefs` keys `mix`, `presets`; privacy policy and delete-data
+  updated). Every sound has a line icon (`ui/components/SoundIcon`). Sounds are listed in five
+  groups (Noise, Water, Weather, Outdoors, Indoors). Four new synthesized sounds: waterfall,
+  thunder (far off, no cracks), wind chimes, fan. The colour scale and the timer's tick bar are
+  gone from home (the owner found them redundant); the timer shows as "28:14 left" in the header.
+- Eight ready-made mixes (`Preset.ReadyMade`: Fussy baby, Deep focus, Rainy night, By the sea,
+  Cabin, Summer night, Woodland stream, Open office) as one-tap cards under Pause; a tap plays.
+  Next/previous go through your own mixes, else these.
+- `docs/family-look.md` still names Tide and the tick bar for Galene; change that in
+  toolcrate-family.
+- Phone checks for all of it are in `RELEASE.md`.
+
 ## To do, in order
 1. **Check the widget and settings on a phone** (with item 4): see the new lines in
    `docs/play-store/RELEASE.md`. Robolectric draws the widget, but no launcher has shown it yet.

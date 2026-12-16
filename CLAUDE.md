@@ -1,7 +1,9 @@
 # Galene: working conventions
 
 Galene is a free noise machine for Android: white, pink, brown, blue and violet noise, and
-nature sounds (sea, rain, wind and bubbles synthesized; brook, birds, crickets and fire recorded), for focus, sleep or masking sound,
+other sounds in four groups (Water, Weather, Outdoors, Indoors: sea, rain, waterfall, bubbles, wind,
+thunder, wind chimes and fan synthesized; brook, birds, crickets and fire recorded), mixed up to four
+at once and saved as presets, for focus, sleep or masking sound,
 with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
 
@@ -25,7 +27,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   quiet accent the person chooses (Mono, Slate, Sage, Dusk or Tide, the default).
   Galene's old cover colours (night cloth and moonlight foil) are no longer used anywhere. Geist for
   everything, Geist Mono for figures and short lower-case metadata. Small corners (10 dp buttons,
-  14 dp cards), progress as tally ticks (`TickBar`: Galene's sleep timer), a 2 dp accent line beside
+  14 dp cards), progress as tally ticks (`TickBar`; Galene's home no longer shows one: the owner found it read as loading, so the timer is a mono figure in the header), a 2 dp accent line beside
   a passage (`PassageLine`), no rules under titles or above section names. No spaced capitals,
   gradients, glows, red or exclamation marks.
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
@@ -41,7 +43,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
   `java.net`, sockets or WebViews appear in `src/main`. Don't add a feature that needs them.
 - No microphone, ever. Galene only plays sound.
-- Stores only the last sound, volume and timer, and the Appearance settings (theme, accent, cover
+- Stores only the last mix, volume and timer, the presets, and the Appearance settings (theme, accent, cover
   on opening, widget transparency) (`data/Prefs`). `allowBackup` stays false.
 - Nothing that startles: every start, pause, stop and sound change fades (`sound/Mixer`).
   No sudden sounds, no alarms, no red, no exclamation marks.
@@ -50,11 +52,12 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 
 ## Layout (`app/src/main/java/cc/toolcrate/galene/`)
 - `sound/`: pure Kotlin, no Android imports, always unit-tested. `Sound` (every sound, in two
-  `Category`s, Noise and Nature), `NoiseSource` (the colour filters, same as the web tool),
-  `NatureSources` (sea, rain, wind, bubbles, in stereo, built from `Dsp`: `Svf`, `OnePole`,
+  `Category`s, Noise and Nature, listed by `Group`), `NoiseSource` (the colour filters, same as the web tool),
+  `Mix` (up to four `Layer`s, power-normalized gains) and `Preset`,
+  `NatureSources` (sea, rain, wind, bubbles, waterfall, thunder, chimes, fan, in stereo, built from `Dsp`: `Svf`, `OnePole`,
   `Drift`, `Bubbles` for water, `Ticks` for drops), `Recordings` (`Recording` credits, `Clip`,
   `LoopSource`),
-  `Ramp`, `Mixer` (crossfades and fades), `SleepTimer` (counts only while playing),
+  `Ramp`, `Mixer` (plays a mix; crossfades and fades), `SleepTimer` (counts only while playing),
   `formatDuration`.
 - `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `AssetClips`
   (decodes the bundled recordings with MediaCodec in the background, keeps the last two), `Playback` (the
@@ -84,7 +87,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   before a fifth.
 - Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each synthesized sound
   to `app/build/sounds/*.wav` (the recordings are the `.ogg` files themselves).
-- Previous/next in media controls cycle within the current category, in `Sound` order.
+- Previous/next in media controls go through the presets; with none, within the current category, in `Sound` order.
 - The sleep timer counts only while playing; the last `Mixer.SLEEP_FADE_MS` fades out.
 - Pause on audio-focus loss and on headphones out; resume only after a transient loss.
 

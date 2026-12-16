@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import cc.toolcrate.galene.sound.ClipLibrary
+import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
 
@@ -28,20 +29,22 @@ class NoiseEngine(
     @Volatile private var volume = 1f
 
     /**
-     * Start (or keep going) with [sound], fading in over [fadeMs]. False if Android wouldn't
+     * Start (or keep going) with [mix], fading in over [fadeMs]. False if Android wouldn't
      * give an audio output (it can refuse when the audio system is busy or restarting).
      */
-    fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS): Boolean {
+    fun start(sound: Sound, fadeMs: Int = Mixer.FADE_MS): Boolean = start(Mix.solo(sound), fadeMs)
+
+    fun start(mix: Mix, fadeMs: Int = Mixer.FADE_MS): Boolean {
         synchronized(lock) {
             onSilent = null
             val m = mixer
             if (running && m != null) {
-                m.setSound(sound)
+                m.setMix(mix)
                 m.fadeTo(1f, fadeMs)
                 return true
             }
             val t = openTrack() ?: return false
-            val fresh = Mixer(sampleRate, sound, clips = clips).also { it.fadeTo(1f, fadeMs) }
+            val fresh = Mixer(sampleRate, mix, clips = clips).also { it.fadeTo(1f, fadeMs) }
             mixer = fresh
             track = t
             running = true
@@ -69,8 +72,12 @@ class NoiseEngine(
         if (sound.recording != null) clips.clip(sound)
     }
 
-    fun setSound(sound: Sound) {
-        synchronized(lock) { mixer?.setSound(sound) }
+    fun prepare(mix: Mix) = mix.sounds.forEach(::prepare)
+
+    fun setSound(sound: Sound) = setMix(Mix.solo(sound))
+
+    fun setMix(mix: Mix) {
+        synchronized(lock) { mixer?.setMix(mix) }
     }
 
     /** Speaker level, 0..1 (already shaped for the ear by the caller). Takes effect at once. */
