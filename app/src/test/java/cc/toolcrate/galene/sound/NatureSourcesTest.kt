@@ -41,11 +41,11 @@ class NatureSourcesTest {
         report.forEach { (s, off) -> assertTrue("$s is ${"%.1f".format(off)} dB off", abs(off) < 1.5) }
     }
 
-    @Test fun samplesStayInRangeAndRarelyClip() {
+    @Test fun samplesStayInRangeWithoutClipping() {
         for (s in nature) {
             val x = render(s, 20)
             val clipped = x.count { abs(it) >= 0.999f }
-            println("$s clipped $clipped"); assertTrue("$s clipped $clipped times", clipped < x.size / 5_000)
+            println("$s clipped $clipped"); assertTrue("$s clipped $clipped times", clipped == 0)
             assertTrue(x.all { it in -1f..1f && !it.isNaN() })
         }
     }
@@ -63,6 +63,14 @@ class NatureSourcesTest {
         println("swell: sea $sea dB, rain $rain dB")
         assertTrue("sea should swell (was $sea dB)", sea > 8)
         assertTrue("rain should be steady (was $rain dB)", rain < 4)
+    }
+
+    @Test fun leavesSwellAndTheCarriageStaysSteady() {
+        val leaves = swell(render(Sound.Leaves, 45))
+        val train = swell(render(Sound.Train, 45))
+        println("leaves: $leaves dB, train: $train dB")
+        assertTrue("wind should move the canopy", leaves > 4)
+        assertTrue("train should roll steadily", train < 6)
     }
 
     @Test fun natureSoundsNeverRepeat() {

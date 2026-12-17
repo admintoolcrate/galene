@@ -3,12 +3,12 @@
 Noise that never loops. A free noise machine for Android, in the ToolCrate family
 with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
 
-- Sixteen sounds in five groups: Noise (white, pink, brown, blue, violet), Water (sea, rain,
-  brook, bubbles, waterfall), Weather (wind, thunder), Outdoors (birds, crickets, wind chimes)
-  and Indoors (fire, a fan). All but four are made live on the phone from random numbers, so
+- Nineteen sounds in five groups: Noise (white, pink, brown, blue, violet), Water (sea, rain,
+  brook, bubbles, waterfall), Weather (wind, thunder), Outdoors (birds, crickets, wind chimes, leaves)
+  and Indoors (fire, a night train, a fan). All but four are made live on the phone from random numbers, so
   they never loop; brook, birds, crickets and fire are CC0 recordings from Freesound, bundled
-  and looped without a seam (`tools/prepare_recordings.py`; credits in the app's About). Every
-  sound at the same loudness, crossfading when you switch.
+  and looped without a seam (`tools/prepare_recordings.py`; credits in the app's About). Sounds
+  crossfade when you switch. Stereo peak control keeps loud transients within range.
 - Mix them: up to four sounds at once, any together, each at its own level. Eight ready-made
   mixes (Fussy baby, Deep focus, Rainy night, …) play with one tap; save your own beside them.
 - Plays with the screen locked; play, pause, stop and next sound in the notification and on the lock

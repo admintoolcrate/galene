@@ -82,6 +82,9 @@ private fun natureLine(sound: Sound, x: Float, t: Float): Float = when (sound) {
     Sound.Thunder -> 0.08f * wave(x, 3f, t, 1.2f) + 0.75f * exp(-((x - ((0.05f * t) % 1.4f - 0.2f)).let { it * it }) / 0.03f).toFloat()
     // Level, with a few small rings fading along it.
     Sound.Chimes -> 0.6f * spikes(x, t, 4, 0.5f, width = 0.004f) * sin(2f * PI.toFloat() * 8f * x)
+    // Clusters of small ripples in a gust, then paired pulses on the rails.
+    Sound.Leaves -> 0.2f * wave(x, 2f, t, 0.7f) + 0.16f * wave(x, 6f, t, 2.4f) * wave(x, 2f, t, 1f)
+    Sound.Train -> 0.16f * wave(x, 4f, t, 1.5f) + 0.10f * wave(x, 8f, t, 3f)
     // A low, even ripple that never changes.
     Sound.Fan -> 0.12f * wave(x, 6f, t, 3f)
     else -> 0f

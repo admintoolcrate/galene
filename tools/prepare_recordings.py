@@ -7,6 +7,7 @@ to loop without a seam (its end crossfades into its start), and saved as 48 kHz 
 Ogg Vorbis in app/src/main/assets/sounds/. Credits: app/src/main/java/.../sound/Recordings.kt.
 
 Needs ffmpeg and numpy. Run from the repository root:  python3 tools/prepare_recordings.py
+To check the bundled files without downloading anything:  python3 tools/prepare_recordings.py --check
 """
 import os, re, subprocess, sys, tempfile
 import numpy as np
@@ -21,7 +22,7 @@ SEAM = 6.0  # seconds of crossfade at the loop point
 # between crackles would be pushed up into a background hiss.
 # The fire then needs a loudness target of its own: limited only, it was 8 dB quieter than the
 # rest to the ear (-20.8 LUFS against about -12.3). It is raised to match, with a fast limiter
-# at 0.9 turning the crackles down (the owner chose this by ear over the original and a halfway
+# leaving room for Vorbis overs (the owner chose this by ear over the original and a halfway
 # version; tools/fire_candidates.py makes those to compare).
 SOUNDS = {
     "fire": ("https://cdn.freesound.org/previews/138/138018_464357-hq.ogg", 8, 90, 80, 10000, 0.0, 0.65, -12.3),
@@ -60,14 +61,27 @@ def lufs(y):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
 
 def to_lufs(x, target):
-    """Raise [x] to [target] LUFS, a fast limiter at 0.9 catching what would clip."""
-    g = 1.0
+    """Match the fire by ear level while reserving headroom for the lossy encode."""
+    g = 2.8  # initial estimate for the CC0 fireplace
+
     for _ in range(8):
-        y = limit(x * g, 0.9, attack=0.5, release=5)
+        y = limit(x * g, PEAK * TARGET_RMS, attack=0.5, release=5)
         d = target - lufs(y)
         if abs(d) < 0.15: break
         g *= 10 ** (d / 20)
     return y
+
+def check_master(path, target=None):
+    """Measure the decoded file. A safe input peak alone does not guarantee a safe Ogg."""
+    report = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-i", path, "-af",
+                             "ebur128=peak=true", "-f", "null", "-"],
+                            text=True, capture_output=True, check=True).stderr
+    level = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report)[-1])
+    peak = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", report)[-1])
+    print(f"{path}: {level:.1f} LUFS, {peak:.1f} dBTP")
+    if peak > -1 or (target is not None and abs(level - target) > 0.5):
+        raise ValueError(f"{path}: check the decoded peak and loudness before bundling")
+
 
 def main(out="app/src/main/assets/sounds", cache=os.path.join(tempfile.gettempdir(), "galene-recordings")):
     os.makedirs(out, exist_ok=True); os.makedirs(cache, exist_ok=True)
@@ -95,10 +109,21 @@ def main(out="app/src/main/assets/sounds", cache=os.path.join(tempfile.gettempdi
                 x *= target / np.sqrt((x ** 2).mean())
         raw = os.path.join(cache, name + ".f32")
         x.astype(np.float32).tofile(raw)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", raw,
-                        "-c:a", "libvorbis", "-q:a", "3", os.path.join(out, name + ".ogg")], check=True)
+        encoded = os.path.join(out, name + ".ogg")
+        quality = "4.5" if name == "fire" else "3"
+        with tempfile.TemporaryDirectory(dir=out) as staging:
+            candidate = os.path.join(staging, name + ".ogg")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE),
+                            "-ac", "2", "-i", raw, "-c:a", "libvorbis", "-q:a", quality,
+                            candidate], check=True)
+            check_master(candidate, loudness)
+            os.replace(candidate, encoded)
         print(f"{name}: {len(x) / RATE:.0f} s, peak {np.abs(x).max():.2f}, "
               f"{os.path.getsize(os.path.join(out, name + '.ogg')) / 1e6:.1f} MB")
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1:] == ["--check"]:
+        for name, spec in SOUNDS.items():
+            check_master(f"app/src/main/assets/sounds/{name}.ogg", spec[7] if len(spec) > 7 else None)
+    else:
+        main(*sys.argv[1:])

@@ -117,4 +117,28 @@ class MixerTest {
         val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble()) - 6.0
         assertTrue(abs(rmsDb(out, 0, out.size) - target) < 1.0)
     }
+
+    @Test fun sleepFadeReachesSilenceWithoutAFinalJump() {
+        val n = 20 * rate
+        val ramp = Ramp(1f)
+        ramp.moveTo(0f, n)
+        repeat(n - 1) { ramp.next() }
+        assertEquals(1f / n, ramp.value, 1e-8f)
+        assertEquals(0f, ramp.next(), 0f)
+        assertFalse(ramp.isMoving)
+    }
+
+    @Test fun alignedPeaksStayBelowFullScaleAndPreserveStereoBalance() {
+        val loud = Clip().apply { frames = shortArrayOf(30_000, -15_000) }
+        val mix = Mix.solo(Sound.Fire).with(Sound.Birds, 100)
+            .with(Sound.Brook, 100).with(Sound.Crickets, 100)
+        val m = Mixer(rate, mix, clips = ClipLibrary { loud })
+        m.fadeTo(1f, 0)
+        val out = FloatArray(rate * 2)
+        m.render(out)
+        assertTrue(out.all { abs(it) <= 0.95f })
+        assertTrue(out[out.size - 2] > 0.9f)
+        assertEquals(-0.5f, out.last() / out[out.size - 2], 1e-6f)
+        assertEquals(1f, peakGain(0.7f, -0.8f), 0f)
+    }
 }

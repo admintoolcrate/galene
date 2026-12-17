@@ -66,4 +66,19 @@ class RecordingsTest {
             assertTrue("${r.file} is too big", File(assets, r.file).length() < 2_000_000)
         }
     }
+
+    @Test fun decodedJoinBridgesOppositeEndsWithoutAChannelSwapOrDoubleTail() {
+        val pcm = ShortArray(48_000 * 2 + 100)
+        repeat(48_000) { i ->
+            pcm[2 * i] = if (i < 24_000) 12000 else -12000
+            pcm[2 * i + 1] = 9000
+        }
+        val end = joinDecodedLoop(pcm, 96_000)
+        assertEquals(96_000 - 4800, end)
+        assertEquals(pcm[end - 2], pcm[0])
+        assertEquals(pcm[end - 1], pcm[1])
+        for (i in 2..4801) assertTrue(kotlin.math.abs(pcm[i] - pcm[i - 2]) < 20)
+        assertEquals(12_000, pcm[4800].toInt())
+        assertEquals(9000, pcm[4801].toInt())
+    }
 }
