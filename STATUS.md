@@ -17,9 +17,9 @@ Last updated: 17 December 2026. Version 0.4.0 (not yet on Google Play).
 - **Repo:** `admintoolcrate/galene` (public). There is no `main`: the default branch is
   `claude/exciting-euler-mjnfev`, and **every push to it publishes galene.toolcrate.cc** (GitHub
   Pages from `docs/`). Work on your own branch and open a PR; merge only with the owner's say-so.
-- **Last verified** at `093908f` on 17 December 2026. The Build workflow passed after #29
-  and #31 merged. Check the current default branch with `git ls-remote --symref origin HEAD`
-  and review open PRs before starting work.
+- **Last verified** on 17 December 2026. The default branch included #29, #31 and the
+  reconciled handover in #30 (`addfe20`). Check `git ls-remote --symref origin HEAD` and
+  review open PRs before starting work.
 - **Before release**, check playback on a real phone, refresh the Settings slide and follow
   the owner-only Play Console steps in `docs/play-store/RELEASE.md`.
 - **The owner** is the only one who releases, merges to the default branch, deletes branches or
@@ -46,6 +46,24 @@ cd docs && jekyll build                            # preview the website
 - Never commit `local.properties`, `keystore.properties` or `*.jks`.
 
 ## Recent work (newest first)
+
+### 17 Dec, [#32](https://github.com/admintoolcrate/galene/pull/32) — Website copy
+
+- The homepage explains the name once. “Galene comes from γαλήνη, the ancient Greek
+  word for a calm sea.” The homepage and support page no longer quote the app’s About
+  screen. The support page explains optional donations and what to include in a playback
+  report.
+- The walkthrough, gallery and FAQ describe how to mix sounds, adjust levels and use
+  the sleep timer. They also explain what happens when a call interrupts playback.
+  The changes are local to Galene. Android playback and shared family files are unchanged.
+- **Automated checks.** The debug APK built and all 114 tests passed, including a new
+  check that the gallery’s initial caption matches the first slide. Lint found 24 warnings
+  and no errors. Jekyll built the site. Chromium checked both pages in light and dark
+  at seven widths from 320 to 1440 px, keyboard navigation through all seven slides,
+  FAQ expansion, reduced motion and the one-time swell. The external Ko-fi frame was
+  stubbed during testing.
+- **Physical playback remains pending.** Follow the phone checklist below, including
+  listening to Leaves, Night train and Fire. Refresh the Settings slide separately.
 
 ### 17 Dec, #31 — Sound and website review
 

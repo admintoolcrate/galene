@@ -16,6 +16,14 @@ class SiteTest {
         assertTrue("<dt>${Sound.entries.size - Sound.recorded.size} made live</dt>" in home)
     }
 
+    @Test fun theGalleryStartsWithTheFirstSlidesCaption() {
+        val home = File(docs, "index.html").readText()
+        val title = home.substringAfter("data-name=\"").substringBefore('"')
+        val description = home.substringAfter("data-desc=\"").substringBefore('"')
+        assertTrue(title.isNotBlank() && "id=\"caption-name\">$title</em>" in home)
+        assertTrue(description.isNotBlank() && "id=\"caption-desc\">$description</span>" in home)
+    }
+
     @Test fun theHomePageListsEveryReadyMadeMix() {
         val home = File(docs, "index.html").readText().replace("&#39;", "'")
         val guide = File(docs, "guide.md").readText()

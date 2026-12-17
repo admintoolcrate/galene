@@ -20,6 +20,16 @@
   .walkthrough .phone { max-width: 188px; }
 }
 
+.name-origin {
+  margin: 0;
+  max-width: 28em;
+  text-wrap: balance;
+  padding-left: 20px;
+  border-left: 2px solid var(--accent);
+  font: 300 clamp(22px, 2.6vw, 28px)/1.4 var(--sans);
+  letter-spacing: -.01em;
+}
+
 /* Each mark repeats the sounds named in the caption. */
 #mixes .list > div { padding-left: 38px; }
 #mixes .list dt::before {
