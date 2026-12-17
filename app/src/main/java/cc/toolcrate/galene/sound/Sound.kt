@@ -61,6 +61,8 @@ enum class Sound(
     Waterfall("waterfall", "Waterfall", "A deep roar of falling water, and its spray.", Category.Nature, group = Group.Water),
     Thunder("thunder", "Thunder", "A storm far off: slow rolls over steady rain.", Category.Nature, group = Group.Weather),
     Chimes("chimes", "Wind chimes", "Soft metal chimes in a light breeze.", Category.Nature, group = Group.Outdoors),
+    Leaves("leaves", "Leaves", "A breeze stirring the treetops.", Category.Nature, group = Group.Outdoors),
+    Train("train", "Night train", "A low carriage rumble and the rhythm of the rails.", Category.Nature, group = Group.Indoors),
     Fan("fan", "Fan", "A steady fan: a rush of air and a soft whir.", Category.Nature, group = Group.Indoors);
 
     private val siblings: List<Sound> get() = entries.filter { it.category == category }

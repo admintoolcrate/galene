@@ -4,18 +4,40 @@ Where the app stands and what's next, so a new chat can pick it up. Read `CLAUDE
 (rules, layout, design language), then this. Update this file when something here changes.
 How it's built: `ARCHITECTURE.md`. The guide for people using it: `docs/guide.md`.
 
-Last updated: 16 December 2026, version 0.4.0.
+Last updated 17 December 2026, version 0.4.0.
+
+## Sound and website review
+
+- 19 sounds, 15 made live. Leaves uses separate clusters of rustles in each ear under a
+  shared gust. Night train pairs the wheel sounds over a low carriage rumble. Both are
+  synthesized offline. The old site count was one short before these additions.
+- The same CC0 fire master was rebuilt from the source with more headroom. FFmpeg measured
+  the decoded Vorbis at −12.6 LUFS and −1.5 dBTP, previously −12.5 LUFS and +3.1 dBTP.
+  The preparation script now checks the encoded files. All four passed the −1 dBTP ceiling.
+- On the decoder worker, the final 50 ms overlaps the start to smooth codec boundaries.
+  Linked stereo peak control protects the balance when layers peak together. The sleep
+  fade calculates from its endpoint to avoid accumulated rounding over 960,000 frames.
+- **Automated checks** — the debug APK built. All 112 tests and 30 screenshot tests passed.
+  Lint reported 24 warnings and zero errors. The one-minute seeded renders
+  of both new sounds measured within 0.01 dB of target RMS. In the 20-second clipping
+  check all synthesized nature sounds had zero clipped samples. This is a sample-level
+  check, separate from the decoded recording true peaks above.
+- A follow-up to audition is optional loudness matching. At the same RMS, 30-second
+  renders measured −20.6 LUFS for Wind and −10.7 LUFS for Blue. Preserve existing
+  preset balances by default and compare on real speakers before changing gain policy.
+- **Website** — the gallery now sits beside the steps on wide screens. The opening moves
+  once for 4.5 seconds unless reduced motion is on. The site stays silent. The eight
+  mix icons, animation and gallery styling live only on the Galene page. Jekyll and
+  Chromium checked light and dark, arrow keys and all seven slides at 320–1440 px.
+- **Physical playback pending** — check Leaves and Night train separately and together
+  on headphones and a phone speaker. Compare Fire with the previous build at matched
+  volume. Check recorded joins and four simultaneous layers on a slower phone.
+  See the full list below and `docs/play-store/RELEASE.md`.
 
 ## Playback during interruptions
 
 - The service keeps listening for headphones coming out during a call. A disconnect or a
   Pause command cancels automatic resume. Play continues the remaining sleep timer.
-- **Automated Android checks** — debug APK built, 72 tests passed including two new
-  interruption cases. All 26 screenshot tests passed on Robolectric API 35. Reviewed
-  home and settings in light, dark and 2× text, plus all seven Play slides.
-- **Automated website checks** — Jekyll built the site. Chromium measured signal and silence
-  for all five samples, keyboard navigation, reduced motion and responsive layouts from 320
-  to 1440 px, in both themes. The preview explains that the browser repeats a short sample.
 - **On a phone — pending.** Follow `docs/play-store/RELEASE.md`. Check ordinary call recovery
   and unplugging during a call separately, with the timer running. Confirm the speaker stays
   silent until Play in the second case. Also check the launcher widget and recorded sounds.
@@ -73,7 +95,7 @@ toolcrate-family. Work since then is non-visual:
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same as the
   toolcrate.cc noise generator.
 - **Nature, made live** (`sound/NatureSources`): sea, rain, wind, bubbles, waterfall, thunder, wind
-  chimes and fan. They're in stereo,
+  chimes, leaves, night train and fan. They're in stereo,
   never loop, are soft at the top, and every one plays at `NoiseSource.TARGET_RMS`. Bubbles was
   called Stream before 0.3.0: `Sound.fromKey("stream")` gives Bubbles. The synthesized fire was
   removed.
@@ -111,8 +133,7 @@ toolcrate-family. Work since then is non-visual:
 - **Widget** (`widget/NoiseWidget`): the sound, its status and a Play/Pause button; the rest opens
   the app. Follows the theme, the accent and the transparency setting.
 - **Site:** https://galene.toolcrate.cc (`docs/`). The opening is the heading and one smooth,
-  still sea line; the site plays no sound (the owner asked for no samples). Then the app's screens
-  in a phone, How it works, What it does, the eight ready-made mixes (`SiteTest` keeps them in
+  sea line. The site plays no sound. Then the walkthrough with the app screens, What it does, the eight ready-made mixes (`SiteTest` keeps them in
   step with the app), Privacy, Questions. `/guide/` walks through every screen.
 - **Documentation:** `ARCHITECTURE.md` (app and site) and `docs/guide.md` (for people using it).
   Keep both current with every change.
@@ -128,7 +149,7 @@ toolcrate-family. Work since then is non-visual:
   site's Web Audio preview was removed on 16 December (galene#27, toolcrate-family#13): no
   samples. Saved accents still win on Android.
 - Android's home now has the sea line (`ui/home/HorizonShape`, drawn in `HomeScreen`): it follows
-  the chosen sound, is drawn still with animations off, tunes by drag, by the scale or by
+  the chosen sound, is drawn still with animations off, tunes by drag or by
   TalkBack's Brighter / Deeper, and never starts playback. The store slides were redrawn with
   it (dark first). Still to check on a phone: the drag feels right (40 dp a step) and the line
   costs little battery while playing with the screen on.
@@ -161,7 +182,7 @@ toolcrate-family. Work since then is non-visual:
   alt text in `docs/index.html` then.
 
 ## To do, in order
-Everything left in the app needs the owner and a phone; the code side is done.
+The next release checks require a phone and the owner’s listening review.
 
 1. **On a phone** (can't be done here; no emulator has run the MediaCodec decoder yet). Install
    the debug APK and go through `docs/play-store/RELEASE.md` in order. Above all:
@@ -169,7 +190,7 @@ Everything left in the app needs the owner and a phone; the code side is done.
    - headphones out, a phone call, the sleep timer across a pause;
    - mixing: four sounds at once on a slower phone (no stutter), crossfades when adding or
      removing one, a ready-made mix starts at once from a tap;
-   - the new sounds (waterfall, thunder, wind chimes, fan) and the louder fire: does anything
+   - the new sounds (leaves, night train, waterfall, thunder, wind chimes, fan) and the louder fire: does anything
      startle, is the fire too dull? (Other fire recordings already measured, cleanest first:
      `martats` 138018 in use, `NoOneIsReal` 387128 mono, `mcmikai` 532191 60 s only,
      `uniuniversal` 620007; `tools/fire_candidates.py OUT` remakes the compared versions.)
@@ -211,7 +232,7 @@ shows, not what it means), and where it goes from the list below. Own work only,
 the source named (it is then credited on the site's FAQ).
 
 **Where visuals would help (pick a few, not all):**
-1. *Site, Ready-made mixes* (`docs/index.html`, `#mixes`): a small line icon beside each of the
+1. **Done in the sound review.** *Site, Ready-made mixes* (`docs/index.html`, `#mixes`): a small line icon beside each of the
    eight mixes, built from the app's own sound icons (`ui/components/SoundIcon.kt` draws them:
    colours as sine waves, sea, rain, wind, brook, birds, crickets, fire, bubbles, waterfall,
    thunder, chimes, fan). 24 px, same stroke. File names `docs/assets/mix-<name>.svg`.
@@ -262,4 +283,5 @@ then update `ARCHITECTURE.md`, this file and, if the app changed, the screenshot
 - The cloud environment "toolcrate Android" allows the Android SDK and Maven hosts, plus
   freesound.org, cdn.freesound.org, commons.wikimedia.org and upload.wikimedia.org (for
   recordings).
+- `python3 tools/prepare_recordings.py --check` measures the bundled files offline.
 - `prepare_recordings.py` needs ffmpeg and numpy, and caches downloads in the system temp folder.

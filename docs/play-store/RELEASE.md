@@ -99,9 +99,10 @@ These can't be done in CI:
 - Save a mix as a preset, close the app, open it: the mix and the preset are there. Next and
   previous in the notification go through the presets. Delete one.
 - The new sounds, a few minutes each on headphones: thunder never startles (rolls swell in, no
-  crack), wind chimes ring softly with no clicks, the fan is steady, the waterfall isn't hissy.
-- Switch sounds while playing, within and across Noise and Nature: one fades into the next, at
-  the same loudness.
+  crack), leaves rustle without sharp ticks, the train rolls without jolts, wind chimes ring
+  softly with no clicks, the fan is steady, the waterfall isn't hissy.
+- Switch sounds while playing, within and across Noise and Nature: one fades into the next.
+  Compare brighter noise with Wind and note any large perceived level changes.
 - Listen to each nature sound for a few minutes, on headphones and on the speaker: nothing
   harsh, no clicks, nothing that sounds like a loop. For the recordings (brook, birds, crickets,
   fire), listen across the loop point (about a minute and a half in): no gap or click, and a

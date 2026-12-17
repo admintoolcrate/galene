@@ -9,7 +9,9 @@ class Ramp(initial: Float = 0f) {
         private set
     var target: Float = initial
         private set
-    private var step = 0f
+    // Compute from the endpoint. Adding a Float step 960,000 times drifts enough
+    // to leave a jump at the end of a 20-second fade.
+    private var step = 0.0
     private var left = 0
 
     val isMoving: Boolean get() = left > 0
@@ -17,10 +19,10 @@ class Ramp(initial: Float = 0f) {
     fun moveTo(target: Float, samples: Int) {
         this.target = target
         if (samples <= 0) {
-            value = target; left = 0; step = 0f
+            value = target; left = 0; step = 0.0
         } else {
             left = samples
-            step = (target - value) / samples
+            step = (target.toDouble() - value) / samples
         }
     }
 
@@ -28,7 +30,7 @@ class Ramp(initial: Float = 0f) {
     fun next(): Float {
         if (left > 0) {
             left--
-            value = if (left == 0) target else value + step
+            value = (target - left * step).toFloat()
         }
         return value
     }

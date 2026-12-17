@@ -46,7 +46,7 @@ Everything you need to play is on the first page, from the top:
 - **The sounds**, in five groups (Noise, Water, Weather, Outdoors, Indoors), each with its icon.
   **Tap** a sound to add it to the mix, tap again to take it out. **Touch and hold** a sound to
   play it alone. Up to four play at once. If something is playing, a new sound fades in and an
-  old one fades out, and the mix stays as loud as one sound would be.
+  old one fades out. Galene adjusts the combined level as you add sounds.
 - **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
   if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
   the phone's volume buttons set the media volume, even before you press Play.
@@ -70,8 +70,8 @@ Each colour's icon is a wave: slow and wide for brown, finer step by step to vio
 
 - **Water:** the sea, rain, a brook, bubbles and a waterfall.
 - **Weather:** wind, and thunder: a storm far off, whose rolls swell in slowly and never crack.
-- **Outdoors:** birds at dawn, crickets at night, and wind chimes in a light breeze.
-- **Indoors:** a wood fire and a fan.
+- **Outdoors:** birds at dawn, crickets at night, wind chimes and rustling leaves.
+- **Indoors:** a wood fire, a night train heard from inside the carriage, and a fan.
 
 All of these but four are made on your phone as they play, from random numbers shaped into
 waves, drops, gusts, rolls of thunder and ringing tubes. They never loop. **Brook, birds,
@@ -80,7 +80,12 @@ the app and joined end to start so you can't hear where they repeat. The first t
 it can take a second to start while it's unpacked. The people who recorded them are named under
 **Settings → About Galene**.
 
-Every sound is set to the same loudness, so switching never jumps.
+Sounds crossfade when you switch. Higher pitches can sound louder than low ones.
+Adjust the sliders under **In the mix** to balance them.
+
+For a quiet carriage, start with **Night train** and bring **Rain** up to about 30%.
+For a woodland walk, try **Leaves** with **Birds** at 20% and **Brook** at 35%.
+You can save either combination as a preset.
 
 ## Ready-made mixes
 

@@ -1,5 +1,10 @@
 package cc.toolcrate.galene.sound
 
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.random.Random
 
 /**
@@ -55,4 +60,28 @@ class LoopSource(
     }
 
     private companion object { const val SCALE = 1f / 32768f }
+}
+
+/**
+ * Codec delay and padding can leave a step even in a file looped before encoding.
+ * On the decoder worker, overlap the last 50 ms into the first at equal power.
+ * The wrap then joins two adjacent samples from the original tail. Return the
+ * usable interleaved sample count so the overlapped tail is never played twice.
+ */
+internal fun joinDecodedLoop(pcm: ShortArray, size: Int): Int {
+    val frames = 2_400 // 48 kHz stereo
+    val end = size - 2 * frames
+    if (end < 2 * frames) return size
+    for (i in 0 until frames) {
+        val angle = i * (PI / 2) / (frames - 1)
+        val head = sin(angle)
+        val tail = cos(angle)
+        val j = 2 * i
+        val l = (pcm[j] * head + pcm[end + j] * tail).toFloat()
+        val r = (pcm[j + 1] * head + pcm[end + j + 1] * tail).toFloat()
+        val gain = 32767f / maxOf(32767f, abs(l), abs(r))
+        pcm[j] = (l * gain).roundToInt().toShort()
+        pcm[j + 1] = (r * gain).roundToInt().toShort()
+    }
+    return end
 }
