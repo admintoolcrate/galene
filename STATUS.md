@@ -47,6 +47,12 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 17 Dec — Website copy
+
+- The homepage explains the Greek name once, without quoting the app. The gallery
+  describes the controls. The support page explains donations and what to include in a
+  playback report.
+
 ### 17 Dec, #31 — Sound and website review
 
 - 19 sounds, 15 made live. Leaves uses separate clusters of rustles in each ear under a
