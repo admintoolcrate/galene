@@ -38,9 +38,9 @@ No Android imports, so every part is unit-tested on the JVM.
 | `Sound.kt` | Every sound, in two `Category`s (Noise, Nature) and five display `Group`s (Noise, Water, Weather, Outdoors, Indoors), with its label, line, key (stored in prefs) and, for recordings, its `Recording` credit. `next()`/`previous()` cycle within a category. `fromKey("stream")` gives Bubbles (renamed in 0.3.0). |
 | `Mix.kt` | `Mix`: one to four `Layer`s (a sound and its level), never empty, no repeats; `gains()` adds levels by power and scales them so the whole is as loud as one sound. `withColour` (the line's tuning), `encode`/`decode`. `Preset`: a named mix, at most 12, saved one a line; `ReadyMade` are the eight that come with the app (with a plain line each, never a health claim; `MixTest` checks). |
 | `NoiseSource.kt` | The five colours: white, then filters for -3, -6, +3 and +6 dB/octave, the same as the toolcrate.cc noise generator. `TARGET_RMS` is the loudness every sound is set to. |
-| `NatureSources.kt` | Sea, rain, wind, bubbles, waterfall, thunder (slow rolls, no cracks), wind chimes (inharmonic partials, pentatonic, soft onsets) and fan, in stereo, built from `Dsp.kt` (`Svf`, `OnePole`, `Drift`, `Bubbles`, `Ticks`). Each has a measured `GAIN`. |
-| `Recordings.kt` | `Recording` (credit), `Clip` (decoded PCM), `ClipLibrary`, and `LoopSource`, which plays a clip from a random point and loops it. |
-| `Mixer.kt`, `Ramp.kt` | Plays a `Mix`: a voice per sound, each with its power (gain squared) ramping in a straight line, so sounds coming and going keep a steady loudness; voices faded out are let go. Fades on start, pause and stop (`FADE_MS`), and the long sleep fade (`SLEEP_FADE_MS`). |
+| `NatureSources.kt` | Sea, rain, wind, bubbles, waterfall, thunder (slow rolls, no cracks), wind chimes (inharmonic partials, pentatonic, soft onsets), leaves (clusters of filtered rustles), night train (paired axle pulses and carriage resonance) and fan, in stereo, built from `Dsp.kt` (`Svf`, `OnePole`, `Drift`, `Bubbles`, `Ticks`). Each has a measured `GAIN`. |
+| `Recordings.kt` | `Recording` (credit), `Clip` (decoded PCM), `ClipLibrary`, and `LoopSource`, which plays a clip from a random point and loops it. The decoder worker overlaps 50 ms of stereo PCM at the join before publishing a clip. |
+| `Mixer.kt`, `Ramp.kt` | Plays a `Mix`: a voice per sound, each with its power (gain squared) ramping in a straight line, so sounds coming and going keep a steady loudness; voices faded out are let go. Fades on start, pause and stop (`FADE_MS`), and the long sleep fade (`SLEEP_FADE_MS`). Ramps compute from the endpoint. A stereo soft knee above 0.8 controls peaks without shifting the stereo image. |
 | `SleepTimer.kt` | The timer: `Choices` (0, 15, 30, 45, 60, 90 min); counts only while running. |
 | `Clock.kt`, `Format.kt` | A `Ticker` for tests; `formatDuration`. |
 
@@ -66,7 +66,7 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 | `timer_minutes` | int | one of `SleepTimer.Choices` |
 | `theme` | string | `light` or `dark`; absent = follow the phone |
 | `accent` | string | chosen accent, Mono if absent or unknown |
-| `cover_on_opening` | bool | absent = on |
+| `cover_on_opening` | bool | absent = off |
 | `widget_transparency` | int | 0..100, steps of 10 |
 
 `Settings` holds the sound, mix, volume and timer (saved by `Playback`); presets are read and written on their own (`loadPresets`, `savePresets`); `Appearance` the rest, read as a flow
@@ -121,7 +121,7 @@ foreground service from the background). The rest of the widget opens `MainActiv
   sine waves, finer from brown to violet, the rest small pictures.
 - `home/HorizonShape`: the line's shape, pure Kotlin (`horizon(sound, t)`, heights in -1..1;
   `horizon(mix, t)` weights each sound's shape by its gain).
-  A colour is 24 sines with amplitudes k^(slope/6 - 1/2), small ones faster: brown rolls, white
+  A colour is eight sines with amplitudes k^(slope/6 - 1), small ones faster: brown rolls, white
   shivers. Each nature sound has its own (swells, drops, gusts, ripples, calls, pulse, flicker,
   bubbles). `HorizonShapeTest` keeps it in range, moving and ordered brightest to smoothest.
 - `settings/SettingsScreen`: Appearance (Theme, Accent, Cover on opening, Widget transparency
@@ -137,7 +137,8 @@ foreground service from the background). The rest of the widget opens `MainActiv
 
 - `assets/sounds/*.ogg`: the four CC0 recordings, stored uncompressed in the APK. Made by
   `tools/prepare_recordings.py`; credits in `Sound.kt`. The fire, sparse crackles, is
-  limited only and then raised to -12.3 LUFS to sound as loud as the rest;
+  levelled towards −12.3 LUFS and encoded at Vorbis quality 4.5. All four decoded files
+  must measure at or below −1 dBTP before bundling. The script
   `tools/fire_candidates.py` remakes the versions that were compared by ear.
 - `res/font`: Geist and Geist Mono, variable (`geist.ttf`, `geist_mono.ttf`; licence in
   `third_party/geist-OFL.txt`).
@@ -160,7 +161,7 @@ foreground service from the background). The rest of the widget opens `MainActiv
 | `FormatTest` | timer durations and minutes left |
 | `PrefsTest` | settings and appearance round trip; a damaged or unreadable file gives the defaults |
 | `PrivacyTest` | no network code |
-| `SiteTest` | the home page lists every ready-made mix as the app words it, and the guide names each |
+| `SiteTest` | catalogue counts, mix icons, home page descriptions and guide entries |
 | `screenshots/` (only with `-Pscreenshots=true`) | draws every screen and the widget to `app/build/screenshots`, store slides to `app/build/store-screenshots`, and 30 s of each synthesized sound |
 
 `./gradlew assembleDebug testDebugUnitTest` must pass before every commit. CI
@@ -175,7 +176,8 @@ Jekyll on GitHub Pages, with a custom domain (`docs/CNAME`).
 |---|---|
 | `_config.yml` | name, links, Mono accent, the family list, excluded files |
 | `_layouts/default.html`, `assets/site.css`, `assets/site.js` | the shared family layout: identical in all five apps' repos, copied from `admintoolcrate/toolcrate-family`; change them there and sync |
-| `index.html` | home: horizon (one smooth, still sea line; the site plays no sound), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
+| `index.html` | home: horizon (one swell that settles, still with reduced motion, no audio), the phone showing `play-store/screenshots/`, How it works, the name band, What it does, Privacy, Questions, The family |
+| `assets/galene.css`, `assets/mix-*.svg` | Galene-only walkthrough, opening motion and eight original mix icons |
 | `guide.md` | `/guide/`: how to use every part of the app |
 | `support.html` | `/support/`: Ko-fi |
 | `play-store/privacy-policy.md` | `/privacy/` |

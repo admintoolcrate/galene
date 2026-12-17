@@ -8,6 +8,7 @@ import android.os.Process
 import cc.toolcrate.galene.sound.Clip
 import cc.toolcrate.galene.sound.ClipLibrary
 import cc.toolcrate.galene.sound.Sound
+import cc.toolcrate.galene.sound.joinDecodedLoop
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
 
@@ -103,7 +104,7 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
             }
             // A decoder may pad the end with silence, which would be a gap at the loop point.
             while (size >= 2 && out[size - 1] == 0.toShort() && out[size - 2] == 0.toShort()) size -= 2
-            return out.copyOf(size)
+            return out.copyOf(joinDecodedLoop(out, size))
         } finally {
             extractor.release()
         }

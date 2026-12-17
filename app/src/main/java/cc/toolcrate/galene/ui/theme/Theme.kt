@@ -40,7 +40,7 @@ fun galeneColors(dark: Boolean, accent: AccentChoice): ColorScheme {
     val page = Mono.page(dark)
     val ink = Mono.ink(dark)
     fun scheme(
-        card: Color, raised: Color, high: Color, muted: Color, line: Color, hairline: Color,
+        card: Color, raised: Color, high: Color, muted: Color, outline: Color, hairline: Color,
     ) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
         primary = primary, onPrimary = page,
         primaryContainer = tint, onPrimaryContainer = ink,
@@ -54,16 +54,16 @@ fun galeneColors(dark: Boolean, accent: AccentChoice): ColorScheme {
         surfaceContainerLowest = page, surfaceContainerLow = card,
         surfaceContainer = page, surfaceContainerHigh = high, surfaceContainerHighest = raised,
         surfaceBright = page, surfaceDim = page,
-        outline = line, outlineVariant = hairline,
+        outline = outline, outlineVariant = hairline,
         // No red: an error is said in words, in ink.
         error = ink, onError = page, errorContainer = tint, onErrorContainer = ink,
         inverseSurface = ink, inverseOnSurface = page, inversePrimary = a.accent(!dark),
         surfaceTint = page, scrim = Color.Black,
     )
     return if (dark) {
-        scheme(Mono.NightCard, Mono.NightRaised, Mono.NightHigh, Mono.NightMuted, Mono.NightLine, Mono.NightHairline)
+        scheme(Mono.NightCard, Mono.NightRaised, Mono.NightHigh, Mono.NightMuted, Mono.NightOutline, Mono.NightHairline)
     } else {
-        scheme(Mono.Card, Mono.Raised, Mono.High, Mono.Muted, Mono.Line, Mono.Hairline)
+        scheme(Mono.Card, Mono.Raised, Mono.High, Mono.Muted, Mono.Outline, Mono.Hairline)
     }
 }
 

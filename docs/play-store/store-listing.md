@@ -18,14 +18,14 @@ sleep", "treats tinnitus", "clinically"). Say what the app does.
 > **Five colours of noise**\
 Brown is a deep rumble, pink is steady rain, white is an even hiss. Blue and violet are brighter.
 >
-> **Eleven more sounds**\
-Water, weather, outdoors and indoors: the sea, rain, a waterfall, wind, distant thunder, wind chimes, a fan and bubbles, made live. Plus four recordings, a brook, birds at dawn, crickets at night and a wood fire, joined so you can't hear the turn.
+> **Fourteen more sounds**\
+Water, weather, outdoors and indoors: the sea, rain, a waterfall, wind, distant thunder, wind chimes, rustling leaves, a night train, a fan and bubbles, made live. Plus four recordings, a brook, birds at dawn, crickets at night and a wood fire, joined so you can't hear the turn.
 >
 > **Mix your own**\
 Up to four sounds at once, each at its own level. Eight mixes come ready to tap, from Fussy baby to Rainy night; save your own beside them.
 >
-> **No jumps**\
-Every sound is set to the same loudness, and each fades into the next.
+> **Gentle changes**\
+Each sound fades into the next. Adjust the level of each one in your mix.
 >
 > **Runs with the screen off**\
 Play, pause and next from the lock screen or the notification. It pauses when headphones come out or a call comes in.

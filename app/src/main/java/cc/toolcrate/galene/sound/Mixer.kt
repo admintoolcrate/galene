@@ -1,5 +1,6 @@
 package cc.toolcrate.galene.sound
 
+import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -85,13 +86,16 @@ class Mixer(
         for (i in 0 until frames) {
             var l = 0f
             var r = 0f
-            for (v in voices) {
+            for (j in voices.indices) {
+                val v = voices[j]
                 v.source.step()
                 val a = sqrt(v.power.next().coerceAtLeast(0f))
                 l += v.source.left * a
                 r += v.source.right * a
             }
-            val g = envelope.next()
+            // Equal power controls average level, but peaks can coincide. Apply one
+            // reduction to both channels so a transient cannot shift the stereo image.
+            val g = envelope.next() * peakGain(l, r)
             out[2 * i] = l * g
             out[2 * i + 1] = r * g
         }
@@ -105,4 +109,12 @@ class Mixer(
         /** The sleep timer lets the noise go gently. */
         const val SLEEP_FADE_MS = 20_000
     }
+}
+
+/** Unity through 0.8, then a smooth knee approaching 0.95 without clipping. */
+internal fun peakGain(left: Float, right: Float): Float {
+    val peak = maxOf(abs(left), abs(right))
+    if (peak <= 0.8f) return 1f
+    val excess = peak - 0.8f
+    return (0.8f + 0.15f * excess / (0.15f + excess)) / peak
 }

@@ -10,20 +10,18 @@ Last updated: 17 December 2026. Version 0.4.0 (not yet on Google Play).
 ## Handoff in one screen
 
 - **What it is:** Galene, a free, offline noise machine for Android (Kotlin, Jetpack Compose,
-  min SDK 26, target 36), package `cc.toolcrate.galene`. Seventeen sounds in five groups, up to
+  min SDK 26, target 36), package `cc.toolcrate.galene`. 19 sounds in five groups, up to
   four mixed at once, presets, eight ready-made mixes, a sleep timer, a widget. No ads, no
   accounts, no analytics, no internet permission. Part of the ToolCrate family (Stagira, Lyceum,
   Telos, Kairos, Galene) which shares one design language.
 - **Repo:** `admintoolcrate/galene` (public). There is no `main`: the default branch is
   `claude/exciting-euler-mjnfev`, and **every push to it publishes galene.toolcrate.cc** (GitHub
   Pages from `docs/`). Work on your own branch and open a PR; merge only with the owner's say-so.
-- **Default branch now:** `3bca507` (PR #28, 16 December 2026). CI (`.github/workflows/build.yml`)
-  is green on it: tests, lint and a debug build on every push.
-- **Open PR:** [#29](https://github.com/admintoolcrate/galene/pull/29) "Cover off by default,
-  outlines at 3:1 contrast" (branch `claude/project-thread-egj51y`, CI green, mergeable, waiting
-  for the owner). See "Open work" below.
-- **Code is done for a first release.** What's left needs the owner and a real phone: the
-  on-device checks and the Play Console steps in `docs/play-store/RELEASE.md`.
+- **Last verified** at `093908f` on 17 December 2026. The Build workflow passed after #29
+  and #31 merged. Check the current default branch with `git ls-remote --symref origin HEAD`
+  and review open PRs before starting work.
+- **Before release**, check playback on a real phone, refresh the Settings slide and follow
+  the owner-only Play Console steps in `docs/play-store/RELEASE.md`.
 - **The owner** is the only one who releases, merges to the default branch, deletes branches or
   touches Play Console. Ask; don't assume.
 
@@ -48,6 +46,39 @@ cd docs && jekyll build                            # preview the website
 - Never commit `local.properties`, `keystore.properties` or `*.jks`.
 
 ## Recent work (newest first)
+
+### 17 Dec, #31 — Sound and website review
+
+- 19 sounds, 15 made live. Leaves uses separate clusters of rustles in each ear under a
+  shared gust. Night train pairs the wheel sounds over a low carriage rumble. Both are
+  synthesized offline. The old site count was one short before these additions.
+- The same CC0 fire master was rebuilt from the source with more headroom. FFmpeg measured
+  the decoded Vorbis at −12.6 LUFS and −1.5 dBTP, previously −12.5 LUFS and +3.1 dBTP.
+  The preparation script now checks the encoded files. All four passed the −1 dBTP ceiling.
+- On the decoder worker, the final 50 ms overlaps the start to smooth codec boundaries.
+  Linked stereo peak control protects the balance when layers peak together. The sleep
+  fade calculates from its endpoint to avoid accumulated rounding over 960,000 frames.
+- **Automated checks** — the debug APK built. All 112 tests and 30 screenshot tests passed.
+  Lint reported 24 warnings and zero errors. The one-minute seeded renders
+  of both new sounds measured within 0.01 dB of target RMS. In the 20-second clipping
+  check all synthesized nature sounds had zero clipped samples. This is a sample-level
+  check, separate from the decoded recording true peaks above.
+- A follow-up to audition is optional loudness matching. At the same RMS, 30-second
+  renders measured −20.6 LUFS for Wind and −10.7 LUFS for Blue. Preserve existing
+  preset balances by default and compare on real speakers before changing gain policy.
+- **Website** — the gallery now sits beside the steps on wide screens. The opening moves
+  once for 4.5 seconds unless reduced motion is on. The site stays silent. The eight
+  mix icons, animation and gallery styling live only on the Galene page. Jekyll and
+  Chromium checked light and dark, arrow keys and all seven slides at 320–1440 px.
+
+### 17 Dec, #29 — Cover and contrast
+
+- Galene opens straight to Home by default. People who turned on the cover keep it
+  (`AppearanceTest`). Buttons, chips and accent choices now have outlines with 3:1 contrast
+  (`Mono.Outline` #8E8E8E by day, `Mono.NightOutline` #636363 at night). `ContrastTest` checks
+  the contrast required by toolcrate-family#17.
+
+### Earlier work
 
 - **16 Dec, #28:** this file's to-do list and a brief for visuals (below).
 - **16 Dec, #27:** polish: mix cards one height, plain sliders (`QuietSlider`), a smoother sea
@@ -76,13 +107,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Open work
 
-### PR #29: cover off by default, outlines at 3:1 (waiting for the owner)
-"Cover on opening" becomes off by default (people who turned it on keep it, `AppearanceTest`), and
-a new outline grey (`Mono.Outline` #8E8E8E, `Mono.NightOutline` #636363) brings buttons, chips and
-accent choices to 3:1 contrast (`ContrastTest`). It follows toolcrate-family#17. CI is green but
-the screens weren't redrawn. Merging it publishes the site (the guide changes). After merging:
-redraw the screenshots, and fix store slide 7's alt text and caption in `docs/index.html` (it
-shows the cover switched on).
+### Refresh the Settings slide
+
+Store slide 7 still shows the cover switched on. When redrawing the screenshots, check
+that `docs/play-store/screenshots/7-settings.png` shows it off and update its alt text in
+`docs/index.html`. Check the caption against the new image too.
 
 ### The "Mature Galene for later Play release" work (waiting for the owner)
 A long-running stream that hardens the app without visual changes or a release (PRs #6 to #9,
@@ -95,12 +124,15 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
 1. **On a phone** (can't be done in CI; no emulator has run the MediaCodec decoder yet). Install
    the debug APK and go through `docs/play-store/RELEASE.md` ("On-device checks"). Above all:
    - long playback with the screen locked; notification and lock-screen controls;
-   - headphones out, a phone call, unplugging during a call (stays silent until Play), the sleep
-     timer across a pause;
+   - with the sleep timer running, test an ordinary call and a second call during which
+     headphones are unplugged. Unplugging or pressing Pause must cancel automatic resume.
+     Confirm the speaker stays silent until Play and the timer continues from the time left.
    - mixing four sounds on a slower phone (no stutter), crossfades when adding or removing one,
      a ready-made mix starting at once from a tap;
-   - the new sounds (waterfall, thunder, chimes, fan) and the louder fire: nothing startles, the
-     fire isn't dull. (Other fire recordings already measured, cleanest first: `martats` 138018
+   - **Physical playback pending.** Listen to Leaves and Night train separately and together
+     on headphones and a phone speaker. Compare Fire with the previous build at matched
+     volume. Listen for sudden peaks in waterfall, thunder, wind chimes and fan.
+     (Other fire recordings already measured, cleanest first: `martats` 138018
      in use, `NoOneIsReal` 387128 mono, `mcmikai` 532191 60 s only, `uniuniversal` 620007;
      `tools/fire_candidates.py OUT` remakes them.)
    - a recording starts within about a second with no click at the loop; with Fire as the last
@@ -113,7 +145,6 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
    from `store-listing.md`, slides in `docs/play-store/screenshots/`, graphics in
    `docs/play-store/graphics/`.
 3. **Owner's choices, any time:**
-   - Merge PR #29 (above).
    - Feature graphic tagline still reads "Steady noise for focus and sleep."; say if it should
      mention mixing, then remake it with `tools/family_graphics.py` (command in `CLAUDE.md`).
    - Dependency updates lint lists (AGP 9, Kotlin 2.5, Compose BOM 2026.12 and others) touch the
@@ -134,10 +165,9 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
   `docs/_layouts/default.html`, the fonts and family marks under `docs/assets/`, and
   `tools/family_graphics.py` come from `admintoolcrate/toolcrate-family` (`files/`, then its
   `tools/sync.py pr`, which opens a `family/sync` PR here).
-- **The copy says "Sixteen sounds" but the app has seventeen** (5 noise + sea, rain, wind,
-  bubbles, waterfall, thunder, chimes, fan + brook, birds, crickets, fire). It's in `README.md`
-  and `docs/index.html` (meta description, slide 3, features). The wording was approved by the
-  owner, so ask before changing it.
+- **Sound count.** The app, README and website list 19 sounds (five noise colours, ten
+  synthesized nature sounds and four recordings). Keep the site description, slide 3
+  and feature list in step with the app.
 - **`AGENTS.md`'s "First assignment"** (the horizon opening and Tide accent) is done and out of
   date: the default accent is now Mono, not Tide. Its other rules still hold.
 - **`PrivacyTest` fails the build** if `java.net`, sockets or WebViews appear in `src/main`. The
@@ -149,7 +179,7 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
 - **`Sound.fromKey("stream")` gives Bubbles** (old saved settings). Don't remove it.
 - **Recordings are CC0 only**, bundled (about 6 MB, stored uncompressed in the APK), credited in
   `Sound.kt`, About and the site FAQ, made with `tools/prepare_recordings.py` (needs ffmpeg and
-  numpy). Think twice before a fifth.
+  numpy). Run `python3 tools/prepare_recordings.py --check` to measure the bundled files offline.
 - **Docs move with code**: `ARCHITECTURE.md` (its last table says which docs each kind of change
   touches), `docs/guide.md`, the site's home page, README, store listing and privacy policy, in
   the same change.
@@ -164,10 +194,11 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
 - **Noise:** white, pink, brown, blue and violet (`sound/NoiseSource`), the same filters as the
   toolcrate.cc noise generator.
 - **Nature, made live** (`sound/NatureSources`, built from `Dsp`): sea, rain, wind, bubbles,
-  waterfall, thunder (far off, no cracks), wind chimes, fan. Stereo, never loop, soft at the top.
+  waterfall, thunder (far off, no cracks), wind chimes, leaves, night train and fan.
+  Stereo, never loop, soft at the top.
 - **Nature, recorded** (`sound/Recordings`, `playback/AssetClips`): brook, birds, crickets, fire;
   CC0 from Freesound in `app/src/main/assets/sounds/`; decoded in the background, the last two
-  kept; `LoopSource` plays from a random point with the end crossfaded into the start.
+  kept. The decoder worker crossfades the join and `LoopSource` starts at a random point.
 - **Playback** (`playback/`): one AudioTrack, stereo 48 kHz, a foreground media service with
   notification and lock-screen controls, audio focus, headphones-out, a wake lock. Crossfades and
   fades everywhere. The sleep timer (15 to 90 min) counts only while playing and fades out over
@@ -180,13 +211,14 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
   opening, Widget transparency with a preview), Privacy, About (credits, version).
 - **Widget** (`widget/NoiseWidget`): the sound, its status, Play/Pause; follows theme, accent and
   transparency.
-- **Site** (https://galene.toolcrate.cc, `docs/`, Jekyll): heading and a still sea line, the
-  app's screens in a phone, How it works, What it does, the eight mixes, Privacy, Questions;
-  `/guide/`; privacy policy and delete-your-data pages. Plays no sound.
+- **Site** (https://galene.toolcrate.cc, `docs/`, Jekyll): the sea line settles after one
+  swell and stays still with reduced motion. The compact gallery sits beside How it works
+  on wide screens. The site includes What it does, the eight mixes, Privacy, Questions,
+  `/guide/`, privacy policy and delete-your-data pages. Plays no sound.
 - **Play drafts** (`docs/play-store/`): `store-listing.md`, `privacy-policy.md`, `data-safety.md`,
   `RELEASE.md`, `graphics/`, `screenshots/` (seven slides).
 
-## Brief: visuals for the site and app (for ChatGPT, or anyone making images)
+## Brief for site and app visuals
 
 The owner would like a few visuals added to the site, and to the app only where they fit
 quietly. Draw them, then a coding session wires them in, runs the tests and redraws the
@@ -205,7 +237,7 @@ background (under 150 KB). Give each a file name, one line of plain alt text (wh
 where it goes. Own work only, or CC0 with the source named (then credited on the site's FAQ).
 
 **Where visuals would help (pick a few):**
-1. *Site, Ready-made mixes* (`docs/index.html`, `#mixes`): a 24 px line icon per mix, built from
+1. **Done in #31.** *Site, Ready-made mixes* (`docs/index.html`, `#mixes`): a 24 px line icon per mix, built from
    the app's sound icons (`ui/components/SoundIcon.kt`). `docs/assets/mix-<name>.svg`.
 2. *Site, The name* (the γαλήνη passage): a wide, quiet still sea at night, a low moon and its
    line on the water, about 1200x300. `docs/assets/calm-sea.svg`.

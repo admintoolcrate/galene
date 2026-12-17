@@ -25,6 +25,8 @@ object NatureSources {
         Sound.Waterfall -> WaterfallSource(sampleRate, random)
         Sound.Thunder -> ThunderSource(sampleRate, random)
         Sound.Chimes -> ChimesSource(sampleRate, random)
+        Sound.Leaves -> LeavesSource(sampleRate, random)
+        Sound.Train -> TrainSource(sampleRate, random)
         Sound.Fan -> FanSource(sampleRate, random)
         else -> error("$sound is not a synthesized nature sound")
     }
@@ -45,8 +47,11 @@ private abstract class StereoSource(rate: Int, topHz: Float, private val gain: F
         // ears sound odd on headphones.
         val ll = l + CROSSFEED * r
         val rr = r + CROSSFEED * l
-        left = (topL.process(ll) * gain).coerceIn(-1f, 1f)
-        right = (topR.process(rr) * gain).coerceIn(-1f, 1f)
+        val rawL = topL.process(ll) * gain
+        val rawR = topR.process(rr) * gain
+        val trim = peakGain(rawL, rawR)
+        left = rawL * trim
+        right = rawR * trim
     }
 
     private companion object { const val CROSSFEED = 0.2f }
@@ -434,6 +439,108 @@ private class WaterfallSource(private val rate: Int, private val random: Random)
         val l = roarL.low * 0.3f * s + deepL.process(brownL.process(wl)) * 3f + sprayL.next()
         val r = roarR.low * 0.3f * s + deepR.process(brownR.process(wr)) * 3f + sprayR.next()
         emit(l, r)
+    }
+
+    companion object { const val GAIN = 0.266f }
+}
+
+/**
+ * A shared gust in the canopy and smaller patches of leaves on either side. Each flutter
+ * has a soft attack and a longer tail. A gust brings more flutters and brighter rustling.
+ */
+private class LeavesSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 4500f, GAIN) {
+    private val gust = Drift(rate, random, 0.3f, 1.15f, 0.32f, 0.26f)
+
+    private inner class Branch {
+        private val air = Pink()
+        private val canopy = Svf(rate, 360f, 0.6f)
+        private val rustle = Svf(rate, 1600f, 0.9f)
+        private val attack = OnePole(rate, 45f)
+        private val decay = kotlin.math.exp(-1f / (rate * 0.027f))
+        private var flutter = 0f
+        private var remaining = 0
+        private var untilNext = 0
+
+        fun next(wind: Float): Float {
+            // A branch turns a few leaves in succession. Gaps between clusters
+            // let the softer canopy come through without a continuous hiss.
+            if (remaining == 0 && random.happens(1.5f + 4f * wind, rate)) {
+                remaining = random.nextInt(2, 7)
+                untilNext = 0
+            }
+            if (remaining > 0 && untilNext-- <= 0) {
+                remaining--
+                untilNext = (rate * (0.018f + 0.045f * random.nextFloat())).toInt()
+                flutter = 0.35f + 0.65f * random.nextFloat()
+                rustle.set(random.logBetween(1100f, 3200f), 0.9f)
+            }
+            flutter *= decay
+            val x = air.process(random.white())
+            canopy.process(x)
+            rustle.process(x)
+            return canopy.band * (0.35f + 0.62f * wind) +
+                rustle.band * (0.12f + attack.process(flutter) * wind * 1.15f)
+        }
+    }
+
+    private val west = Branch()
+    private val east = Branch()
+
+    override fun step() {
+        val wind = gust.next()
+        emit(west.next(wind), east.next(wind))
+    }
+
+    companion object { const val GAIN = 0.3173f }
+}
+
+/**
+ * Inside a carriage. Pairs of axles cross the expansion joints at a gently changing speed.
+ * The suspension rounds off each crossing. The two sides share its timing, while their
+ * wheel noise and the air passing the windows are independent.
+ */
+private class TrainSource(private val rate: Int, private val random: Random) :
+    StereoSource(rate, 2400f, GAIN) {
+    private val speed = Drift(rate, random, 0.82f, 1.14f, 0.13f, 0.09f)
+    private var position = 0f
+    private var secondAxle = true
+    private var pressure = 0f
+    private val release = kotlin.math.exp(-1f / (rate * 0.09f))
+    private val suspension = OnePole(rate, 14f)
+
+    private inner class Wheels(hz: Float) {
+        private val road = Pink()
+        private val body = Svf(rate, hz, 1.45f)
+        private val rail = Svf(rate, 205f, 1.05f)
+        private val window = Svf(rate, 780f, 0.65f)
+
+        fun next(load: Float): Float {
+            val x = road.process(random.white())
+            body.process(x)
+            rail.process(x)
+            window.process(x)
+            return body.band * (0.46f + 0.38f * load) +
+                rail.band * (0.20f + 0.65f * load) + window.band * 0.22f
+        }
+    }
+
+    private val near = Wheels(82f)
+    private val far = Wheels(89f)
+
+    override fun step() {
+        position += speed.next() / rate
+        if (position >= 0.91f) {
+            position -= 0.91f
+            pressure = 0.8f + 0.2f * random.nextFloat()
+            secondAxle = false
+        } else if (!secondAxle && position >= 0.16f) {
+            pressure = 0.6f + 0.2f * random.nextFloat()
+            secondAxle = true
+        }
+        pressure *= release
+        val load = suspension.process(pressure)
+        emit(near.next(load), far.next(load))
     }
 
     companion object { const val GAIN = 0.266f }

@@ -118,6 +118,10 @@ class Screenshots {
         HomeScreen(playing.copy(status = Status.Paused, timerLeftMs = 12 * 60_000L), HomeActions())
     })
     @Test fun nature() = shoot(rule, dir, "light-home-nature", { HomeScreen(playing.copy(sound = Sound.Sea), HomeActions()) })
+    @Test fun trainAndLeaves() = shoot(rule, dir, "light-home-train-leaves", {
+        val layers = Mix.solo(Sound.Train).with(Sound.Leaves, 45)
+        HomeScreen(playing.copy(sound = layers.lead, layers = layers), HomeActions())
+    })
     @Test fun natureDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-home-nature", { HomeScreen(playing.copy(sound = Sound.Fire), HomeActions()) }) }
     @Test fun about() = shoot(rule, dir, "light-about", { AboutScreen {} })
     @Test fun settingsLight() = settings("light")

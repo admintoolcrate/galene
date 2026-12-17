@@ -69,7 +69,8 @@ data class Appearance(
     /** null: follow the phone. */
     val theme: ThemeChoice? = null,
     val accent: AccentChoice = AccentChoice.Default,
-    val coverOnOpening: Boolean = true,
+    /** Off until chosen, so Galene opens straight to its page. */
+    val coverOnOpening: Boolean = false,
     /** The widget's transparency, 0..100 in steps of 10: 0 is the page colour, 100 is clear. */
     val widgetTransparency: Int = 0,
 ) {
@@ -131,7 +132,7 @@ class Prefs(private val store: DataStore<Preferences>) {
     private fun appearanceOf(p: Preferences) = Appearance(
         theme = ThemeChoice.fromKey(p[theme]),
         accent = AccentChoice.fromKey(p[accent]),
-        coverOnOpening = p[cover] ?: true,
+        coverOnOpening = p[cover] ?: false,
         widgetTransparency = Appearance.transparency(p[widgetTransparency] ?: 0),
     )
 

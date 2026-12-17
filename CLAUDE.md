@@ -2,7 +2,7 @@
 
 Galene is a free noise machine for Android: white, pink, brown, blue and violet noise, and
 other sounds in four groups (Water, Weather, Outdoors, Indoors: sea, rain, waterfall, bubbles, wind,
-thunder, wind chimes and fan synthesized; brook, birds, crickets and fire recorded), mixed up to four
+thunder, wind chimes, leaves, night train and fan synthesized; brook, birds, crickets and fire recorded), mixed up to four
 at once and saved as presets, for focus, sleep or masking sound,
 with a sleep timer. It is the toolcrate.cc noise generator
 (`toolcrate-site/tools/noise-generator.html`) as an app. Galene (γαλήνη): a calm sea.
@@ -82,7 +82,8 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   credited in `Sound` (shown in About) and on the site's FAQ. Make them with
   `tools/prepare_recordings.py` (cut, high/low-pass, level to `TARGET_RMS`, look-ahead limit
   peaks to 4x that (sparse crackles: only near full scale, or the quiet between them
-  becomes a hiss), crossfade end into start, 48 kHz stereo Vorbis q3, under 2 MB each);
+  becomes a hiss), crossfade end into start, 48 kHz stereo Vorbis q3 (fire q4.5), under 2 MB each).
+  Verify the decoded peak with `check_master` in the same script.
   `RecordingsTest` checks they're all bundled and credited. Keep the APK small: think twice
   before a fifth.
 - Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each synthesized sound

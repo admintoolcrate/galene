@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Fire candidates to compare by ear, without touching app/src/main/assets/sounds/fire.ogg.
 
-The owner chose fire-matched (prepare_recordings.py now makes the bundled fire that way); this
-stays to remake the others if the choice is ever revisited.
+This reproduces the original loudness comparison. The release master keeps the matched
+target with more headroom for Vorbis encoding.
 
 The fire is made as in prepare_recordings.py, then raised to a loudness target (LUFS, as the ear
 hears it) with a fast look-ahead limiter catching the crackles at 0.9. The other recordings
-average -12.3 LUFS; the bundled fire is -20.8.
+average -12.3 LUFS; the original fire was -20.8.
 
     python3 tools/fire_candidates.py OUT_DIR
 
-writes OUT_DIR/fire-matched.ogg (-12.3 LUFS) and fire-halfway.ogg (-16.5 LUFS). To use one, copy
-it over the bundled fire.ogg (and note the choice in STATUS.md).
+writes OUT_DIR/fire-matched.ogg (-12.3 LUFS) and fire-halfway.ogg (-16.5 LUFS). These are historical comparisons.
+Use prepare_recordings.py for the release master and its post-encode peak check.
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

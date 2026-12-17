@@ -178,6 +178,27 @@ fun SoundIcon(sound: Sound, color: Color, modifier: Modifier = Modifier) {
                     )
                 }
             }
+            Sound.Leaves -> path {
+                moveTo(w * .2f, h * .8f)
+                cubicTo(0f, h * .31f, w * .46f, h * .22f, w * .88f, h * .08f)
+                cubicTo(w * .9f, h * .66f, w * .65f, h * .92f, w * .2f, h * .8f)
+                moveTo(w * .08f, h * .94f)
+                lineTo(w * .6f, h * .42f)
+            }
+            Sound.Train -> path {
+                moveTo(w * .2f, h * .72f)
+                lineTo(w * .2f, h * .25f)
+                quadraticTo(w * .2f, h * .02f, w * .5f, h * .02f)
+                quadraticTo(w * .8f, h * .02f, w * .8f, h * .25f)
+                lineTo(w * .8f, h * .72f)
+                close()
+                moveTo(w * .2f, h * .43f)
+                lineTo(w * .8f, h * .43f)
+                moveTo(w * .33f, h * .72f)
+                lineTo(w * .13f, h * .95f)
+                moveTo(w * .67f, h * .72f)
+                lineTo(w * .87f, h * .95f)
+            }
             Sound.Fan -> {
                 // Three blades round a hub, in a ring.
                 drawCircle(color, 0.44f * w, Offset(0.5f * w, 0.5f * h), style = stroke)
