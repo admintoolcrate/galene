@@ -16,6 +16,8 @@ object Mono {
     val Ink = Color(0xFF111111)
     val Muted = Color(0xFF6E6E6E)
     val Line = Color(0xFFD0D0D0)
+    /** The edge of a button, field, chip or choice: 3:1 against the page. */
+    val Outline = Color(0xFF8E8E8E)
     val Hairline = Color(0xFFEAEAEA)
     val Off = Color(0xFFEBEBEB)
 
@@ -27,6 +29,7 @@ object Mono {
     val NightInk = Color(0xFFEDEDED)
     val NightMuted = Color(0xFF8E8E8E)
     val NightLine = Color(0xFF363636)
+    val NightOutline = Color(0xFF636363)
     val NightHairline = Color(0xFF1C1C1C)
     val NightOff = Color(0xFF1E1E1E)
 

@@ -12,10 +12,11 @@ volume, a sleep timer, and a few settings. If something here doesn't match what 
 
 ## Opening Galene
 
-When you open Galene from its icon, its cover shows for a moment, white on black: the moon over
-a calm sea, the name and the line "Noise that never loops." Tap it to go straight on, or wait and
-it lifts by itself. It never shows when you come back from the notification or the widget. You
-can turn it off in **Settings → Appearance → Cover on opening**.
+Galene opens straight to its home page. If you like, turn on **Settings → Appearance → Cover on
+opening**: then, when you open Galene from its icon, its cover shows for a moment, white on black:
+the moon over a calm sea, the name and the line "Noise that never loops." Tap it to go straight
+on, or wait and it lifts by itself. It never shows when you come back from the notification or
+the widget.
 
 ## The home page
 

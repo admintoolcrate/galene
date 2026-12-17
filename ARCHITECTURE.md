@@ -66,7 +66,7 @@ One DataStore file, `galene`, in the app's private storage (`allowBackup` is fal
 | `timer_minutes` | int | one of `SleepTimer.Choices` |
 | `theme` | string | `light` or `dark`; absent = follow the phone |
 | `accent` | string | chosen accent, Mono if absent or unknown |
-| `cover_on_opening` | bool | absent = on |
+| `cover_on_opening` | bool | absent = off |
 | `widget_transparency` | int | 0..100, steps of 10 |
 
 `Settings` holds the sound, mix, volume and timer (saved by `Playback`); presets are read and written on their own (`loadPresets`, `savePresets`); `Appearance` the rest, read as a flow
