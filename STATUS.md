@@ -151,6 +151,15 @@ toolcrate-family. Work since then is non-visual:
   also now names Mono and no tick bar for Galene).
 - Phone checks for all of it are in `RELEASE.md`.
 
+## Cover off by default, outlines at 3:1 (17 December 2026)
+
+- The cover on opening is off until chosen (`cover_on_opening` absent = off), so Galene opens
+  straight to home; anyone who turned it on keeps it. A new outline grey (`#8E8E8E` by day,
+  `#636363` at night) is the Material outline role, so buttons, chips and the accent choices have
+  3:1 edges; `ContrastTest` checks it. Follows the family guide (toolcrate-family#17).
+- When the store screenshots are next redrawn, slide 7 will show the cover switched off: update its
+  alt text in `docs/index.html` then.
+
 ## To do, in order
 Everything left in the app needs the owner and a phone; the code side is done.
 

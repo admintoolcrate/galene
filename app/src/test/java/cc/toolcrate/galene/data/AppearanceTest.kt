@@ -15,7 +15,7 @@ class AppearanceTest {
         assertTrue(Appearance(theme = ThemeChoice.Dark).dark(phoneIsDark = false))
     }
 
-    @Test fun coverIsOnByDefault() = assertTrue(Appearance().coverOnOpening)
+    @Test fun coverIsOffUntilChosen() = assertFalse(Appearance().coverOnOpening)
 
     @Test fun transparencyIsInStepsOfTen() {
         assertEquals(0, Appearance.transparency(-5))
