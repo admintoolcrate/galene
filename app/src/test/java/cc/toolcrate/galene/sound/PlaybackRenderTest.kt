@@ -5,7 +5,6 @@ import java.io.BufferedOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.random.Random
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -40,7 +39,7 @@ class PlaybackRenderTest {
                     m.render(buffer)
                     bytes.clear()
                     for (sample in buffer) {
-                        assertTrue("$name: invalid sample $sample", sample.isFinite() && sample in -1f..1f)
+                        check(sample.isFinite() && sample in -1f..1f) { "$name: invalid sample $sample" }
                         bytes.putFloat(sample)
                     }
                     stream.write(bytes.array())

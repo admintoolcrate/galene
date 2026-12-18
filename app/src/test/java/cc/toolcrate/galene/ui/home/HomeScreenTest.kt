@@ -1,6 +1,7 @@
 package cc.toolcrate.galene.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -107,9 +108,11 @@ class HomeScreenTest {
         val log = mutableListOf<String>()
         rule.setContent {
             GaleneTheme {
-                QuickMixes(PlayerState(sound = Sound.Pink, presets = listOf(night)), HomeActions(
-                    loadPreset = { log += it.name },
-                ))
+                Column {
+                    QuickMixes(PlayerState(sound = Sound.Pink, presets = listOf(night)), HomeActions(
+                        loadPreset = { log += it.name },
+                    ))
+                }
             }
         }
         rule.onNodeWithText("Night").performClick()
