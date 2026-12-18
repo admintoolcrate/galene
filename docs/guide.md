@@ -50,7 +50,7 @@ Everything you need to play is on the first page, from the top:
 - **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
   if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
   the phone's volume buttons set the media volume, even before you press Play.
-- **Sleep timer**: Off, 15, 30, 45, 60 or 90 minutes.
+- **Sleep timer**: Off, 15, 30, 45, 60 or 90 minutes, or Custom (1 to 480 minutes).
 
 ## The sounds
 

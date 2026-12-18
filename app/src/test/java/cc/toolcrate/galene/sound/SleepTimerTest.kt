@@ -45,6 +45,19 @@ class SleepTimerTest {
         assertEquals(5 * min, t.remaining(110 * min))
     }
 
+    @Test fun customDurationAndBounds() {
+        val t = SleepTimer()
+        t.set(480, 0); t.resume(0)
+        assertEquals(480 * min, t.remaining(0))
+        assertEquals(1 * min, t.remaining(479 * min))
+        t.set(1, 0)
+        assertEquals(min, t.remaining(0))
+        t.set(481, 0)
+        assertFalse(t.isSet)
+        t.set(-1, 0)
+        assertFalse(t.isSet)
+    }
+
     @Test fun formatting() {
         assertEquals("30:00", formatDuration(30 * min))
         assertEquals("0:01", formatDuration(1))

@@ -86,9 +86,15 @@ class PrefsTest {
         p.setTheme(ThemeChoice.Light)
     }
 
+    @Test fun keepsACustomTimer() = runBlocking {
+        val p = prefs(File(dir, "custom.preferences_pb"))
+        p.save(Settings(Sound.Pink, 70, 127))
+        assertEquals(127, p.load().timerMinutes)
+    }
+
     @Test fun outOfRangeValuesAreBroughtBack() = runBlocking {
         val p = prefs(File(dir, "e.preferences_pb"))
-        p.save(Settings(Sound.Pink, 250, 37)) // a volume and timer the app never offers
+        p.save(Settings(Sound.Pink, 250, 481)) // outside the valid volume and timer ranges
         val s = p.load()
         assertEquals(100, s.volume)
         assertEquals(0, s.timerMinutes)

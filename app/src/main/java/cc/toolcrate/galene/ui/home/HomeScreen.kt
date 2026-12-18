@@ -81,6 +81,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.ui.components.SoundTile
@@ -635,6 +636,9 @@ private fun VolumeRow(volume: Int, actions: HomeActions) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TimerChoices(minutes: Int, onSet: (Int) -> Unit) {
+    var editing by remember { mutableStateOf(false) }
+    val custom = minutes !in SleepTimer.Choices
+    val customLabel = if (custom) stringResource(R.string.timer_custom_selected, minutes) else stringResource(R.string.timer_custom_title)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SleepTimer.Choices.forEach { m ->
             FilterChip(
@@ -656,7 +660,59 @@ private fun TimerChoices(minutes: Int, onSet: (Int) -> Unit) {
                 modifier = Modifier.heightIn(min = 48.dp),
             )
         }
+        FilterChip(
+            selected = custom,
+            onClick = { editing = true },
+            label = { Text(if (custom) stringResource(R.string.timer_minutes, minutes) else stringResource(R.string.timer_custom)) },
+            shape = MaterialTheme.shapes.extraSmall,
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true, selected = custom,
+                borderColor = MaterialTheme.colorScheme.outline,
+                selectedBorderColor = MaterialTheme.colorScheme.outline,
+            ),
+            modifier = Modifier.heightIn(min = 48.dp).semantics {
+                contentDescription = customLabel
+            },
+        )
     }
+    if (editing) CustomTimerDialog(
+        initial = if (minutes > 0) minutes else 120,
+        onDismiss = { editing = false },
+        onSet = { onSet(it); editing = false },
+    )
+}
+
+@Composable
+private fun CustomTimerDialog(initial: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
+    var text by remember { mutableStateOf(initial.toString()) }
+    val value = text.toIntOrNull()?.takeIf { it in 1..SleepTimer.MAX_MINUTES }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.timer_custom_title)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it.filter { ch -> ch in '0'..'9' }.take(3) },
+                label = { Text(stringResource(R.string.timer_duration)) },
+                supportingText = { Text(stringResource(R.string.timer_duration_hint, SleepTimer.MAX_MINUTES)) },
+                isError = text.isNotEmpty() && value == null,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { value?.let(onSet) }),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { value?.let(onSet) }, enabled = value != null) {
+                Text(stringResource(R.string.timer_set))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /**

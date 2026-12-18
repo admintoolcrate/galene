@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
@@ -41,6 +42,7 @@ class HomeScreenTest {
                     savePreset = { log += "save $it" },
                     loadPreset = { log += "load ${it.name}" },
                     deletePreset = { log += "delete ${it.name}" },
+                    setTimer = { log += "timer $it" },
                 ))
             }
         }
@@ -65,6 +67,14 @@ class HomeScreenTest {
         rule.onNodeWithText("Crickets").performScrollTo().performClick()
         rule.onNodeWithText("Fire").performScrollTo().performTouchInput { longClick() }
         assertEquals(listOf("toggle Crickets", "alone Fire"), log)
+    }
+
+    @Test fun customTimerCanBeEntered() {
+        val log = show(Sound.Brown)
+        rule.onNodeWithText("Custom").performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performTextReplacement("127")
+        rule.onNodeWithText("Set timer").performClick()
+        assertEquals(listOf("timer 127"), log)
     }
 
     @Test fun aMixCanBeSavedAndPresetsLoaded() {
