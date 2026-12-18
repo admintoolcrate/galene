@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Measured source balance refinement
+
+- Audition run 50219416673 succeeded: 12/12 level-matched samples available as the `galene-audio-audition` artifact. Analysis of the actual WAVs showed excess low-frequency energy in sea, rain, wind and waterfall versus the nearer field-recording candidates. Added source-specific bass relief and conservative gain compensation; noise colours and the train are unchanged. Added shelf and spectrum regression checks. Full details in `tools/audio-audition.md`.
+- PR #37's normal Android build passed and merged. The separate recorded-water APK job was mastering candidates when last checked. No production recording was replaced and no physical listening was performed; verify new gain calibration on CI before merging.
+
 ### 18 Dec — Recorded-water audition APK
 
 - Audio audition now attempts separate, level-matched water masters (sea, rain, waterfall) from verified CC0 sources, measures the full current sound library, and stages successful candidates into a separately installable debug APK. The ordinary app's source, assets and package ID are not changed by the committed tooling. Generated audio is not approved for production. The workflow reports per-source failures; previews are not a substitute for final lossless originals.

@@ -47,3 +47,27 @@ If a source is unavailable or fails the mastering checks, its procedural version
 Compare the recorded and procedural builds at the same system volume and with Original tone.
 Listen for realism, distracting details, abrupt transients, obvious repetition, and loop joins;
 check playback in mixes and the file size. Select and master lossless originals before any production change.
+
+## First measured comparison (18 December 2026)
+
+[Actions run 50219416673](https://github.com/admintoolcrate/galene/actions/runs/50219416673)
+produced all 12 30-second stereo WAVs (five current synths and seven field candidates).
+Their measured integrated loudness ranges from -20.5 to -19.7 LUFS, with true peaks at or
+below -2 dBTP. The previews were downloaded and level-matched successfully; listening has
+not been done. Welch power spectra (8192-sample Hann windows, stereo mean, 50% overlap):
+
+| Sound | Current energy below 250 Hz | Field candidate energy below 250 Hz | Current 250–2000 Hz | Candidate 250–2000 Hz |
+| --- | ---: | ---: | ---: | ---: |
+| Sea | 83.4% | 12.5% | 16.3% | 72.5% |
+| Rain | 70.8% | 10.5% / 74.3% | 27.8% | 49.9% / 20.4% |
+| Wind | 50.6% | 6.6% | 48.7% | 80.5% |
+| Waterfall | 83.5% | 4.1% | 16.2% | 68.9% |
+| Night train | 84.8% | 86.4% / 50.8% | 15.0% | 11.9% / 47.7% |
+
+These are comparisons of particular excerpts, not a universal definition of natural sound.
+Rather than copying the bright candidate's spectrum, apply partial low-frequency relief
+only to the four water and wind synths. A numerical simulation on the audition WAVs
+suggests bass shares of about 56%, 44%, 32% and 57% for sea, rain, wind and waterfall.
+Gain compensation is conservative; actual generated-source RMS, stereo and peak checks
+remain the responsibility of CI. The train is unchanged because one of its references closely
+matches its existing spectrum. These changes do not replace listening or the recorded-water preview.

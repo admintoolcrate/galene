@@ -98,6 +98,21 @@ class NatureSourcesTest {
         }
     }
 
+    @Test fun waterAndWindHaveAudibleMidrange() {
+        val limits = mapOf(Sound.Sea to 0.72, Sound.Rain to 0.60,
+            Sound.Waterfall to 0.72, Sound.Wind to 0.45)
+        for ((sound, limit) in limits) {
+            val src = sound.source(rate, Random(5))
+            repeat(rate) { src.step() }
+            val n = 8192
+            val p = Spectrum.power({ src.step(); src.left }, n = n, blocks = 200)
+            val binHz = rate.toDouble() / n
+            val bass = p.withIndex().filter { it.index * binHz < 250 }.sumOf { it.value } / p.sum()
+            println("$sound: bass energy below 250 Hz = $bass")
+            assertTrue("$sound is too bass-heavy ($bass)", bass < limit)
+        }
+    }
+
     @Test fun natureIsNotHissy() {
         // Little energy above 6 kHz: real water and wind a few metres off are soft on top.
         for (s in nature) {
