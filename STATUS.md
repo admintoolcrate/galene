@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Personal preset management
+
+- Personal mix cards expose an Edit button and long-press action. Rename a saved preset without changing its sound, optionally replace it with the current mix, or delete after confirmation. Case-insensitive duplicate names are rejected during edits; save shows an explicit Replace action for existing names and allows replacement at the 12-slot limit. Edits and replacements keep the original position, do not start playback, and leave the ready-made presets intact. Added controller and Compose tests; UI screenshots and device checks pending.
+- #41 Android build and tests passed and merged. The expanded recording audition remains separate and has not yet produced new assets.
+
 ### 18 Dec — Adjustable sleep fade
 
 - Settings → Audio → Sleep fade now offers 5 or 20 seconds, or 1, 3 or 5 minutes. Default is unchanged. The fade counts within the timer, not after it, and changing the setting during an active fade applies to the next one. Added a generation guard against stale completion callbacks and controller, preference and Compose tests. Updated public and privacy documentation. Screenshots, accessibility, device listening and new build still need verification.

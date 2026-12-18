@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
                             loadPreset = playback::playPreset,
                             savePreset = playback::savePreset,
                             deletePreset = playback::deletePreset,
+                            editPreset = playback::editPreset,
                             setVolume = playback::setVolume,
                             volumeSettled = playback::volumeSettled,
                             setTimer = playback::setTimer,

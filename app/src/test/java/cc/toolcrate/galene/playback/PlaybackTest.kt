@@ -106,6 +106,45 @@ class PlaybackTest {
         assertEquals(listOf("desk"), p.state.value.presets.map { it.name })
     }
 
+    @Test fun editPresetPreservesOrderAndDoesNotStartPlayback() {
+        p.selectSound(Sound.Brown)
+        p.savePreset("Night")
+        p.selectSound(Sound.Pink)
+        p.savePreset("Desk")
+        val night = p.state.value.presets.first()
+        p.editPreset(night, "  Evening  ", false)
+        val renamed = p.state.value.presets.first()
+        assertEquals("Evening", renamed.name)
+        assertEquals(night.mix, renamed.mix)
+        assertEquals(listOf("Evening", "Desk"), p.state.value.presets.map { it.name })
+        p.selectSound(Sound.Rain)
+        p.editPreset(renamed, "Evening", true)
+        assertEquals(Mix.solo(Sound.Rain), p.state.value.presets.first().mix)
+        assertEquals(Status.Stopped, p.state.value.status)
+        assertEquals(Sound.Rain, p.state.value.sound)
+    }
+
+    @Test fun editPresetRejectsDuplicateBlankAndStaleEntries() {
+        p.savePreset("Night")
+        p.savePreset("Desk")
+        val before = p.state.value.presets
+        p.editPreset(before.first(), " desk ", false)
+        p.editPreset(before.first(), " ", true)
+        p.editPreset(Preset.ReadyMade.first(), "Other", true)
+        p.editPreset(Preset("Unknown", Mix.solo(Sound.Sea)), "Other", true)
+        assertEquals(before, p.state.value.presets)
+    }
+
+    @Test fun replacingSavedPresetKeepsItsPositionEvenAtCapacity() {
+        repeat(Preset.MAX) { p.savePreset("Mix $it") }
+        p.selectSound(Sound.Rain)
+        p.savePreset("mix 0")
+        assertEquals(Preset.MAX, p.state.value.presets.size)
+        assertEquals("mix 0", p.state.value.presets.first().name)
+        assertEquals(Mix.solo(Sound.Rain), p.state.value.presets.first().mix)
+        assertEquals("Mix 1", p.state.value.presets[1].name)
+    }
+
     @Test fun aPresetTapPlaysAtOnce() {
         p.playPreset(Preset.ReadyMade.first())
         assertEquals(Status.Playing, p.state.value.status)

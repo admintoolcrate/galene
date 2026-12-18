@@ -41,8 +41,8 @@ Everything you need to play is on the first page, from the top:
   and hold one of your own to delete it (the ready-made ones stay).
 - **In the mix**: each sound playing, with its icon, its name and a slider for its level. The
   cross takes a sound out (the last one stays: something always plays).
-- **Save as preset** keeps the mix under a name you choose; it joins the Mixes row. Once it's
-  saved, the button says so.
+- **Save as preset** keeps the mix under a name you choose; it joins the Mixes row. If you enter an existing personal preset's name, choose Replace explicitly. You can keep up to 12 personal presets.
+- **Edit a preset** using the Edit button on its card or by holding the card. Rename it, optionally replace its sounds and levels with the current mix, or delete it after confirmation. Editing does not start playback; the eight ready-made presets stay unchanged.
 - **The sounds**, in five groups (Noise, Water, Weather, Outdoors, Indoors), each with its icon.
   **Tap** a sound to add it to the mix, tap again to take it out. **Touch and hold** a sound to
   play it alone. Up to four play at once. If something is playing, a new sound fades in and an

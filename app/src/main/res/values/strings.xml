@@ -23,6 +23,15 @@
     <string name="mixes">Mixes</string>
     <string name="delete">Delete</string>
     <string name="delete_preset_title">Delete %1$s?</string>
+    <string name="edit">Edit</string>
+    <string name="edit_preset">Edit preset</string>
+    <string name="edit_named_preset">Edit %1$s</string>
+    <string name="preset_name_taken">A preset with this name already exists.</string>
+    <string name="preset_saved_mix">Saved mix: %1$s</string>
+    <string name="preset_use_current">Use current mix instead</string>
+    <string name="preset_replace">Replace</string>
+    <string name="preset_replace_hint">Replace the saved mix with this name.</string>
+    <string name="preset_limit">All 12 slots are used. Edit a preset or enter an existing name to replace it.</string>
     <string name="level_of">Level of %1$s</string>
     <string name="take_out">Take %1$s out of the mix</string>
     <string name="save_as_preset">Save as preset</string>

@@ -31,10 +31,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -145,6 +147,7 @@ class HomeActions(
     val loadPreset: (Preset) -> Unit = {},
     val savePreset: (String) -> Unit = {},
     val deletePreset: (Preset) -> Unit = {},
+    val editPreset: (Preset, String, Boolean) -> Unit = { _, _, _ -> },
     val setVolume: (Int) -> Unit = {},
     val volumeSettled: () -> Unit = {},
     val setTimer: (Int) -> Unit = {},
@@ -434,7 +437,7 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
         var naming by remember { mutableStateOf(false) }
         TextButton(
             onClick = { naming = true },
-            enabled = state.preset == null && (state.presets.size < Preset.MAX),
+            enabled = state.preset == null,
             // No inset, so the words line up with the names above.
             contentPadding = PaddingValues(end = 12.dp),
             modifier = Modifier.heightIn(min = 48.dp).padding(top = 4.dp),
@@ -444,43 +447,110 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                 style = GaleneType.button,
             )
         }
-        if (naming) SavePresetDialog(mix.shortName, onDismiss = { naming = false }) { actions.savePreset(it); naming = false }
+        if (naming) SavePresetDialog(mix.shortName, state.presets, onDismiss = { naming = false }) { actions.savePreset(it); naming = false }
     }
 }
 
 @Composable
-private fun SavePresetDialog(suggested: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    var name by remember { mutableStateOf(suggested) }
+private fun SavePresetDialog(suggested: String, presets: List<Preset>, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(Preset.cleanName(suggested)) }
+    val clean = Preset.cleanName(name)
+    val replacing = presets.any { it.name.equals(clean, ignoreCase = true) }
+    val full = presets.size >= Preset.MAX && !replacing
+    val valid = clean.isNotEmpty() && !full
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.save_as_preset_title)) },
         text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it.replace("\n", " ").take(Preset.NAME_LENGTH) },
-                label = { Text(stringResource(R.string.preset_name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onSave(name) }),
-            )
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.replace("\n", " ").take(Preset.NAME_LENGTH) },
+                    label = { Text(stringResource(R.string.preset_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    // A replacement requires pressing the explicit Replace button.
+                    keyboardActions = KeyboardActions(onDone = { if (valid && !replacing) onSave(clean) }),
+                    isError = full,
+                )
+                if (replacing || full) {
+                    Text(stringResource(if (replacing) R.string.preset_replace_hint else R.string.preset_limit),
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) }
+            TextButton(onClick = { onSave(clean) }, enabled = valid) {
+                Text(stringResource(if (replacing) R.string.preset_replace else R.string.save))
+            }
         },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun EditPresetDialog(
+    preset: Preset,
+    presets: List<Preset>,
+    current: Mix,
+    onDismiss: () -> Unit,
+    onSave: (String, Boolean) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var name by remember(preset) { mutableStateOf(preset.name) }
+    var replaceMix by remember(preset) { mutableStateOf(false) }
+    val clean = Preset.cleanName(name)
+    val duplicate = presets.any { it != preset && it.name.equals(clean, ignoreCase = true) }
+    val valid = clean.isNotEmpty() && !duplicate
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_preset)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.replace("\n", " ").take(Preset.NAME_LENGTH) },
+                    label = { Text(stringResource(R.string.preset_name)) },
+                    singleLine = true,
+                    isError = duplicate,
+                    supportingText = { if (duplicate) Text(stringResource(R.string.preset_name_taken)) },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                )
+                Text(stringResource(R.string.preset_saved_mix, preset.mix.shortName),
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = replaceMix, enabled = current != preset.mix,
+                            role = Role.Checkbox, onValueChange = { replaceMix = it }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = replaceMix, onCheckedChange = null, enabled = current != preset.mix)
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Text(stringResource(R.string.preset_use_current))
+                        Text(current.shortName, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                TextButton(onClick = onDelete) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(clean, replaceMix) }, enabled = valid) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
 /**
  * Mixes to play with one tap, as cards in a row: the person's own first, then the ready-made
- * ones. A tap plays it straight away. Holding one of your own offers to delete it.
+ * ones. A tap plays it straight away. Edit or hold a personal preset to manage it.
  */
 @Composable
 private fun QuickMixes(state: PlayerState, actions: HomeActions) {
+    var editing by remember { mutableStateOf<Preset?>(null) }
     var deleting by remember { mutableStateOf<Preset?>(null) }
     val cs = MaterialTheme.colorScheme
     val play = stringResource(R.string.play)
     val delete = stringResource(R.string.delete)
+    val edit = stringResource(R.string.edit_preset)
     Row(
         Modifier
             .fillMaxWidth()
@@ -505,8 +575,8 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
                         role = Role.Button,
                         onClickLabel = play,
                         onClick = { actions.loadPreset(preset) },
-                        onLongClickLabel = if (preset.readyMade) null else delete,
-                        onLongClick = if (preset.readyMade) null else ({ deleting = preset }),
+                        onLongClickLabel = if (preset.readyMade) null else edit,
+                        onLongClick = if (preset.readyMade) null else ({ editing = preset }),
                     )
                     .semantics { selected = on }
                     .padding(14.dp),
@@ -524,8 +594,23 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
                     minLines = 2,
                     maxLines = 3,
                 )
+                if (!preset.readyMade) {
+                    val editLabel = stringResource(R.string.edit_named_preset, preset.name)
+                    TextButton(
+                        onClick = { editing = preset },
+                        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = editLabel },
+                        contentPadding = PaddingValues(horizontal = 0.dp),
+                    ) { Text(stringResource(R.string.edit)) }
+                }
             }
         }
+    }
+    editing?.let { preset ->
+        EditPresetDialog(preset, state.presets, state.mix,
+            onDismiss = { editing = null },
+            onSave = { name, replaceMix -> actions.editPreset(preset, name, replaceMix); editing = null },
+            onDelete = { editing = null; deleting = preset },
+        )
     }
     deleting?.let { preset ->
         AlertDialog(
