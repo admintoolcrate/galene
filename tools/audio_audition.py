@@ -55,6 +55,22 @@ def normalize(src, start, dst):
     return f"{level:.1f} LUFS / {peak:.1f} dBTP"
 
 def preview(sound_id, author, temp):
+    temp.mkdir(parents=True, exist_ok=True)
+    for ext in (".ogg", ".mp3"):
+        cached = temp / (str(sound_id) + ext)
+        if cached.is_file() and cached.stat().st_size > 0:
+            return cached
+    errors = []
+    for attempt in range(2):
+        try:
+            return download_preview(sound_id, author, temp)
+        except (OSError, ValueError) as e:
+            errors.append(str(e))
+            if attempt == 0:
+                time.sleep(2)
+    raise ValueError(f"preview {sound_id} failed: {'; '.join(errors)}")
+
+def download_preview(sound_id, author, temp):
     page = f"https://freesound.org/people/{author}/sounds/{sound_id}/"
     request = urllib.request.Request(page, headers={"User-Agent": "Galene audio audition (CC0 review)"})
     with urllib.request.urlopen(request, timeout=15) as response:
@@ -64,25 +80,37 @@ def preview(sound_id, author, temp):
     urls = sorted(set(re.findall(pattern, body)), key=lambda u: not u.endswith(".ogg"))
     if not urls:
         raise ValueError("public high-quality preview URL not present; supply the original instead")
-    url = urls[0]
-    dest = temp / (str(sound_id) + Path(url).suffix)
-    deadline = time.monotonic() + 60
-    with urllib.request.urlopen(url, timeout=15) as response, dest.open("wb") as out:
-        if urlparse(response.geturl()).hostname not in ("cdn.freesound.org", "previews.freesound.org"):
-            raise ValueError("unexpected preview redirect")
-        while chunk := response.read(64 * 1024):
-            if time.monotonic() > deadline:
-                raise TimeoutError("preview download exceeded 60 seconds")
-            out.write(chunk)
-            if out.tell() > 100_000_000:
-                raise ValueError("preview exceeds 100 MB")
-    return dest
+    errors = []
+    for url in urls:
+        dest = temp / (str(sound_id) + Path(url).suffix)
+        partial = dest.with_suffix(dest.suffix + ".part")
+        deadline = time.monotonic() + 60
+        try:
+            with urllib.request.urlopen(url, timeout=15) as response, partial.open("wb") as out:
+                if urlparse(response.geturl()).hostname not in ("cdn.freesound.org", "previews.freesound.org"):
+                    raise ValueError("unexpected preview redirect")
+                while chunk := response.read(64 * 1024):
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("preview download exceeded 60 seconds")
+                    out.write(chunk)
+                    if out.tell() > 100_000_000:
+                        raise ValueError("preview exceeds 100 MB")
+            if partial.stat().st_size == 0:
+                raise ValueError("empty preview")
+            partial.replace(dest)
+            return dest
+        except (OSError, ValueError) as e:
+            errors.append(str(e))
+        finally:
+            partial.unlink(missing_ok=True)
+    raise ValueError(f"no usable preview: {'; '.join(errors)}")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--originals", type=Path)
     parser.add_argument("--download-previews", action="store_true")
+    parser.add_argument("--cache", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -103,7 +131,7 @@ def main():
                     if originals:
                         src = originals[0]
                     elif args.download_previews:
-                        src = preview(sound_id, author, Path(work))
+                        src = preview(sound_id, author, args.cache or Path(work))
                         source += " (lossy preview)"
                     else:
                         raise ValueError("original missing")

@@ -15,13 +15,38 @@ import tempfile
 import numpy as np
 from audio_audition import preview
 from prepare_recordings import RATE, SEAM, check_master, limit, lufs, pcm, seamless
+from check_loudness import trims
 
-# sound, ID, author, credited title, start, usable length, high-pass, low-pass
+# sound, ID, author, credited title, start, preferred loop length, high-pass, low-pass
+# Ordered alternatives are attempted only if a candidate fails retrieval or technical checks.
 WATER = [
     ("sea", 578524, "SamsterBirdies", "Calm ocean waves", 15, 100, 45, 11000),
     ("rain", 687087, "deadrobotmusic", "Tahoe Rain 1", 20, 100, 65, 11000),
+    ("rain", 768339, "ChrisDisk", "Rain_Stereo_Mix", 20, 100, 65, 10000),
     ("waterfall", 321886, "nsmusic", "Waterfall", 5, 48, 40, 10000),
+    ("wind", 547922, "greysound", "Clark's Tower Ambience 4 RX.flac", 30, 100, 70, 8500),
+    ("train", 595828, "binxa", "Ambience inside Train", 60, 100, 45, 8500),
+    ("train", 341207, "Yoyodaman234", "train interior ambience 2a", 2, 60, 45, 8500),
 ]
+
+def loop_length(src, start, preferred, minimum=30):
+    """Allow a shorter, still useful loop rather than failing on a short source.
+    Reserve the overlap plus half a second of decoded-duration tolerance.
+    """
+    report = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(src)], check=True,
+        capture_output=True, text=True, timeout=30)
+    length = min(preferred, int(float(report.stdout) - start - SEAM - 0.5))
+    if length < minimum:
+        raise ValueError(f"source only permits a {length}s loop; need {minimum}s")
+    return length
+
+def playback_target(baseline, trim):
+    """Match the current calibrated sound, with a ceiling of -17.5 LUFS.
+    Return the raw master target because the mixer still applies its existing trim.
+    """
+    return min(baseline + trim, -17.5) - trim
+
 
 def run(*args):
     return subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-y", *map(str, args)],
@@ -97,6 +122,12 @@ def stage(root, entries, out):
         "waterfall": ('Waterfall("waterfall", "Waterfall", "A deep roar of falling water, and its spray.", Category.Nature, group = Group.Water),',
                       'Waterfall("waterfall", "Waterfall", "Recorded falling water and spray.", Category.Nature, recording = {credit}, group = Group.Water),'),
     }
+    replacements.update({
+        "wind": ('Wind("wind", "Wind", "Wind that rises and falls.", Category.Nature, group = Group.Weather),',
+                 'Wind("wind", "Wind", "Recorded outdoor wind.", Category.Nature, recording = {credit}, group = Group.Weather),'),
+        "train": ('Train("train", "Night train", "A low carriage rumble and the rhythm of the rails.", Category.Nature, group = Group.Indoors),',
+                  'Train("train", "Night train", "Recorded carriage ambience.", Category.Nature, recording = {credit}, group = Group.Indoors),'),
+    })
     for entry in entries:
         sound = entry["sound"]
         old, new = replacements[sound]
@@ -116,10 +147,13 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--originals", type=Path)
     parser.add_argument("--download-previews", action="store_true")
+    parser.add_argument("--cache", type=Path, help="reuse public preview downloads during this audition")
     parser.add_argument("--stage", action="store_true", help="modify a disposable checkout for a debug APK only")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     entries, errors = [], []
+    selected = set()
+    table = trims()
     levels = {}
     # Measure every currently bundled sound before any edits. This is diagnostic,
     # not automatic gain correction: intentional spectral and dynamic differences matter.
@@ -132,6 +166,8 @@ def main():
     (args.out / "current-levels.json").write_text(json.dumps(levels, indent=2) + "\n")
     with tempfile.TemporaryDirectory() as work:
         for sound, sid, author, title, start, length, hp, lp in WATER:
+            if sound in selected:
+                continue
             dest = args.out / f"{sound}.ogg"
             dest.unlink(missing_ok=True)
             try:
@@ -142,28 +178,32 @@ def main():
                         raise ValueError("use a lossless original, or explicitly enable previews")
                     kind = "original supplied locally"
                 elif args.download_previews:
-                    src = preview(sid, author, Path(work))
+                    src = preview(sid, author, args.cache or Path(work))
                     kind = "lossy public preview (audition only)"
                 else:
                     raise ValueError("original missing")
-                # Use the measured procedural baseline, capped at -16 LUFS to avoid
-                # making the new material unnecessarily loud.
                 baseline = levels[sound]["lufs"]
-                target = min(baseline, -16.0)
+                trim = table[sound]
+                target = playback_target(baseline, trim)
+                length = loop_length(src, start, length)
                 data = master(src, start, length, hp, lp, target, dest)
                 entries.append({"sound": sound, "id": sid, "author": author, "title": title,
                                 "source": kind, "baseline_lufs": baseline, "target_lufs": target,
+                                "trim_db": trim, "playback_lufs": round(data["lufs"] + trim, 1),
                                 "sha256": hashlib.sha256(dest.read_bytes()).hexdigest(), **data})
+                selected.add(sound)
+                print(f"{sound}: mastered source {sid}, {data['seconds']:.1f}s", flush=True)
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
                 dest.unlink(missing_ok=True)
-                errors.append(f"{sound}: {e}")
+                errors.append(f"{sound} ({sid}): {e}")
+                print(f"{sound} ({sid}): {e}", flush=True)
     (args.out / "candidate-report.json").write_text(json.dumps({"candidates": entries, "errors": errors}, indent=2) + "\n")
     if not entries:
-        print("No recorded water candidates could be mastered. See candidate-report.json.")
+        print("No field-recording candidates could be mastered. See candidate-report.json.")
         return 1
     if args.stage:
         stage(args.root, entries, args.out)
-    print(f"Mastered {len(entries)} of {len(WATER)} candidates. Listening still required.")
+    print(f"Mastered {len(entries)} of {len(set(row[0] for row in WATER))} sounds. Listening still required.")
     return 0
 
 if __name__ == "__main__":

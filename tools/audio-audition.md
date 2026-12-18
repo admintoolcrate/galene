@@ -109,3 +109,21 @@ The Loudness audit workflow renders the current sources and uses ffmpeg to measu
 and fixed-trim solo signals; tests independently check that Mixer applies the same
 trim. This is a relative digital loudness audit, not a device SPL or a subjective
 listening test. Any replacement recording needs its own calibration.
+
+## Follow-up audit and expanded recording audition
+
+The completed #39 audit ([run 50222496518](https://github.com/admintoolcrate/galene/actions/runs/50222496518))
+measured the post-#38 raw spread at 9.2 dB and the predicted calibrated spread at 3.5 dB.
+New raw measurements: rain -16.4, sea -16.9, waterfall -17.0, wind -19.9 LUFS.
+Trim rain by 1.1 dB, sea by 0.6 dB and waterfall by 0.5 dB. Wind stays unchanged.
+The expected spread becomes 2.4 dB, subject to the next audit. No source is boosted.
+
+The debug-only recording audition now attempts five sounds, adding wind and night train,
+with alternative CC0 recordings for rain and train. It retries transient downloads, reuses
+completed previews within the job and permits a shorter loop if there is at least 30 seconds
+plus overlap available. The preview master compensates for the current Kotlin source trim so
+that the trim is not applied twice. Source IDs, final duration, raw and post-trim loudness,
+and failed attempts are recorded in the JSON report. Candidate selection is a technical
+fallback, not a judgment of audible quality: review especially wind noise, birds, voices,
+announcements and train rhythms before approving an original. The existing artifact names
+are retained for compatibility. No production recording is added by this tooling.
