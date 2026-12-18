@@ -5,6 +5,10 @@ on:
     branches: ["**"]
     paths:
       - "tools/stage_public_preview.py"
+      - "tools/stage_recorded_water.py"
+      - "tools/playback_qa.py"
+      - "app/src/test/java/cc/toolcrate/galene/sound/RecordingsTest.kt"
+      - "app/src/test/java/cc/toolcrate/galene/sound/PlaybackRenderTest.kt"
       - ".github/workflows/field-preview.yml"
 permissions:
   contents: read
