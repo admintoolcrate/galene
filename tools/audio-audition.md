@@ -27,3 +27,23 @@ No files are written to app assets. Preview availability is not guaranteed; fail
 Listen at a fixed device volume. Choose a natural clean stretch, then master that original with
 the preparation pipeline, verify encoded true peak, loop seam, size and loudness, and update the
 credits and documentation only once the final file is selected.
+
+## Try recorded water on a phone
+
+The Audio audition workflow now also attempts to master the verified CC0 sea, rain and waterfall
+sources as long loops (100, 100 and 48 seconds before the final codec-seam trim). It measures
+all 19 current sounds with EBU R 128 and matches each candidate to the procedural baseline,
+capped at -16 LUFS, with a six-second overlap, peak headroom and a 2 MB per-file budget.
+It uploads `galene-recorded-water-masters` (OGGs and JSON measurements) and, if at least one
+candidate succeeds, `galene-recorded-water-preview` (a debug APK). The JSON identifies exactly
+which sounds were replaced. The preview has its own package ID, `cc.toolcrate.galene.audition`,
+and launcher label, so it can be installed alongside the original. No generated assets or source
+changes are committed by the workflow. No preview audio is approved for release.
+
+To use lossless originals instead, copy a clean checkout and run
+`python3 tools/stage_recorded_water.py --baseline app/build/sounds --originals /path/to/originals --out build/recorded-water --stage`,
+then `./gradlew assembleDebug`. Only run the staging command in a disposable checkout.
+If a source is unavailable or fails the mastering checks, its procedural version remains in the APK.
+Compare the recorded and procedural builds at the same system volume and with Original tone.
+Listen for realism, distracting details, abrupt transients, obvious repetition, and loop joins;
+check playback in mixes and the file size. Select and master lossless originals before any production change.
