@@ -46,6 +46,10 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Explicit sound selection and tuning
+
+- #50 merged; Android build and visual review passed, large-text header fixed, all seven store images refreshed. Added visible noise tuning buttons, meaningful disabled/full-mix states, and a one-shot Replace mix choice in the sound library. Long press remains an available shortcut. Added UI interaction tests and replacement screenshot; guide and site text updated. No audio or preference schema change. Initial visual review passed; independently inspected compact and 200% font, full-mix replacement, library and timer renders. Build exposed a stale initial gallery caption; fixed caption to match first slide. All seven published-size PNGs refreshed and their Git blob hashes independently matched against the reviewed artifact. Remove temporary branch-only writer; final build pending.
+
 ### 18 Dec — Interaction and visual hierarchy
 
 - Reorganised home around a single fixed transport, immediate volume and timer, active mix, compact presets and filterable sound library. Advanced layer controls disclose on demand; visible state and sea line reflect solo/mute. Kept family palette, Geist, horizon and reduced-motion behavior. Added navigation/filter tests and compact/large-font screenshots; new visual CI runs actual screens. Updated guide and website walkthrough. No audio asset or DSP changes. First build and visual rendering passed; 2x-font inspection exposed a split app name. Responsive header now measures text and moves timer status to a second line when required. Disclosure values stack at large text. Revised Build, visual review and screenshot refresh all passed. Independently inspected the 320 dp / 200% render: the app name and timer are now on separate readable lines. Reframed and regenerated all seven 1080 × 1920 store/website screenshots; checked the actual images against their captions. Physical TalkBack and device checks remain outstanding.

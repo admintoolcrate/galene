@@ -10,7 +10,7 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
   and looped without a seam (`tools/prepare_recordings.py`; credits in the app's About). Sounds
   crossfade when you switch. Stereo peak control keeps loud transients within range.
 - Mix them: up to four sounds at once, any together, each at its own level. Eight ready-made
-  mixes (Fussy baby, Deep focus, Rainy night, …) play with one tap; save your own beside them.
+  mixes (Fussy baby, Deep focus, Rainy night, …) play with one tap; save your own beside them. Use the fixed transport, immediate volume and timer, category filters and one-shot Replace mix selection. Brighter and Deeper tune the noise colour without requiring a gesture.
 - Plays with the screen locked; play, pause, stop and next sound in the notification and on the lock
   screen, and a home-screen widget with Play or Pause. Pauses when headphones come out or a call
   comes in. Unplugging headphones during a call keeps Galene paused until you press Play.

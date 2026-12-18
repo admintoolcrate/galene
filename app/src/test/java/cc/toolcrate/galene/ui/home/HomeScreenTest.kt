@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.longClick
@@ -68,6 +70,26 @@ class HomeScreenTest {
         act("Brighter")
         act("Deeper")
         assertEquals(listOf("colour White", "colour Brown"), chosen)
+    }
+
+    @Test fun noiseColourCanBeTunedWithoutDragging() {
+        val log = show(Sound.Pink)
+        rule.onNodeWithText("Brighter").performScrollTo().performClick()
+        rule.onNodeWithText("Deeper").performScrollTo().performClick()
+        assertEquals(listOf("colour White", "colour Brown"), log)
+    }
+
+    @Test fun fullNatureMixExplainsUnavailableTuningAndCanBeReplaced() {
+        val mix = Mix.solo(Sound.Sea).with(Sound.Rain).with(Sound.Wind).with(Sound.Fire)
+        val log = show(Sound.Sea, PlayerState(sound = Sound.Sea, layers = mix))
+        rule.onNodeWithText("Brighter").assertIsNotEnabled()
+        rule.onNodeWithText("Deeper").assertIsNotEnabled()
+        rule.onNodeWithText("Remove a sound before adding a noise colour.").assertExists()
+        rule.onNodeWithText("Crickets").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText("Replace mix").performScrollTo().performClick()
+        rule.onNodeWithText("Crickets").performScrollTo().assertIsEnabled().performClick()
+        rule.onNodeWithText("Replace mix").assertExists()
+        assertEquals(listOf("alone Crickets"), log)
     }
 
     @Test fun aSoundTapsIntoTheMixAndHoldsToPlayAlone() {

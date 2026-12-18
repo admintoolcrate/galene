@@ -187,11 +187,7 @@ fun HomeScreen(state: PlayerState, actions: HomeActions) {
                         .padding(horizontal = 20.dp),
                 ) {
                     SoundName(state.shortTitle)
-                    Text(
-                        stringResource(R.string.horizon_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    NoiseTuning(state.mix, actions.tuneColour)
                 }
                 SeaLine(state, actions.tuneColour)
                 Column(
@@ -322,6 +318,38 @@ private fun SoundName(name: String) {
 
 private const val MIN_NAME = 44f
 
+/** The horizon gesture is a shortcut, not the only way to tune the noise colour. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NoiseTuning(mix: Mix, onTune: (Sound) -> Unit) {
+    val colour = mix.colour
+    val canTune = colour != null || !mix.isFull
+    val basis = colour ?: mix.lead
+    val description = when {
+        !canTune -> stringResource(R.string.tuning_full)
+        colour != null -> stringResource(R.string.tuning_colour, colour.shortName)
+        mix.isSolo -> stringResource(R.string.tuning_replace)
+        else -> stringResource(R.string.tuning_add)
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(
+                onClick = { onTune(basis.deeper()) },
+                enabled = canTune && basis.deeper() != basis,
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) { Text(stringResource(R.string.deeper)) }
+            TextButton(
+                onClick = { onTune(basis.brighter()) },
+                enabled = canTune && basis.brighter() != basis,
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) { Text(stringResource(R.string.brighter)) }
+        }
+    }
+}
+
 /**
  * The horizon, full width: the page above, the card colour below, and between them one 1.5 dp ink
  * line drawn from [PlayerState.sound]. It moves only while playing, and is drawn still when the
@@ -345,6 +373,8 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 64
     // Dragging: the line follows the finger a little; every step's worth tunes one colour.
     // What the line tunes: the mix's colour, or from the middle of the scale if it has none.
     val sound by rememberUpdatedState(state.mix.colour ?: state.sound)
+    val canTune = state.mix.colour != null || !state.mix.isFull
+    val tuningAllowed by rememberUpdatedState(canTune)
     val follow = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { 40.dp.toPx() }
@@ -368,22 +398,24 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 64
                     onDragEnd = { scope.launch { if (reduced) follow.snapTo(0f) else follow.animateTo(0f, tween(150)) } },
                     onDragCancel = { scope.launch { follow.snapTo(0f) } },
                 ) { change, dy ->
+                    if (!tuningAllowed) return@detectVerticalDragGestures
                     change.consume()
                     travelled += dy
                     scope.launch { follow.snapTo((follow.value + dy).coerceIn(-reach, reach)) }
                     while (abs(travelled) >= step) {
                         val up = travelled < 0
-                        onTune(if (up) sound.brighter() else sound.deeper())
+                        val next = if (up) sound.brighter() else sound.deeper()
+                        if (next != sound) onTune(next)
                         travelled += if (up) step else -step
                     }
                 }
             }
             .semantics {
                 contentDescription = described
-                customActions = listOf(
-                    CustomAccessibilityAction(brighter) { onTune(sound.brighter()); true },
-                    CustomAccessibilityAction(deeper) { onTune(sound.deeper()); true },
-                )
+                customActions = if (!canTune) emptyList() else buildList {
+                    if (sound.brighter() != sound) add(CustomAccessibilityAction(brighter) { onTune(sound.brighter()); true })
+                    if (sound.deeper() != sound) add(CustomAccessibilityAction(deeper) { onTune(sound.deeper()); true })
+                }
             },
     ) {
         val w = size.width
@@ -759,6 +791,24 @@ internal fun QuickMixes(state: PlayerState, actions: HomeActions) {
 @Composable
 private fun SoundList(mix: Mix, actions: HomeActions) {
     var filter by rememberSaveable { mutableStateOf<Group?>(null) }
+    // A one-shot mode: never leave replacement armed after a selection or configuration change.
+    var replacing by remember { mutableStateOf(false) }
+    FilterChip(
+        selected = replacing,
+        onClick = { replacing = !replacing },
+        label = { Text(stringResource(if (replacing) R.string.cancel_replace_mix else R.string.replace_mix)) },
+        shape = MaterialTheme.shapes.extraSmall,
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = replacing,
+            borderColor = MaterialTheme.colorScheme.outline, selectedBorderColor = MaterialTheme.colorScheme.outline),
+        modifier = Modifier.heightIn(min = 48.dp),
+    )
+    Text(
+        stringResource(if (replacing) R.string.replace_mix_hint else R.string.library_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Gap(8.dp)
     FlowRow(
         Modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -779,8 +829,8 @@ private fun SoundList(mix: Mix, actions: HomeActions) {
         }
     }
     Gap(8.dp)
-    if (mix.isFull) {
-        Gap(16.dp)
+    if (mix.isFull && !replacing) {
+        Gap(8.dp)
         Text(
             stringResource(R.string.mix_full, Mix.MAX),
             style = MaterialTheme.typography.bodySmall,
@@ -796,19 +846,36 @@ private fun SoundList(mix: Mix, actions: HomeActions) {
             .sortedBy { if (it.category == Category.Noise) Sound.Scale.indexOf(it) else it.ordinal }
             .forEach { c ->
             val on = c in mix
-            val enabled = on || !mix.isFull
+            val enabled = replacing || on || !mix.isFull
+            val onlySound = on && mix.isSolo
+            val stringResourceForFull = stringResource(R.string.library_full_state)
+            val rowAction = when {
+                replacing -> stringResource(R.string.use_sound_alone, c.label)
+                onlySound -> stringResource(R.string.only_sound)
+                on -> stringResource(R.string.take_out, c.label)
+                else -> stringResource(R.string.add_sound, c.label)
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .combinedClickable(
-                        role = Role.Checkbox,
+                        enabled = enabled,
+                        role = if (replacing) Role.Button else Role.Checkbox,
+                        onClickLabel = rowAction,
                         onLongClickLabel = alone,
-                        onLongClick = { actions.selectSound(c) },
-                        onClick = { if (enabled) actions.toggleSound(c) },
+                        onLongClick = { replacing = false; actions.selectSound(c) },
+                        onClick = {
+                            if (replacing) {
+                                replacing = false
+                                actions.selectSound(c)
+                            } else if (enabled && !onlySound) actions.toggleSound(c)
+                        },
                     )
-                    .semantics { toggleableState = ToggleableState(on) }
-                    .alpha(if (enabled) 1f else 0.65f),
+                    .semantics {
+                        if (!replacing) toggleableState = ToggleableState(on)
+                        if (!enabled) stateDescription = stringResourceForFull
+                    },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SoundTile(c, selected = on)
@@ -820,13 +887,18 @@ private fun SoundList(mix: Mix, actions: HomeActions) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        if (on) Icons.Filled.Check else Icons.Filled.Add,
-                        contentDescription = null,
-                        tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
+                if (replacing) {
+                    Text(stringResource(R.string.use_sound), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                } else {
+                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                        if (enabled) Icon(
+                            if (on) Icons.Filled.Check else Icons.Filled.Add,
+                            contentDescription = null,
+                            tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
             Hairline()
