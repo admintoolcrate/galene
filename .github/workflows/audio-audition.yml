@@ -1,0 +1,33 @@
+name: Audio audition
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/audio_audition.py"
+      - ".github/workflows/audio-audition.yml"
+permissions:
+  contents: read
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install audio tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render current sounds
+        run: ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.sound.NatureSourcesTest.writeSamples'
+      - name: Build comparison pack
+        run: python3 tools/audio_audition.py --download-previews --baseline app/build/sounds --out build/audio-audition
+      - name: Upload audio and report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: galene-audio-audition
+          path: build/audio-audition/

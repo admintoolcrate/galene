@@ -47,6 +47,12 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Custom sleep duration and audio audition preparation
+
+- Custom sleep timer accepts 1–480 minutes (eight hours), with the original quick choices and Off retained. Duration persists across restarts. Layer sliders respond with a 100 ms ramp when the sounds are unchanged.
+- Added regression checks for custom duration entry, bounds, persistence and responsive level edits. Updated app guidance and site copy. Refresh the timer store screenshot and verify light/dark, large type and TalkBack before merging.
+- PR #34 passed the GitHub Build workflow. Physical listening and four-recording memory checks still pending. The field-recording shortlist and level-matched audition workflow below are for review, not approved app assets.
+
 ### 18 Dec — Audio quality and playback polish (draft)
 
 - Sea and thunder event tails taper smoothly instead of resetting at a nonzero level.

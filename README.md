@@ -14,7 +14,7 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
 - Plays with the screen locked; play, pause, stop and next sound in the notification and on the lock
   screen, and a home-screen widget with Play or Pause. Pauses when headphones come out or a call
   comes in. Unplugging headphones during a call keeps Galene paused until you press Play.
-- A sleep timer (15 to 90 minutes) that counts only while playing and fades out at the end.
+- A sleep timer (1 to 480 minutes) that counts only while playing and fades out at the end.
 - Settings in the family's order: Theme (Light · Dark, follows the phone until chosen), Accent
   (Mono, the default, Slate, Sage, Dusk or Tide), Cover on opening, Widget transparency.
 - No ads, no accounts. Everything stays on your phone. No internet permission at all.

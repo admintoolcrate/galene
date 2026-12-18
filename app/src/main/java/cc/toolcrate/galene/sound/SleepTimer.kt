@@ -19,7 +19,7 @@ class SleepTimer {
 
     /** Choose a length (0 turns it off). Takes effect from [now]. */
     fun set(minutes: Int, now: Long) {
-        this.minutes = minutes.coerceAtLeast(0)
+        this.minutes = minutes.takeIf { it in 0..MAX_MINUTES } ?: 0
         leftMs = this.minutes * 60_000L
         endsAt = now + leftMs
     }
@@ -51,6 +51,7 @@ class SleepTimer {
     }
 
     companion object {
+        const val MAX_MINUTES = 480
         val Choices = listOf(0, 15, 30, 45, 60, 90)
     }
 }

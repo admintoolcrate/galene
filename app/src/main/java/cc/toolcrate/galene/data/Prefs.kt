@@ -111,7 +111,7 @@ class Prefs(private val store: DataStore<Preferences>) {
             sound = m.lead,
             mix = m,
             volume = (p[volume] ?: Settings.DEFAULT_VOLUME).coerceIn(0, 100),
-            timerMinutes = (p[timer] ?: 0).takeIf { it in SleepTimer.Choices } ?: 0,
+            timerMinutes = (p[timer] ?: 0).takeIf { it in 0..SleepTimer.MAX_MINUTES } ?: 0,
         )
     }
 

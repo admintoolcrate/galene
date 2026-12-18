@@ -71,6 +71,9 @@ class Mixer(
      */
     fun setMix(next: Mix, ms: Int = CROSSFADE_MS) {
         if (next == mix) return
+        // Slider edits should follow the hand, not take a full sound crossfade.
+        val duration = if (ms == CROSSFADE_MS && pendingCrossfadeMs == null &&
+            mix.sounds == next.sounds && voices.all { it.sound in next }) LEVEL_RAMP_MS else ms
         mix = next
         val gains = next.gains()
         // Stage voices once. Keep the audible mix until new recordings have decoded,
@@ -83,10 +86,10 @@ class Mixer(
             voices.removeAll { it.sound !in gains }
             applyGains(gains, 0)
         } else if (waitingForClips(gains)) {
-            pendingCrossfadeMs = ms
+            pendingCrossfadeMs = duration
         } else {
             pendingCrossfadeMs = null
-            applyGains(gains, samples(ms).coerceAtLeast(1))
+            applyGains(gains, samples(duration).coerceAtLeast(1))
         }
     }
 
@@ -130,6 +133,7 @@ class Mixer(
         const val FADE_MS = 500
         const val CROSSFADE_MS = 1200
         const val VOLUME_RAMP_MS = 80
+        const val LEVEL_RAMP_MS = 100
         /** The sleep timer lets the noise go gently. */
         const val SLEEP_FADE_MS = 20_000
     }

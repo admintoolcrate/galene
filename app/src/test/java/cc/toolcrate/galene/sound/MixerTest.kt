@@ -161,6 +161,16 @@ class MixerTest {
         assertTrue(eventTail(0.9f) < eventTail(0.8f))
     }
 
+    @Test fun layerLevelEditsSettleQuickly() {
+        val m = mixer(Sound.White)
+        m.fadeTo(1f, 0)
+        m.setMix(Mix.solo(Sound.White).withLevel(Sound.White, 0))
+        val fade = render(m, Mixer.LEVEL_RAMP_MS)
+        assertTrue(fade.take(100).any { abs(it) > 0.02f })
+        assertTrue(render(m, 100).all { it == 0f })
+        assertFalse(m.isSilent)
+    }
+
     @Test fun sleepFadeReachesSilenceWithoutAFinalJump() {
         val n = 20 * rate
         val ramp = Ramp(1f)
