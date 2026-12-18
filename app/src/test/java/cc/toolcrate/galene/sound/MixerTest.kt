@@ -118,6 +118,49 @@ class MixerTest {
         assertTrue(abs(rmsDb(out, 0, out.size) - target) < 1.0)
     }
 
+    @Test fun waitsForAnIncomingRecordingBeforeFadingTheOldSound() {
+        val clip = Clip()
+        val m = Mixer(rate, Sound.White, random = { Random(seed++) }, clips = ClipLibrary { clip })
+        m.fadeTo(1f, 0)
+        m.setSound(Sound.Fire)
+        val waiting = render(m, Mixer.CROSSFADE_MS + 200)
+        assertTrue(Sound.White in m.sounding)
+        assertTrue(levels(m, waiting).all { abs(it - 20 * log10(NoiseSource.TARGET_RMS.toDouble())) < 2.5 })
+        clip.frames = ShortArray(4000) { 4096 }
+        render(m, Mixer.CROSSFADE_MS + 100)
+        assertEquals(listOf(Sound.Fire), m.sounding)
+    }
+
+    @Test fun aNewSelectionSupersedesAWaitingRecording() {
+        val m = Mixer(rate, Sound.White, random = { Random(seed++) }, clips = ClipLibrary { Clip() })
+        m.fadeTo(1f, 0)
+        m.setSound(Sound.Fire)
+        render(m, 100)
+        m.setSound(Sound.Pink)
+        render(m, Mixer.CROSSFADE_MS + 100)
+        assertEquals(listOf(Sound.Pink), m.sounding)
+    }
+
+    @Test fun volumeGlidesToZeroWithoutChangingTransportState() {
+        val m = mixer(Sound.White)
+        m.fadeTo(1f, 0)
+        m.setVolume(0f)
+        val fade = render(m, Mixer.VOLUME_RAMP_MS)
+        assertTrue(fade.take(100).any { abs(it) > 0.02f })
+        assertEquals(0f, fade.last(), 0f)
+        assertTrue(render(m, 10).all { it == 0f })
+        assertFalse(m.isSilent)
+        m.setVolume(1f)
+        assertTrue(render(m, Mixer.VOLUME_RAMP_MS).any { abs(it) > 0.02f })
+    }
+
+    @Test fun naturalEventTailEndsSmoothly() {
+        assertEquals(1f, eventTail(0.75f), 0f)
+        assertEquals(0f, eventTail(1f), 0f)
+        assertTrue(eventTail(0.999f) < 0.001f)
+        assertTrue(eventTail(0.9f) < eventTail(0.8f))
+    }
+
     @Test fun sleepFadeReachesSilenceWithoutAFinalJump() {
         val n = 20 * rate
         val ramp = Ramp(1f)

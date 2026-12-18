@@ -44,7 +44,10 @@ class NoiseEngine(
                 return true
             }
             val t = openTrack() ?: return false
-            val fresh = Mixer(sampleRate, mix, clips = clips).also { it.fadeTo(1f, fadeMs) }
+            val fresh = Mixer(sampleRate, mix, clips = clips).also {
+                it.setVolume(volume, 0)
+                it.fadeTo(1f, fadeMs)
+            }
             mixer = fresh
             track = t
             running = true
@@ -53,11 +56,11 @@ class NoiseEngine(
         }
     }
 
-    /** A playing track at the current volume, or null if Android refused one. */
+    /** A playing track, or null if Android refused one. Volume is applied in the mixer. */
     private fun openTrack(): AudioTrack? {
         var t: AudioTrack? = null
         return try {
-            buildTrack().also { t = it; it.setVolume(volume); it.play() }
+            buildTrack().also { t = it; it.play() }
         } catch (e: RuntimeException) {
             t?.let { runCatching { it.release() } }
             null
@@ -80,11 +83,11 @@ class NoiseEngine(
         synchronized(lock) { mixer?.setMix(mix) }
     }
 
-    /** Speaker level, 0..1 (already shaped for the ear by the caller). Takes effect at once. */
+    /** Speaker level, 0..1 (already shaped for the ear by the caller), with a short ramp. */
     fun setVolume(level: Float) {
         synchronized(lock) {
             volume = level.coerceIn(0f, 1f)
-            track?.setVolume(volume)
+            mixer?.setVolume(volume)
         }
     }
 

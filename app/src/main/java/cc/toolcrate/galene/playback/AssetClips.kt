@@ -14,8 +14,8 @@ import java.util.concurrent.Executors
 
 /**
  * Decodes the bundled recordings (`assets/sounds/`) on a background thread, the first time
- * each is wanted. A decoded minute and a half takes about 17 MB, so only the two most recent
- * are kept: enough for a crossfade from one to the other.
+ * each is wanted. Keep up to four decoded recordings, matching the maximum mix size.
+ * This avoids evicting clips during preparation of a four-recording mix.
  */
 class AssetClips(private val assets: AssetManager) : ClipLibrary {
     private val cache = LinkedHashMap<Sound, Clip>(4, 0.75f, true)
@@ -111,7 +111,7 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
     }
 
     private companion object {
-        const val KEEP = 2
+        const val KEEP = 4
         const val TIMEOUT_US = 10_000L
     }
 }

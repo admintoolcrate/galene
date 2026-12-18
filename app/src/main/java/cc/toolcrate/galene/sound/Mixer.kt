@@ -42,6 +42,13 @@ class Mixer(
     /** Overall gain, 0..1. Starts silent; call [fadeTo] to bring it in. */
     val envelope = Ramp(0f)
 
+    /** Separate from the transport envelope: smooth volume changes without restarting playback. */
+    private val master = Ramp(1f)
+    private var pendingCrossfadeMs: Int? = null
+
+    fun setVolume(level: Float, ms: Int = VOLUME_RAMP_MS) =
+        master.moveTo(level.coerceIn(0f, 1f), samples(ms))
+
     /** The lead sound of the mix. */
     val sound: Sound get() = mix.lead
 
@@ -66,23 +73,39 @@ class Mixer(
         if (next == mix) return
         mix = next
         val gains = next.gains()
+        // Stage voices once. Keep the audible mix until new recordings have decoded,
+        // rather than crossfading into a hole. A later selection supersedes this one.
+        gains.keys.forEach { s ->
+            if (voices.none { it.sound == s }) voices += Voice(s, 0f)
+        }
         if (isSilent) {
+            pendingCrossfadeMs = null
             voices.removeAll { it.sound !in gains }
-            gains.forEach { (s, g) ->
-                val v = voices.firstOrNull { it.sound == s } ?: Voice(s, 0f).also { voices += it }
-                v.power.moveTo(g * g, 0)
-            }
-            return
+            applyGains(gains, 0)
+        } else if (waitingForClips(gains)) {
+            pendingCrossfadeMs = ms
+        } else {
+            pendingCrossfadeMs = null
+            applyGains(gains, samples(ms).coerceAtLeast(1))
         }
-        val n = samples(ms).coerceAtLeast(1)
-        for (v in voices) v.power.moveTo(gains[v.sound]?.let { it * it } ?: 0f, n)
-        gains.forEach { (s, g) ->
-            if (voices.none { it.sound == s }) voices += Voice(s, 0f).also { it.power.moveTo(g * g, n) }
-        }
+    }
+
+    private fun waitingForClips(gains: Map<Sound, Float>): Boolean =
+        voices.any { (gains[it.sound] ?: 0f) > 0f && (it.source as? LoopSource)?.isLoading == true }
+
+    private fun applyGains(gains: Map<Sound, Float>, frames: Int) {
+        for (v in voices) v.power.moveTo(gains[v.sound]?.let { it * it } ?: 0f, frames)
     }
 
     /** Fill [out] with [frames] stereo frames, interleaved left, right. */
     fun render(out: FloatArray, frames: Int = out.size / 2) {
+        pendingCrossfadeMs?.let { ms ->
+            val gains = mix.gains()
+            if (!waitingForClips(gains)) {
+                pendingCrossfadeMs = null
+                applyGains(gains, samples(ms).coerceAtLeast(1))
+            }
+        }
         for (i in 0 until frames) {
             var l = 0f
             var r = 0f
@@ -95,7 +118,7 @@ class Mixer(
             }
             // Equal power controls average level, but peaks can coincide. Apply one
             // reduction to both channels so a transient cannot shift the stereo image.
-            val g = envelope.next() * peakGain(l, r)
+            val g = envelope.next() * master.next() * peakGain(l, r)
             out[2 * i] = l * g
             out[2 * i + 1] = r * g
         }
@@ -106,6 +129,7 @@ class Mixer(
     companion object {
         const val FADE_MS = 500
         const val CROSSFADE_MS = 1200
+        const val VOLUME_RAMP_MS = 80
         /** The sleep timer lets the noise go gently. */
         const val SLEEP_FADE_MS = 20_000
     }

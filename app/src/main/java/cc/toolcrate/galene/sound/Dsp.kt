@@ -206,3 +206,9 @@ internal fun decayFor(seconds: Float, sampleRate: Int): Float = exp(-1f / (sampl
 /** A random pitch between [lo] and [hi], spread evenly on a musical (log) scale. */
 internal fun Random.logBetween(lo: Float, hi: Float): Float =
     lo * kotlin.math.exp(nextFloat() * kotlin.math.ln(hi / lo))
+
+/** Smooth the last quarter of an event to zero, with no abrupt reset at its end. */
+internal fun eventTail(progress: Float): Float {
+    val x = ((1f - progress) * 4f).coerceIn(0f, 1f)
+    return x * x * (3f - 2f * x)
+}

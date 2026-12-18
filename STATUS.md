@@ -5,7 +5,7 @@ Read this first, then `CLAUDE.md` (rules, layout, design language; they apply to
 not only Claude), then `ARCHITECTURE.md` (how it's built). The guide for people using the app is
 `docs/guide.md`. Update this file in the same commit as any change it describes.
 
-Last updated: 17 December 2026. Version 0.4.0 (not yet on Google Play).
+Last updated: 18 December 2026. Version 0.4.0 (not yet on Google Play).
 
 ## Handoff in one screen
 
@@ -46,6 +46,14 @@ cd docs && jekyll build                            # preview the website
 - Never commit `local.properties`, `keystore.properties` or `*.jks`.
 
 ## Recent work (newest first)
+
+### 18 Dec — Audio quality and playback polish (draft)
+
+- Sea and thunder event tails taper smoothly instead of resetting at a nonzero level.
+  Rain has less prominent synthetic puddle pings and sharp close drops; chimes have a gentler onset and softer upper partials.
+- While playing, transitions wait for new recordings to decode. Master volume changes glide over 80 ms; the cache holds up to four clips to avoid redundant decoding when preparing a full recorded mix.
+- Added regression coverage for deferred crossfades, superseding a pending selection, volume ramps and event tails. Android build, source RMS remeasurement and listening remain pending; do not merge before those checks. Check four-recording memory use on a lower-memory phone.
+- Next audio direction: compare the sea, rain, wind, waterfall and train against clean CC0 field recordings. Prefer natural texture to synthetic hiss; retain offline playback, stable sound keys, credit provenance, and a small APK. Master and audition any replacement before bundling it.
 
 ### 17 Dec, [#32](https://github.com/admintoolcrate/galene/pull/32) — Website copy
 
@@ -215,7 +223,7 @@ fire's loudness (since raised in #25). Nothing from it is open in the repo.
   waterfall, thunder (far off, no cracks), wind chimes, leaves, night train and fan.
   Stereo, never loop, soft at the top.
 - **Nature, recorded** (`sound/Recordings`, `playback/AssetClips`): brook, birds, crickets, fire;
-  CC0 from Freesound in `app/src/main/assets/sounds/`; decoded in the background, the last two
+  CC0 from Freesound in `app/src/main/assets/sounds/`; decoded in the background, up to four
   kept. The decoder worker crossfades the join and `LoopSource` starts at a random point.
 - **Playback** (`playback/`): one AudioTrack, stereo 48 kHz, a foreground media service with
   notification and lock-screen controls, audio focus, headphones-out, a wake lock. Crossfades and
