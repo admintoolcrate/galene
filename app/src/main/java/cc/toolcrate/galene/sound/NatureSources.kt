@@ -97,8 +97,9 @@ private class SeaSource(private val rate: Int, private val random: Random) :
                 foam = env * x * x * x
             } else {
                 val x = (t - peak).toFloat() / (length - peak)
-                env = kotlin.math.exp(-3.5f * x) * strength
-                foam = kotlin.math.exp(-2.2f * x) * strength
+                val tail = eventTail(x)
+                env = kotlin.math.exp(-3.5f * x) * strength * tail
+                foam = kotlin.math.exp(-2.2f * x) * strength * tail
             }
             t++
         }
@@ -148,7 +149,7 @@ private class SeaSource(private val rate: Int, private val random: Random) :
  * even hush of rain across a wide area.
  */
 private class RainSource(private val rate: Int, private val random: Random) :
-    StereoSource(rate, 6000f, GAIN) {
+    StereoSource(rate, 5200f, GAIN) {
 
     private val heaviness = Drift(rate, random, 0.8f, 1f, 0.12f, 0.15f)
     private val pinkL = Pink(); private val pinkR = Pink()
@@ -171,8 +172,8 @@ private class RainSource(private val rate: Int, private val random: Random) :
         hushL.process(pinkL.process(random.white())); hushR.process(pinkR.process(random.white()))
         farToneL.process(farTicksL.next()); farToneR.process(farTicksR.next())
         nearToneL.process(nearL.next()); nearToneR.process(nearR.next())
-        val l = hushL.low * 0.22f * h + farToneL.band * 0.9f + nearToneL.band * 0.6f + puddleL.next()
-        val r = hushR.low * 0.22f * h + farToneR.band * 0.9f + nearToneR.band * 0.6f + puddleR.next()
+        val l = hushL.low * 0.22f * h + farToneL.band * 0.9f + nearToneL.band * 0.48f + puddleL.next() * 0.65f
+        val r = hushR.low * 0.22f * h + farToneR.band * 0.9f + nearToneR.band * 0.48f + puddleR.next() * 0.65f
         emit(l, r)
     }
 
@@ -277,7 +278,8 @@ private class ThunderSource(private val rate: Int, private val random: Random) :
                 val x = t.toFloat() / attack
                 x * x * (3 - 2 * x) * strength
             } else {
-                kotlin.math.exp(-3.2f * (t - attack).toFloat() / (length - attack)) * strength
+                val x = (t - attack).toFloat() / (length - attack)
+                kotlin.math.exp(-3.2f * x) * strength * eventTail(x)
             }
             if (++t >= length) schedule(14f + 30f * random.nextFloat())
         }
@@ -327,7 +329,7 @@ private class ChimesSource(private val rate: Int, private val random: Random) :
     private val decay = FloatArray(size); private val amp = FloatArray(size)
     private val onset = FloatArray(size); private val pan = FloatArray(size)
     private var next = 0
-    private val attack = decayFor(0.004f, rate)
+    private val attack = decayFor(0.012f, rate)
 
     private val breeze = Drift(rate, random, 0.15f, 1f, 0.25f, 0.25f)
     private val pinkL = Pink(); private val pinkR = Pink()
@@ -377,7 +379,7 @@ private class ChimesSource(private val rate: Int, private val random: Random) :
         private val TUBE_PAN = floatArrayOf(-0.8f, -0.4f, 0.15f, 0.5f, -0.15f, 0.8f)
         /** A free tube's first partials, and how loud and how long each rings. */
         private val RATIOS = floatArrayOf(1f, 2.756f, 5.404f)
-        private val LEVELS = floatArrayOf(1f, 0.3f, 0.08f)
+        private val LEVELS = floatArrayOf(1f, 0.22f, 0.045f)
         private val DECAYS = floatArrayOf(2.6f, 1.2f, 0.45f)
     }
 }

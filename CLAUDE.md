@@ -60,7 +60,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
   `Ramp`, `Mixer` (plays a mix; crossfades and fades), `SleepTimer` (counts only while playing),
   `formatDuration`.
 - `playback/`: `NoiseEngine` (one `AudioTrack` + thread, only while sounding), `AssetClips`
-  (decodes the bundled recordings with MediaCodec in the background, keeps the last two), `Playback` (the
+  (decodes the bundled recordings with MediaCodec in the background, keeps up to four), `Playback` (the
   single controller: state, sleep timer, audio focus), `PlaybackService` (mediaPlayback
   foreground service, MediaSession, notification, wake lock, becoming-noisy).
 - `data/Prefs`: DataStore (`Settings` for what's playing, `Appearance` for the settings page).

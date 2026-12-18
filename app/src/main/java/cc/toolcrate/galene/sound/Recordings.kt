@@ -48,6 +48,9 @@ class LoopSource(
     private var pos = -1
     private var faded = 0
 
+    /** Pending decode, not a deliberately silent or failed clip. */
+    internal val isLoading: Boolean get() = clip.frames == null
+
     override fun step() {
         val f = clip.frames
         if (f == null || f.size < 2) { left = 0f; right = 0f; return }
