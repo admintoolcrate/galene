@@ -1,0 +1,62 @@
+name: Refined audio preview
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/refine_audio.py"
+      - ".github/workflows/refined-preview.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install audio tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - name: Retrieve verified long preview masters
+        uses: actions/download-artifact@v5
+        with:
+          name: galene-recorded-water-masters
+          run-id: 50223064308
+          github-token: ${{ github.token }}
+          path: build/previous-masters
+      - name: Retrieve complete previous comparison pack
+        uses: actions/download-artifact@v5
+        with:
+          name: galene-audio-audition
+          run-id: 50219416673
+          github-token: ${{ github.token }}
+          path: build/previous-comparison
+      - name: Remaster and verify five candidates
+        run: python3 tools/refine_audio.py --masters build/previous-masters --comparison build/previous-comparison --out build/refined-preview
+      - name: Upload masters and metrics
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: galene-refined-masters
+          path: build/refined-preview/
+      - name: Stage isolated preview
+        run: |
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          import json
+          from stage_recorded_water import stage
+          out = Path("build/refined-preview")
+          entries = json.loads((out / "candidate-report.json").read_text())["candidates"]
+          assert len(entries) == 5
+          stage(Path("."), entries, out)
+          PY
+      - run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v5
+        with:
+          name: galene-refined-preview
+          path: app/build/outputs/apk/debug/app-debug.apk

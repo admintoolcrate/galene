@@ -129,3 +129,7 @@ announcements and train rhythms before approving an original. The existing artif
 are retained for compatibility. No production recording is added by this tooling.
 
 The #40 audit (run 50223064084) passed: 9.2 dB raw spread, 2.4 dB predicted after trims. All 19 sources were measured; device listening remains required.
+
+## Verified remaster pass
+
+`tools/refine_audio.py` was run locally on the actual long preview masters and earlier complete comparison WAVs. Results: sea LRA 11.8 → 8.6 LU, balance +2.75 → +0.09 dB; waterfall balance -4.45 → -0.01 dB. Rain, wind, train are 24-second loops of audition excerpts with six-second overlaps. All five encoded files met ±0.5 dB channel balance, -2 dBTP ceiling, <2 MB and within 1 LU of raw target. The workflow reuses the known artifacts, avoiding the failed network downloads. Excerpts are not original masters and remain for audition only. Birds in the normal app receives gentle 65% low-pass blend at 2600 Hz; its calibrated trim is adjusted from -6.4 to -3.2 dB based on measured filtered -14.3 LUFS. The audit models that exact filter. Listening approval is not implied by these objective measurements.

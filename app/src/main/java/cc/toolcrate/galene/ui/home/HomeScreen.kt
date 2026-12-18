@@ -480,7 +480,7 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                         onValueChangeFinished = actions.levelSettled,
                         modifier = Modifier.semantics { contentDescription = balanceLabel })
                     TextButton(onClick = { actions.setBalance(layer.sound, 0); actions.levelSettled() }) {
-                        Text(stringResource(R.string.balance_center))
+                        Text(stringResource(R.string.balance_reset))
                     }
                 }
             }
@@ -623,16 +623,21 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
                     .clip(MaterialTheme.shapes.large)
                     .background(cs.surface)
                     .border(if (on) 1.5.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
-                    .combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = play,
-                        onClick = { actions.loadPreset(preset) },
-                        onLongClickLabel = if (preset.readyMade) null else edit,
-                        onLongClick = if (preset.readyMade) null else ({ editing = preset }),
-                    )
-                    .semantics { selected = on }
-                    .padding(14.dp),
             ) {
+                // Keep Play and Edit as sibling actions: a merged clickable parent
+                // otherwise exposes Edit's label but dispatches the Play action.
+                Column(
+                    Modifier.fillMaxWidth()
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = play,
+                            onClick = { actions.loadPreset(preset) },
+                            onLongClickLabel = if (preset.readyMade) null else edit,
+                            onLongClick = if (preset.readyMade) null else ({ editing = preset }),
+                        )
+                        .semantics { selected = on }
+                        .padding(14.dp),
+                ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     preset.mix.sounds.forEach { SoundIcon(it, cs.onSurface, Modifier.size(20.dp)) }
                 }
@@ -646,11 +651,12 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
                     minLines = 2,
                     maxLines = 3,
                 )
+                }
                 if (!preset.readyMade) {
                     val editLabel = stringResource(R.string.edit_named_preset, preset.name)
                     TextButton(
                         onClick = { editing = preset },
-                        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = editLabel },
+                        modifier = Modifier.padding(horizontal = 14.dp).heightIn(min = 48.dp).semantics { contentDescription = editLabel },
                         contentPadding = PaddingValues(horizontal = 0.dp),
                     ) { Text(stringResource(R.string.edit)) }
                 }

@@ -28,6 +28,27 @@ class RecordingsTest {
         assertEquals(0.5f, full, 1e-4f)
     }
 
+    @Test fun birdsTrebleReliefPreservesLowNotesAndReducesHighNotes() {
+        fun ratio(hz: Int): Double {
+            val clip = Clip().apply {
+                frames = ShortArray(48_000 * 2) { i ->
+                    (12000 * kotlin.math.sin(2 * kotlin.math.PI * hz * (i / 2) / 48_000)).toInt().toShort()
+                }
+            }
+            val raw = LoopSource(clip, Random(3), 1)
+            val soft = LoopSource(clip, Random(3), 1, softenBirds = true)
+            var a = 0.0; var b = 0.0
+            repeat(48_000) {
+                raw.step(); soft.step()
+                if (it >= 24000) { a += raw.left * raw.left; b += soft.left * soft.left }
+                assertEquals(soft.left, soft.right, 1e-6f)
+            }
+            return kotlin.math.sqrt(b / a)
+        }
+        assertTrue(ratio(200) > 0.97)
+        assertTrue(ratio(8000) < 0.62)
+    }
+
     @Test fun loopsEndIntoStart() {
         val n = 1000
         val src = LoopSource(clip(n), Random(3), fadeFrames = 1)

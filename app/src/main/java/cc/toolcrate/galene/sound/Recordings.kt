@@ -40,6 +40,7 @@ class LoopSource(
     private val clip: Clip,
     private val random: Random,
     private val fadeFrames: Int = 24_000,
+    private val softenBirds: Boolean = false,
 ) : Source {
     override var left = 0f
         private set
@@ -47,6 +48,8 @@ class LoopSource(
         private set
     private var pos = -1
     private var faded = 0
+    private val softL = if (softenBirds) OnePole(48_000, 2600f) else null
+    private val softR = if (softenBirds) OnePole(48_000, 2600f) else null
 
     /** Pending decode, not a deliberately silent or failed clip. */
     internal val isLoading: Boolean get() = clip.frames == null
@@ -57,8 +60,11 @@ class LoopSource(
         val n = f.size / 2
         if (pos < 0) pos = random.nextInt(n)
         val g = if (faded < fadeFrames) (++faded).toFloat() / fadeFrames else 1f
-        left = f[2 * pos] * SCALE * g
-        right = f[2 * pos + 1] * SCALE * g
+        val l = f[2 * pos] * SCALE * g
+        val r = f[2 * pos + 1] * SCALE * g
+        // Gentle fixed treble relief on the dawn chorus only. No stereo crossfeed.
+        left = softL?.let { 0.35f * l + 0.65f * it.process(l) } ?: l
+        right = softR?.let { 0.35f * r + 0.65f * it.process(r) } ?: r
         if (++pos >= n) pos = 0
     }
 
