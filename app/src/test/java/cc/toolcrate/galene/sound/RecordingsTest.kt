@@ -80,8 +80,8 @@ class RecordingsTest {
             val r = s.recording!!
             assertEquals(Category.Nature, s.category)
             assertTrue(r.title.isNotBlank() && r.author.isNotBlank())
-            assertTrue(r.url, r.url.matches(Regex("https://freesound\\\\.org/s/[0-9]+/")) ||
-                r.url.matches(Regex("https://bigsoundbank\\\\.com/[a-z0-9-]+-s[0-9]+\\\\.html")))
+            assertTrue(r.url, r.url.matches(Regex("https://freesound[.]org/s/[0-9]+/")) ||
+                r.url.matches(Regex("https://bigsoundbank[.]com/[a-z0-9-]+-s[0-9]+[.]html")))
             val head = File(assets, r.file).inputStream().use { it.readNBytes(4) }
             assertArrayEquals("${r.file} is Ogg", "OggS".toByteArray(), head)
             // Kept small: the APK carries them all.
