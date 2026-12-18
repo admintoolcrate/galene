@@ -513,7 +513,7 @@ private fun EditPresetDialog(
                     label = { Text(stringResource(R.string.preset_name)) },
                     singleLine = true,
                     isError = duplicate,
-                    supportingText = if (duplicate) {{ Text(stringResource(R.string.preset_name_taken)) }} else null,
+                    supportingText = { if (duplicate) Text(stringResource(R.string.preset_name_taken)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
                 Text(stringResource(R.string.preset_saved_mix, preset.mix.shortName),
