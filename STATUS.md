@@ -47,6 +47,12 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Audio verification fixes
+
+- Independently remastered the actual preview files and comparison excerpts: sea balance +2.75 to +0.09 dB (left minus right), loudness range 11.8 to 8.6 LU; waterfall -4.45 to -0.01 dB. Rain, wind and train now have 24-second audition-only loops from previously retrieved excerpts, not lossless originals. All five decoded masters passed local loudness, peak, size and balance gates. Reproducible isolated preview workflow reuses prior artifacts, avoiding timed-out downloads. No lossy candidate is promoted to production.
+- Production Birds now uses a fixed gentle treble filter (2600 Hz one-pole, 65% wet). Decoded EQ measurement -14.3 LUFS; adjust its trim to -3.2 dB and include EQ in the loudness audit. Other sounds unchanged. Fixed nested preset click targets and ambiguous balance reset label after actual #42/#43 UI test failures; retest in CI.
+- Physical listening and final lossless sources remain outstanding.
+
 ### 18 Dec — Mixer studio controls and efficiency
 
 - Per-layer mute, temporary solo and smooth stereo balance. Mute and balance persist in mixes and presets; solo never persists and is cleared by selecting another mix or stopping. Legacy mix encoding is preserved for unchanged layers. Fully inaudible sources skip per-frame DSP. Added model, mixer, controller and UI regression tests. Device, accessibility, battery and CI checks pending.

@@ -89,7 +89,7 @@ enum class Sound(
 
     /** A fresh, endless source of this sound. Recordings come from [clips], at 48 kHz. */
     fun source(sampleRate: Int, random: Random = Random.Default, clips: ClipLibrary = ClipLibrary.None): Source = when {
-        recording != null -> LoopSource(clips.clip(this), random, fadeFrames = sampleRate / 2)
+        recording != null -> LoopSource(clips.clip(this), random, fadeFrames = sampleRate / 2, softenBirds = this == Birds)
         category == Category.Noise -> NoiseSource(this, random)
         else -> NatureSources.create(this, sampleRate, random)
     }

@@ -41,6 +41,7 @@
     <string name="balance_left">Left %1$d%%</string>
     <string name="balance_right">Right %1$d%%</string>
     <string name="balance_center">Centre</string>
+    <string name="balance_reset">Reset to centre</string>
     <string name="preset_name_taken">A preset with this name already exists.</string>
     <string name="preset_saved_mix">Saved mix: %1$s</string>
     <string name="preset_use_current">Use current mix instead</string>

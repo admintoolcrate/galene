@@ -86,7 +86,7 @@ class HomeScreenTest {
         rule.onNodeWithContentDescription("Mute Rain").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Solo Rain").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Stereo balance for Rain").performScrollTo().performClick()
-        rule.onNodeWithText("Centre").assertExists()
+        rule.onNodeWithText("Reset to centre").performScrollTo().assertExists()
         assertEquals(listOf("mute Rain", "solo Rain"), log)
     }
 

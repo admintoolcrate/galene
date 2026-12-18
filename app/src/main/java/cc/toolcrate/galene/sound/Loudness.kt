@@ -7,6 +7,7 @@ import kotlin.math.pow
  * Derived from EBU R 128 measurements of 30-second synths and the full bundled recordings
  * (tools/audio-audition.md). Target -17.5 LUFS for the louder sounds, attenuation only.
  * Do not boost quiet sounds or dynamically compress away their natural dynamics.
+ * Birds use a fixed treble-relief filter before trim (-14.3 LUFS measured after EQ).
  * Updated after the #39 audit of the retuned water/wind sources. Recheck whenever
  * a source or asset changes.
  */
@@ -16,7 +17,7 @@ internal object Loudness {
         Sound.Blue, Sound.Violet -> -6.8f
         Sound.Pink -> -3.1f
         Sound.Brown -> -1.9f
-        Sound.Birds -> -6.4f
+        Sound.Birds -> -3.2f
         Sound.Crickets -> -5.2f
         Sound.Fire -> -4.9f
         Sound.Brook, Sound.Chimes -> -4.1f

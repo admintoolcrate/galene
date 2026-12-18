@@ -6,6 +6,7 @@ The measurement uses EBU R 128 and decoded true peak, not device SPL.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -22,9 +23,13 @@ def trims():
         raise ValueError("invalid or incomplete trim table")
     return result
 
-def measure(path, db):
+def measure(path, db, soften_birds=False):
+    # Match the 48 kHz one-pole blend in LoopSource, not an unrelated EQ.
+    a = 1 - math.exp(-2 * math.pi * 2600 / 48000)
+    b = 1 - a
+    eq = f"aiir=z='{0.35 + 0.65*a} {-0.35*b}':p='1 {-b}':f=tf:r=d:n=0," if soften_birds else ""
     result = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(path),
-        "-af", f"volume={db}dB,ebur128=peak=true", "-f", "null", "-"],
+        "-af", f"{eq}volume={db}dB,ebur128=peak=true", "-f", "null", "-"],
         check=True, capture_output=True, text=True, timeout=90).stderr
     return {"lufs": float(re.findall(r"I:\s+(-?[\d.]+) LUFS", result)[-1]),
             "dbtp": float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", result)[-1])}
@@ -42,7 +47,7 @@ def main():
     rows = {}
     for sound, path in sorted(sources.items()):
         raw = measure(path, 0)
-        predicted = measure(path, table[sound])
+        predicted = measure(path, table[sound], soften_birds=sound == 'birds')
         rows[sound] = {"raw": raw, "trim_db": table[sound], "predicted_solo": predicted}
         print(f"{sound:10} {raw['lufs']:6.1f} -> {predicted['lufs']:6.1f} LUFS")
     def span(field):
