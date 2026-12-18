@@ -12,20 +12,24 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import html
 import re
+import time
+from html.parser import HTMLParser
 import subprocess
 import tempfile
 import urllib.request
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 
 from refine_audio import master
 
 MANIFEST = Path(__file__).with_name("original_recordings.json")
+PUBLIC_MANIFEST = Path(__file__).with_name("public_recordings.json")
 LIMIT = 400 * 1024 * 1024
 OVERLAP = 6
 
 def source_url(c):
-    return f"https://freesound.org/people/{c['author']}/sounds/{c['id']}/"
+    return c.get("url") or f"https://freesound.org/people/{c['author']}/sounds/{c['id']}/"
 
 def sha(path):
     digest = hashlib.sha256()
@@ -67,6 +71,74 @@ def fetch(c, destination, token):
     try:
         with request(base + "download/") as response, partial.open("wb") as out:
             while chunk := response.read(1024 * 1024):
+                out.write(chunk)
+                if out.tell() > LIMIT:
+                    raise ValueError("original exceeds download budget")
+        inspect_original(c, partial)
+        partial.replace(destination)
+    finally:
+        partial.unlink(missing_ok=True)
+
+class PublicRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not public_host(newurl):
+            raise ValueError("unexpected public download redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+def public_host(url):
+    p = urlparse(url)
+    return p.scheme == "https" and p.hostname in ("bigsoundbank.com", "www.bigsoundbank.com") and not p.username and not p.password
+
+class PageText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+    def handle_data(self, data):
+        self.parts.append(data)
+
+def public_wav_links(c, body):
+    """Only use lossless file URLs actually published on the verified source page.
+    Never guess a CDN path, request a preview, defeat a challenge, or submit a form.
+    """
+    parsed = PageText()
+    parsed.feed(body)
+    words = " ".join(" ".join(parsed.parts).split())
+    if not re.search(r"CC0\s*\(public domain\)", words, re.I):
+        raise ValueError("source page no longer explicitly labels the sound CC0")
+    if c["title"].casefold() not in words.casefold():
+        raise ValueError("source page title does not match the reviewed candidate")
+    pattern = r"(?:(?:https://(?:www\.)?bigsoundbank\.com)?/)?UPLOAD/[A-Za-z0-9/_-]+\.wav\b"
+    urls = []
+    for match in re.findall(pattern, html.unescape(body).replace(r"\/", "/"), re.I):
+        url = urljoin(source_url(c), match)
+        if public_host(url) and Path(urlparse(url).path).stem.isdigit() and int(Path(urlparse(url).path).stem) == c["id"]:
+            if url not in urls:
+                urls.append(url)
+    if not urls:
+        raise ValueError("no published WAV link; use the site's normal WAV download and local intake")
+    return urls
+
+def fetch_public(c, destination):
+    opener = urllib.request.build_opener(PublicRedirect())
+    def request(url):
+        if not public_host(url):
+            raise ValueError("invalid public source host")
+        return opener.open(urllib.request.Request(url, headers={
+            "User-Agent": "Galene open-source audio mastering (one-time candidate review)"
+        }), timeout=45)
+    with request(source_url(c)) as response:
+        if not public_host(response.geturl()):
+            raise ValueError("unexpected source page redirect")
+        body = response.read(4_000_000).decode("utf-8", errors="replace")
+    links = public_wav_links(c, body)
+    partial = destination.with_suffix(".part")
+    # One public download attempt per sound; do not hammer the creator's server.
+    try:
+        deadline = time.monotonic() + 180
+        with request(links[0]) as response, partial.open("wb") as out:
+            while chunk := response.read(1024 * 1024):
+                if time.monotonic() > deadline:
+                    raise TimeoutError("public download timed out")
                 out.write(chunk)
                 if out.tell() > LIMIT:
                     raise ValueError("original exceeds download budget")
@@ -120,15 +192,16 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--originals",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--fetch",action="store_true",help="retrieve full originals using FREESOUND_ACCESS_TOKEN")
+    parser.add_argument("--provider",choices=("freesound","bigsoundbank"),default="freesound")
+    parser.add_argument("--fetch",action="store_true",help="retrieve full originals from the selected provider")
     parser.add_argument("--confirm-originals",action="store_true",help="confirm local input files came directly from the credited source")
     parser.add_argument("--sound",choices=("sea","rain","waterfall","wind","train"))
     parser.add_argument("--start",type=float,help="override cut start for a single selected sound")
     a=parser.parse_args()
     if a.start is not None and not a.sound:
         parser.error("--start requires --sound")
-    token=os.environ.get("FREESOUND_ACCESS_TOKEN") if a.fetch else None
-    if a.fetch and not token:
+    token=os.environ.get("FREESOUND_ACCESS_TOKEN") if a.fetch and a.provider=="freesound" else None
+    if a.fetch and a.provider=="freesound" and not token:
         parser.error("--fetch requires FREESOUND_ACCESS_TOKEN in the environment")
     if not a.fetch and not a.confirm_originals:
         parser.error("confirm provenance of local originals with --confirm-originals")
@@ -138,7 +211,8 @@ def main():
         parser.error("use directories outside app/")
     a.originals.mkdir(parents=True,exist_ok=True)
     a.out.mkdir(parents=True,exist_ok=True)
-    candidates=json.loads(MANIFEST.read_text())["candidates"]
+    manifest = PUBLIC_MANIFEST if a.provider=="bigsoundbank" else MANIFEST
+    candidates=json.loads(manifest.read_text())["candidates"]
     entries=[]; errors=[]
     for c in candidates:
         if a.sound and c["sound"]!=a.sound: continue
@@ -147,9 +221,12 @@ def main():
         dest=a.out/f"{c['sound']}.ogg"
         dest.unlink(missing_ok=True)
         try:
-            if a.fetch: fetch(c,src,token)
+            if a.fetch:
+                if a.provider=="bigsoundbank": fetch_public(c,src)
+                else: fetch(c,src,token)
             row=prepare(c,src,dest)
-            row["provenance"]="authenticated original download" if a.fetch else "operator-confirmed original"
+            row["provider"]=a.provider
+            row["provenance"]=("public source WAV download" if a.provider=="bigsoundbank" else "authenticated original download") if a.fetch else "operator-confirmed original"
             entries.append(row)
             print(c["sound"],row["seconds"],row["playback_lufs"],row["dbtp"],flush=True)
         except (OSError,ValueError,KeyError,IndexError,subprocess.SubprocessError) as e:

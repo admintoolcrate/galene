@@ -1,0 +1,25 @@
+name: Public recording intake
+on:
+  push:
+    branches: ["audio/public-source-alternatives"]
+    paths:
+      - "tools/public_recordings.json"
+      - ".github/workflows/public-recording-intake.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - run: python3 -m unittest discover -s tools -p test_original_recordings.py
+      - name: Fetch and master reviewed public WAVs without credentials
+        run: python3 tools/master_originals.py --provider bigsoundbank --fetch --originals "$RUNNER_TEMP/public-originals" --out build/public-candidates
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: galene-public-recording-candidates
+          path: build/public-candidates/
