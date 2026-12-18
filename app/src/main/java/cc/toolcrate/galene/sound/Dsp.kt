@@ -212,3 +212,9 @@ internal fun eventTail(progress: Float): Float {
     val x = ((1f - progress) * 4f).coerceIn(0f, 1f)
     return x * x * (3f - 2f * x)
 }
+
+/** Gentle bass shelf: subtract a fraction of a one-pole low-pass, retaining some low end. */
+internal class BassRelief(rate: Int, cutoffHz: Float, private val cut: Float) {
+    private val low = OnePole(rate, cutoffHz)
+    fun process(x: Float): Float = x - cut * low.process(x)
+}

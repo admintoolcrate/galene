@@ -13,8 +13,10 @@ import kotlin.random.Random
  * start from pink rather than white noise, and each ends in a gentle low-pass, so none is
  * hissy: real water and wind heard from a few metres away have little top end.
  *
- * Every source is scaled to [NoiseSource.TARGET_RMS] by its gain (measured; see
- * NatureSourcesTest), so switching sound never jumps in loudness.
+ * Every source is scaled towards [NoiseSource.TARGET_RMS] by its gain (see
+ * NatureSourcesTest). Sea, rain, wind and waterfall also use a bass shelf to reduce
+ * excess low-frequency energy measured against real recordings; the gain is compensated
+ * conservatively to leave peak headroom. See tools/audio-audition.md.
  */
 object NatureSources {
     fun create(sound: Sound, sampleRate: Int, random: Random): Source = when (sound) {
@@ -36,9 +38,14 @@ object NatureSources {
 }
 
 /** The shared tail of every nature source: a gentle low-pass per ear, a gain, a safe range. */
-private abstract class StereoSource(rate: Int, topHz: Float, private val gain: Float) : Source {
+private abstract class StereoSource(
+    rate: Int, topHz: Float, private val gain: Float,
+    bassHz: Float = 250f, bassCut: Float = 0f,
+) : Source {
     private val topL = Svf(rate, topHz, 0.6f)
     private val topR = Svf(rate, topHz, 0.6f)
+    private val bassL = if (bassCut > 0f) BassRelief(rate, bassHz, bassCut) else null
+    private val bassR = if (bassCut > 0f) BassRelief(rate, bassHz, bassCut) else null
     final override var left = 0f; private set
     final override var right = 0f; private set
 
@@ -47,8 +54,10 @@ private abstract class StereoSource(rate: Int, topHz: Float, private val gain: F
         // ears sound odd on headphones.
         val ll = l + CROSSFEED * r
         val rr = r + CROSSFEED * l
-        val rawL = topL.process(ll) * gain
-        val rawR = topR.process(rr) * gain
+        val filteredL = topL.process(ll)
+        val filteredR = topR.process(rr)
+        val rawL = (bassL?.process(filteredL) ?: filteredL) * gain
+        val rawR = (bassR?.process(filteredR) ?: filteredR) * gain
         val trim = peakGain(rawL, rawR)
         left = rawL * trim
         right = rawR * trim
@@ -67,7 +76,7 @@ private fun panR(p: Float) = sqrt((1f + p) * 0.5f)
  * them, the steady low roar of the sea further out.
  */
 private class SeaSource(private val rate: Int, private val random: Random) :
-    StereoSource(rate, 4500f, GAIN) {
+    StereoSource(rate, 4500f, GAIN, bassHz = 350f, bassCut = 0.65f) {
 
     private inner class Wave(startAt: Float) {
         private var length = 0; private var peak = 0; private var t = 0
@@ -140,7 +149,7 @@ private class SeaSource(private val rate: Int, private val random: Random) :
         emit(l + foamL.next(), r + foamR.next())
     }
 
-    companion object { const val GAIN = 0.205f }
+    companion object { const val GAIN = 0.38f }
 }
 
 /**
@@ -149,7 +158,7 @@ private class SeaSource(private val rate: Int, private val random: Random) :
  * even hush of rain across a wide area.
  */
 private class RainSource(private val rate: Int, private val random: Random) :
-    StereoSource(rate, 5200f, GAIN) {
+    StereoSource(rate, 5200f, GAIN, bassHz = 250f, bassCut = 0.55f) {
 
     private val heaviness = Drift(rate, random, 0.8f, 1f, 0.12f, 0.15f)
     private val pinkL = Pink(); private val pinkR = Pink()
@@ -177,7 +186,7 @@ private class RainSource(private val rate: Int, private val random: Random) :
         emit(l, r)
     }
 
-    companion object { const val GAIN = 0.46f }
+    companion object { const val GAIN = 0.64f }
 }
 
 /**
@@ -185,7 +194,7 @@ private class RainSource(private val rate: Int, private val random: Random) :
  * several seconds, moving a little from side to side, with a soft low rumble in the strongest.
  */
 private class WindSource(private val rate: Int, private val random: Random) :
-    StereoSource(rate, 2800f, GAIN) {
+    StereoSource(rate, 2800f, GAIN, bassHz = 250f, bassCut = 0.45f) {
 
     private val pinkL = Pink(); private val pinkR = Pink()
     private val bodyL = Svf(rate, 400f, 0.9f); private val bodyR = Svf(rate, 400f, 0.9f)
@@ -210,7 +219,7 @@ private class WindSource(private val rate: Int, private val random: Random) :
         emit(l, r)
     }
 
-    companion object { const val GAIN = 0.48f }
+    companion object { const val GAIN = 0.60f }
 }
 
 /**
@@ -423,7 +432,7 @@ private class FanSource(private val rate: Int, private val random: Random) :
  * dense spray of thousands of bubbles a second, steady but never still.
  */
 private class WaterfallSource(private val rate: Int, private val random: Random) :
-    StereoSource(rate, 4200f, GAIN) {
+    StereoSource(rate, 4200f, GAIN, bassHz = 350f, bassCut = 0.65f) {
 
     private val pinkL = Pink(); private val pinkR = Pink()
     private val roarL = Svf(rate, 900f, 0.5f); private val roarR = Svf(rate, 950f, 0.5f)
@@ -443,7 +452,7 @@ private class WaterfallSource(private val rate: Int, private val random: Random)
         emit(l, r)
     }
 
-    companion object { const val GAIN = 0.266f }
+    companion object { const val GAIN = 0.49f }
 }
 
 /**
