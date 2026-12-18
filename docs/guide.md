@@ -80,7 +80,7 @@ the app and joined end to start so you can't hear where they repeat. The first t
 it can take a second to start while it's unpacked. The people who recorded them are named under
 **Settings → About Galene**.
 
-Sounds crossfade when you switch. Higher pitches can sound louder than low ones.
+Sounds crossfade when you switch. Galene reduces the level of louder sources to make switching more comfortable, although different pitches and listening devices can still sound louder than others.
 Adjust the sliders under **In the mix** to balance them.
 
 For a quiet carriage, start with **Night train** and bring **Rain** up to about 30%.

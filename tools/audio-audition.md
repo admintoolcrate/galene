@@ -71,3 +71,41 @@ suggests bass shares of about 56%, 44%, 32% and 57% for sea, rain, wind and wate
 Gain compensation is conservative; actual generated-source RMS, stereo and peak checks
 remain the responsibility of CI. The train is unchanged because one of its references closely
 matches its existing spectrum. These changes do not replace listening or the recorded-water preview.
+
+## Playback loudness calibration
+
+The `current-levels.json` artifact from run 50220684390 measured all 19 raw sounds
+before the bass-shelf change in #38. The range was -20.6 LUFS (wind) to -10.7 LUFS
+(blue and violet), a 9.9 dB spread. Fixed attenuation in Loudness.kt is based on a
+-17.5 LUFS ceiling for the louder sounds: no quiet source is boosted, and the original
+spectra and transients are preserved. User gain percentages, preset data, tone and the
+transport envelope remain separate. The four sources retuned in #38 (sea, rain, wind,
+waterfall) are left untrimmed until new measurements exist. This table is the actual
+pre-#38 reference; the last column is calculated, not a new output measurement.
+
+| Sound | Reference LUFS | Trim dB | Estimated LUFS |
+| --- | ---: | ---: | ---: |
+| White | -10.9 | -6.6 | -17.5 |
+| Pink | -14.4 | -3.1 | -17.5 |
+| Brown | -15.6 | -1.9 | -17.5 |
+| Blue | -10.7 | -6.8 | -17.5 |
+| Violet | -10.7 | -6.8 | -17.5 |
+| Sea | -18.4 | 0 | remeasure |
+| Rain | -17.4 | 0 | remeasure |
+| Wind | -20.6 | 0 | remeasure |
+| Brook | -13.4 | -4.1 | -17.5 |
+| Birds | -11.1 | -6.4 | -17.5 |
+| Crickets | -12.3 | -5.2 | -17.5 |
+| Fire | -12.6 | -4.9 | -17.5 |
+| Bubbles | -17.1 | -0.4 | -17.5 |
+| Waterfall | -18.1 | 0 | remeasure |
+| Thunder | -17.8 | 0 | -17.8 |
+| Chimes | -13.4 | -4.1 | -17.5 |
+| Leaves | -13.9 | -3.6 | -17.5 |
+| Train | -16.1 | -1.4 | -17.5 |
+| Fan | -19.6 | 0 | -19.6 |
+
+The Loudness audit workflow renders the current sources and uses ffmpeg to measure raw
+and fixed-trim solo signals; tests independently check that Mixer applies the same
+trim. This is a relative digital loudness audit, not a device SPL or a subjective
+listening test. Any replacement recording needs its own calibration.

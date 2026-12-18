@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Perceived loudness consistency
+
+- Actual measurements from the recorded-water artifact covered all 19 sounds: -20.6 to -10.7 LUFS before #38. Added fixed attenuation-only source trims towards -17.5 LUFS (no boost). Retuned water/wind remain untrimmed pending current measurements. Raw synthesis, saved mix levels, and tone controls are unchanged. Added mixer regression tests and a reproducible Loudness audit workflow. Verify new CI results and physical listening before merge.
+- #38's Android build passed. #37's recorded-water preview succeeded for sea and waterfall; rain timed out. The preview uses lossy CC0 audio solely for audition; no production assets changed.
+
 ### 18 Dec — Measured source balance refinement
 
 - Audition run 50219416673 succeeded: 12/12 level-matched samples available as the `galene-audio-audition` artifact. Analysis of the actual WAVs showed excess low-frequency energy in sea, rain, wind and waterfall versus the nearer field-recording candidates. Added source-specific bass relief and conservative gain compensation; noise colours and the train are unchanged. Added shelf and spectrum regression checks. Full details in `tools/audio-audition.md`.

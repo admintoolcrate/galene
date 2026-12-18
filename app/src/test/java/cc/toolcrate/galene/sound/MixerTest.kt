@@ -27,6 +27,28 @@ class MixerTest {
         return 20 * log10(sqrt(s / (to - from)))
     }
 
+    @Test fun fixedLoudnessTrimIsAppliedBeforeLayerVolume() {
+        val raw = Sound.White.source(rate, Random(17))
+        val m = Mixer(rate, Sound.White, random = { Random(17) })
+        m.fadeTo(1f, 0)
+        val out = render(m, 100)
+        for (sample in out) {
+            raw.step()
+            assertEquals(raw.left * Loudness.gain(Sound.White), sample, 1e-6f)
+        }
+        m.setMix(Mix.solo(Sound.White).withLevel(Sound.White, 50), 0)
+        for (sample in render(m, 100)) {
+            raw.step()
+            assertEquals(raw.left * Loudness.gain(Sound.White) * 0.5f, sample, 1e-6f)
+        }
+    }
+
+    @Test fun loudnessTrimNeverBoostsAnySource() {
+        Sound.entries.forEach { assertTrue(Loudness.gain(it) in 0.45f..1f) }
+        assertEquals(1f, Loudness.gain(Sound.Fan), 0f)
+        assertEquals(1f, Loudness.gain(Sound.Wind), 0f)
+    }
+
     @Test fun startsSilentThenFadesIn() {
         val m = mixer()
         assertTrue(m.isSilent)
@@ -59,8 +81,16 @@ class MixerTest {
         val out = render(m, Mixer.CROSSFADE_MS + 200)
         val win = m.samples(100)
         val levels = (0 until out.size / win).map { rmsDb(out, it * win, (it + 1) * win) }
-        val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble())
-        levels.forEach { assertTrue("level $it during crossfade", abs(it - target) < 2.5) }
+        // The source RMS now differs intentionally after perceptual calibration. Compare
+        // each window with the interpolated power of the two calibrated sources.
+        val raw = NoiseSource.TARGET_RMS.toDouble()
+        val white = Loudness.gain(Sound.White).toDouble()
+        val brown = Loudness.gain(Sound.Brown).toDouble()
+        levels.forEachIndexed { index, level ->
+            val x = ((index * 100 + 50.0) / Mixer.CROSSFADE_MS).coerceIn(0.0, 1.0)
+            val target = 20 * log10(raw * sqrt((1 - x) * white * white + x * brown * brown))
+            assertTrue("level $level during crossfade, expected $target", abs(level - target) < 2.5)
+        }
     }
 
     @Test fun colourChangeWhileSilentIsImmediate() {
@@ -93,8 +123,15 @@ class MixerTest {
         render(m, 300)
         m.setMix(Mix.solo(Sound.Brown).with(Sound.Pink, 100).with(Sound.White, 100))
         val out = render(m, Mixer.CROSSFADE_MS + 300)
-        val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble())
-        levels(m, out).forEach { assertTrue("level $it while mixing", abs(it - target) < 2.5) }
+        val raw = NoiseSource.TARGET_RMS.toDouble()
+        val brown = Loudness.gain(Sound.Brown).toDouble()
+        val finalPower = listOf(Sound.Brown, Sound.Pink, Sound.White)
+            .map { Loudness.gain(it).toDouble() }.map { it * it }.average()
+        levels(m, out).forEachIndexed { index, level ->
+            val x = ((index * 100 + 50.0) / Mixer.CROSSFADE_MS).coerceIn(0.0, 1.0)
+            val target = 20 * log10(raw * sqrt((1 - x) * brown * brown + x * finalPower))
+            assertTrue("level $level while mixing, expected $target", abs(level - target) < 2.5)
+        }
         assertEquals(listOf(Sound.Brown, Sound.Pink, Sound.White), m.sounding)
     }
 
@@ -114,7 +151,7 @@ class MixerTest {
         m.fadeTo(1f, 0)
         m.setMix(Mix.solo(Sound.Pink).withLevel(Sound.Pink, 50), 0)
         val out = render(m, 1000)
-        val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble()) - 6.0
+        val target = 20 * log10(NoiseSource.TARGET_RMS.toDouble()) - 6.0 + Loudness.trimDb(Sound.Pink)
         assertTrue(abs(rmsDb(out, 0, out.size) - target) < 1.0)
     }
 
@@ -125,7 +162,7 @@ class MixerTest {
         m.setSound(Sound.Fire)
         val waiting = render(m, Mixer.CROSSFADE_MS + 200)
         assertTrue(Sound.White in m.sounding)
-        assertTrue(levels(m, waiting).all { abs(it - 20 * log10(NoiseSource.TARGET_RMS.toDouble())) < 2.5 })
+        assertTrue(levels(m, waiting).all { abs(it - (20 * log10(NoiseSource.TARGET_RMS.toDouble()) + Loudness.trimDb(Sound.White))) < 2.5 })
         clip.frames = ShortArray(4000) { 4096 }
         render(m, Mixer.CROSSFADE_MS + 100)
         assertEquals(listOf(Sound.Fire), m.sounding)
@@ -190,7 +227,8 @@ class MixerTest {
         val out = FloatArray(rate * 2)
         m.render(out)
         assertTrue(out.all { abs(it) <= 0.95f })
-        assertTrue(out[out.size - 2] > 0.9f)
+        assertTrue(out[out.size - 2] > 0.8f)
+        assertTrue(1.8f * peakGain(1.8f, -0.9f) in 0.9f..0.95f)
         assertEquals(-0.5f, out.last() / out[out.size - 2], 1e-6f)
         assertEquals(1f, peakGain(0.7f, -0.8f), 0f)
     }
