@@ -7,7 +7,9 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 import urllib.request
+from urllib.parse import urlparse
 
 CANDIDATES = [
     ("sea", 578524, "SamsterBirdies", 15),
@@ -24,13 +26,14 @@ SECONDS = 30
 
 def ffmpeg(*args):
     return subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-y", *map(str, args)],
-                          check=True, capture_output=True, text=True).stderr
+                          check=True, capture_output=True, text=True, timeout=90).stderr
 
 def normalize(src, start, dst):
-    common = ["-ss", start, "-i", src, "-t", SECONDS, "-vn", "-ac", 2, "-ar", 48000]
+    common = ["-ss", start, "-i", src, "-vn", "-ac", 2, "-ar", 48000]
+    cut = f"atrim=duration={SECONDS},asetpts=PTS-STARTPTS,"
     norm = f"loudnorm=I={TARGET}:TP={PEAK}:LRA=11"
     # Two passes: measure the excerpt, then use its measured properties.
-    report = ffmpeg(*common, "-af", norm + ":print_format=json", "-f", "null", "-")
+    report = ffmpeg(*common, "-af", cut + norm + ":print_format=json", "-f", "null", "-")
     measured = json.loads(report[report.rfind("{"):report.rfind("}") + 1])
     if measured["input_i"] == "-inf":
         raise ValueError("silent source")
@@ -39,19 +42,23 @@ def normalize(src, start, dst):
         ("measured_LRA", "input_lra"), ("measured_thresh", "input_thresh"),
         ("offset", "target_offset"),
     ))
-    ffmpeg(*common, "-af", norm + ":" + params + ":linear=true", "-c:a", "pcm_s16le", dst)
+    ffmpeg(*common, "-af", cut + norm + ":" + params + ":linear=true", "-c:a", "pcm_s16le", dst)
     check = ffmpeg("-i", dst, "-af", "ebur128=peak=true", "-f", "null", "-")
     level = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", check)[-1])
     peak = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", check)[-1])
     if abs(level - TARGET) > 1 or peak > PEAK + 0.3:
         raise ValueError(f"outside audition targets: {level} LUFS, {peak} dBTP")
+    import wave
+    with wave.open(str(dst)) as wav:
+        if wav.getnframes() < (SECONDS - 0.1) * wav.getframerate():
+            raise ValueError("source is shorter than the requested excerpt")
     return f"{level:.1f} LUFS / {peak:.1f} dBTP"
 
 def preview(sound_id, author, temp):
     page = f"https://freesound.org/people/{author}/sounds/{sound_id}/"
     request = urllib.request.Request(page, headers={"User-Agent": "Galene audio audition (CC0 review)"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        body = html.unescape(response.read(4_000_000).decode("utf-8", errors="replace"))
+    with urllib.request.urlopen(request, timeout=15) as response:
+        body = html.unescape(response.read(4_000_000).decode("utf-8", errors="replace")).replace(r"\/", "/")
     # Select only the official CDN, matching this exact source ID.
     pattern = rf"https://(?:cdn|previews)\.freesound\.org/previews/\d+/{sound_id}_\d+-hq\.(?:ogg|mp3)"
     urls = sorted(set(re.findall(pattern, body)), key=lambda u: not u.endswith(".ogg"))
@@ -59,8 +66,13 @@ def preview(sound_id, author, temp):
         raise ValueError("public high-quality preview URL not present; supply the original instead")
     url = urls[0]
     dest = temp / (str(sound_id) + Path(url).suffix)
-    with urllib.request.urlopen(url, timeout=60) as response, dest.open("wb") as out:
+    deadline = time.monotonic() + 60
+    with urllib.request.urlopen(url, timeout=15) as response, dest.open("wb") as out:
+        if urlparse(response.geturl()).hostname not in ("cdn.freesound.org", "previews.freesound.org"):
+            raise ValueError("unexpected preview redirect")
         while chunk := response.read(64 * 1024):
+            if time.monotonic() > deadline:
+                raise TimeoutError("preview download exceeded 60 seconds")
             out.write(chunk)
             if out.tell() > 100_000_000:
                 raise ValueError("preview exceeds 100 MB")
@@ -97,7 +109,7 @@ def main():
                         raise ValueError("original missing")
                 level = normalize(src, start, dst)
                 rows.append(f"{dst.name} | {source} | {level} | Audition required")
-            except (OSError, ValueError, subprocess.CalledProcessError) as e:
+            except (OSError, ValueError, subprocess.SubprocessError) as e:
                 dst.unlink(missing_ok=True)
                 failures += 1
                 detail = (e.stderr or "").splitlines()[-1] if isinstance(e, subprocess.CalledProcessError) and e.stderr else str(e)

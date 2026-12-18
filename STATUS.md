@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Recorded-water audition APK
+
+- Audio audition now attempts separate, level-matched water masters (sea, rain, waterfall) from verified CC0 sources, measures the full current sound library, and stages successful candidates into a separately installable debug APK. The ordinary app's source, assets and package ID are not changed by the committed tooling. Generated audio is not approved for production. The workflow reports per-source failures; previews are not a substitute for final lossless originals.
+- PR #36's Android build job passed. The previous comparison job was still processing at the last check; listen to the candidate APK and verify the reports before selecting any replacements. On-device and accessibility checks remain pending.
+
 ### 18 Dec — Playback tone options
 
 - Audio settings offer Original (unchanged), Soft and Deep. Two gentle low-pass filters are blended into the stereo mix with 150 ms ramps; there is no boost, no network, and no change to the original noise filters. The choice is global, not stored in individual presets, and persists locally.
