@@ -43,7 +43,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
   `java.net`, sockets or WebViews appear in `src/main`. Don't add a feature that needs them.
 - No microphone, ever. Galene only plays sound.
-- Stores only the last mix, volume and timer, the presets, and the Appearance settings (theme, accent, cover
+- Stores only the last mix, volume, tone and timer, the presets, and the Appearance settings (theme, accent, cover
   on opening, widget transparency) (`data/Prefs`). `allowBackup` stays false.
 - Nothing that startles: every start, pause, stop and sound change fades (`sound/Mixer`).
   No sudden sounds, no alarms, no red, no exclamation marks.

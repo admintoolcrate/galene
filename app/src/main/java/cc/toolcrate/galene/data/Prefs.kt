@@ -15,6 +15,7 @@ import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
+import cc.toolcrate.galene.sound.Tone
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -36,6 +37,7 @@ data class Settings(
     val volume: Int = DEFAULT_VOLUME,
     val timerMinutes: Int = 0,
     val mix: Mix = Mix.solo(sound),
+    val tone: Tone = Tone.Original,
 ) {
     companion object {
         const val DEFAULT_VOLUME = 60
@@ -98,6 +100,7 @@ class Prefs(private val store: DataStore<Preferences>) {
     private val presets = stringPreferencesKey("presets")
     private val volume = intPreferencesKey("volume")
     private val timer = intPreferencesKey("timer_minutes")
+    private val tone = stringPreferencesKey("tone")
     private val theme = stringPreferencesKey("theme")
     private val accent = stringPreferencesKey("accent")
     private val cover = booleanPreferencesKey("cover_on_opening")
@@ -112,6 +115,7 @@ class Prefs(private val store: DataStore<Preferences>) {
             mix = m,
             volume = (p[volume] ?: Settings.DEFAULT_VOLUME).coerceIn(0, 100),
             timerMinutes = (p[timer] ?: 0).takeIf { it in 0..SleepTimer.MAX_MINUTES } ?: 0,
+            tone = Tone.fromKey(p[tone]),
         )
     }
 
@@ -120,6 +124,7 @@ class Prefs(private val store: DataStore<Preferences>) {
         it[mix] = s.mix.encode()
         it[volume] = s.volume
         it[timer] = s.timerMinutes
+        it[tone] = s.tone.key
     }
 
     /** The saved mixes, by the names the person gave them. */

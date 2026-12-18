@@ -21,7 +21,7 @@ the way you left it:
 
 - the sounds you last chose, and the level of each in your mix;
 - the mixes you saved as presets, under the names you gave them;
-- the volume you set;
+- the volume and tone you set;
 - the sleep timer length you chose;
 - how it looks: Light or Dark, whether its cover shows on opening, and how transparent its
   home-screen widget is.

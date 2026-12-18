@@ -44,6 +44,9 @@ class Mixer(
 
     /** Separate from the transport envelope: smooth volume changes without restarting playback. */
     private val master = Ramp(1f)
+    private val toneFilter = ToneFilter(sampleRate)
+
+    fun setTone(tone: Tone, ms: Int = 150) = toneFilter.set(tone, samples(ms))
     private var pendingCrossfadeMs: Int? = null
 
     fun setVolume(level: Float, ms: Int = VOLUME_RAMP_MS) =
@@ -121,9 +124,10 @@ class Mixer(
             }
             // Equal power controls average level, but peaks can coincide. Apply one
             // reduction to both channels so a transient cannot shift the stereo image.
-            val g = envelope.next() * master.next() * peakGain(l, r)
-            out[2 * i] = l * g
-            out[2 * i + 1] = r * g
+            toneFilter.process(l, r)
+            val g = envelope.next() * master.next() * peakGain(toneFilter.left, toneFilter.right)
+            out[2 * i] = toneFilter.left * g
+            out[2 * i + 1] = toneFilter.right * g
         }
         // Sounds that have faded right out are let go.
         voices.removeAll { it.power.value == 0f && !it.power.isMoving && it.sound !in mix }

@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
                                 setCoverOnOpening = { scope.launch { prefs.setCoverOnOpening(it) } },
                                 setWidgetTransparency = { scope.launch { prefs.setWidgetTransparency(it) } },
                                 openAbout = { page = Page.About },
+                                setTone = playback::setTone,
                             ))
                         }
                         Page.About -> {

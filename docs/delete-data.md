@@ -17,7 +17,7 @@ Uninstall **Galene** (long-press its icon → **Uninstall**), or go to Android
 ## What gets deleted
 
 - The last sounds you chose, and the presets you saved
-- The volume you set
+- The volume and tone you set
 - The sleep timer length you chose
 - Your appearance settings: Light or Dark, whether the cover shows on opening, and how
   transparent the widget is

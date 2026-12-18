@@ -155,6 +155,12 @@ Settings are in the same order in every ToolCrate app. Galene has only these:
   button, straight on your wallpaper), in steps of 10 %. The small picture above the slider
   shows how it will look.
 
+### Audio
+
+**Tone** applies to everything playing, including saved mixes. Original keeps the mix unchanged;
+Soft reduces high frequencies and Deep reduces them further. Changes glide in without restarting
+playback. Galene remembers your choice; use Original for the noise colours as described above.
+
 ### Privacy
 
 Nothing leaves your phone. Galene has no internet access, so there is no app lock, no account
@@ -167,7 +173,7 @@ and who recorded the nature sounds. The version number is below it.
 
 ## What Galene keeps
 
-Only your last mix, volume and timer, your presets, and the Appearance settings, on your phone. No
+Only your last mix, volume, tone and timer, your presets, and the Appearance settings, on your phone. No
 history, no sound recorded, nothing sent anywhere. Uninstalling removes it all; see
 [delete your data]({{ '/delete-data/' | relative_url }}).
 

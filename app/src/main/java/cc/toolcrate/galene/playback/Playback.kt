@@ -15,6 +15,7 @@ import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
 import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.sound.Ticker
+import cc.toolcrate.galene.sound.Tone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,6 +45,7 @@ data class PlayerState(
     val layers: Mix? = null,
     /** The saved mixes, in the order they were saved. */
     val presets: List<Preset> = emptyList(),
+    val tone: Tone = Tone.Original,
 ) {
     /**
      * Everything playing. [sound] is its lead; a state given only a sound (or copied with a new
@@ -80,6 +82,7 @@ class Playback(
         fun start(mix: Mix, fadeMs: Int = Mixer.FADE_MS): Boolean
         fun setMix(mix: Mix)
         fun setVolume(level: Float)
+        fun setTone(tone: Tone) {}
         fun fadeOutAndStop(fadeMs: Int = Mixer.FADE_MS, done: () -> Unit = {})
         /** Get [mix] ready ahead of Play (recordings are decoded), so it starts at once. */
         fun prepare(mix: Mix) {}
@@ -100,15 +103,17 @@ class Playback(
 
     init {
         engine.setVolume(shaped(_state.value.volume))
+        engine.setTone(_state.value.tone)
         if (prefs != null) loading = scope.launch {
             val s = prefs.load()
             // Something already happened while loading: keep what the person chose.
             if (!loaded) {
                 loaded = true
                 timer.set(s.timerMinutes, ticker.now())
-                _state.update { it.copy(sound = s.mix.lead, layers = s.mix, volume = s.volume, timerMinutes = s.timerMinutes) }
+                _state.update { it.copy(sound = s.mix.lead, layers = s.mix, volume = s.volume, timerMinutes = s.timerMinutes, tone = s.tone) }
                 engine.prepare(s.mix)
                 engine.setVolume(shaped(s.volume))
+                engine.setTone(s.tone)
             }
             val saved = prefs.loadPresets()
             _state.update { if (it.presets.isEmpty()) it.copy(presets = saved) else it }
@@ -246,6 +251,13 @@ class Playback(
     /** Saved when the slider is let go, not on every step. */
     fun volumeSettled() = save()
 
+    fun setTone(tone: Tone) {
+        loaded = true
+        _state.update { it.copy(tone = tone) }
+        engine.setTone(tone)
+        save()
+    }
+
     fun setTimer(minutes: Int) {
         loaded = true
         val st = _state.value
@@ -306,7 +318,7 @@ class Playback(
     private fun save() {
         val p = prefs ?: return
         val st = _state.value
-        scope.launch { p.save(Settings(st.mix.lead, st.volume, st.timerMinutes, st.mix)) }
+        scope.launch { p.save(Settings(st.mix.lead, st.volume, st.timerMinutes, st.mix, st.tone)) }
     }
 
     // Audio focus: another app's sound (a call, a video) pauses Galene; a short interruption
@@ -380,6 +392,7 @@ private class EngineSound(private val e: NoiseEngine) : Playback.Output {
     override fun start(mix: Mix, fadeMs: Int): Boolean = e.start(mix, fadeMs)
     override fun setMix(mix: Mix) = e.setMix(mix)
     override fun setVolume(level: Float) = e.setVolume(level)
+    override fun setTone(tone: Tone) = e.setTone(tone)
     override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) = e.fadeOutAndStop(fadeMs, done)
     override fun prepare(mix: Mix) = e.prepare(mix)
 }

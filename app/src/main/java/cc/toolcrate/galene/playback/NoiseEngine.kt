@@ -10,6 +10,7 @@ import cc.toolcrate.galene.sound.ClipLibrary
 import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Sound
+import cc.toolcrate.galene.sound.Tone
 
 /**
  * Streams sound to the speaker, made a little at a time (recordings come decoded from
@@ -27,6 +28,7 @@ class NoiseEngine(
     @Volatile private var running = false
     private var onSilent: (() -> Unit)? = null
     @Volatile private var volume = 1f
+    private var tone = Tone.Original
 
     /**
      * Start (or keep going) with [mix], fading in over [fadeMs]. False if Android wouldn't
@@ -46,6 +48,7 @@ class NoiseEngine(
             val t = openTrack() ?: return false
             val fresh = Mixer(sampleRate, mix, clips = clips).also {
                 it.setVolume(volume, 0)
+                it.setTone(tone, 0)
                 it.fadeTo(1f, fadeMs)
             }
             mixer = fresh
@@ -88,6 +91,13 @@ class NoiseEngine(
         synchronized(lock) {
             volume = level.coerceIn(0f, 1f)
             mixer?.setVolume(volume)
+        }
+    }
+
+    fun setTone(value: Tone) {
+        synchronized(lock) {
+            tone = value
+            mixer?.setTone(value)
         }
     }
 
