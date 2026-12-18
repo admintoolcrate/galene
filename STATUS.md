@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Public-source alternatives
+
+- #47 merged; Android build passed, original-mastering fixture failed because its 55 s duration was exactly the cut plus overlap and lacked the required 0.1 s margin. Corrected fixture to 56 s; CI pending.
+- Reviewed five BigSoundBank stereo 48 kHz CC0 WAV candidates as a no-account alternative: sea 1446, rain 1019, waterfall 871, wind 904, train 636. Added separate manifest, provider-specific local and public-download intake, source-page license/title checks and exact published WAV link discovery. Public workflow attempts one download per sound, never guesses URLs or circumvents download controls, and uploads candidate reports even on failures. No audio files acquired yet, no production changes; listening and new CI pending.
+
 ### 18 Dec — Original recording intake and release QA gate
 
 - #46 merged with green ordinary Android build, loudness audit and actual mixer QA: 40 renders, ordinary solo spread 3.0 dB; refined preview spread 3.2 dB, no failures. Both listening packs and refined APK were built.

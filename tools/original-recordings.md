@@ -31,3 +31,23 @@ Local provenance is operator-confirmed; matching metadata does not prove authent
 3. Re-run the actual mixer QA and review all affected presets on device. The release workflow enforces digital QA before signing/uploading, not listening approval.
 
 Originals are not required for the existing offline synthesized library. No production recording is promoted by this workflow.
+
+## Alternative: BigSoundBank (no account)
+
+Joseph SARDIN's BigSoundBank explicitly identifies these five stereo recordings as CC0, offers WAV downloads without an account, and permits modification and redistribution in apps. The source pages were reviewed on 18 December 2026. All are 48 kHz; sea is 24-bit and the other four are 16-bit. Durations are rounded as shown on the source pages. Cuts are provisional until listening approval.
+
+| Sound | Source | Full duration | Planned loop |
+| --- | --- | ---: | ---: |
+| sea | [Small waves and beach #1](https://bigsoundbank.com/small-waves-and-beach-1-s1446.html) | 4:10 | 100 s |
+| rain | [Summer Rain on Terrace](https://bigsoundbank.com/summer-rain-on-terrace-s1019.html) | 2:37 | 100 s |
+| waterfall | [Small dam](https://bigsoundbank.com/small-dam-s0871.html) | 1:10 | 55 s |
+| wind | [Wind in the Trees](https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html) | 3:39 | 100 s |
+| train | [Eurostar car in a tunnel](https://bigsoundbank.com/eurostar-car-in-a-tunnel-s0636.html) | 3:36 | 100 s |
+
+The [official download guide](https://bigsoundbank.com/articles/download-use-sounds-and-music-f12.html) explains how to select WAV. The public intake workflow attempts only exact WAV URLs published on each source page, checks identity and CC0, and stops if the page requires manual interaction. It does not guess URLs or bypass challenges. If a link is unavailable, download using the normal site controls and save as `1446.wav`, `1019.wav`, `871.wav`, `904.wav`, `636.wav`. No Freesound token is required.
+
+```sh
+python3 tools/master_originals.py --provider bigsoundbank --originals /path/to/originals --out /path/to/candidates --confirm-originals
+```
+
+No new source is approved until the decoded quality gates and listening review are complete. Credit Joseph SARDIN and the specific source page if promoted. Keep output directories separate for each provider.

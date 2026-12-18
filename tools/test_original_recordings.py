@@ -6,7 +6,7 @@ import hashlib
 import unittest
 from unittest.mock import patch, Mock
 
-from master_originals import MANIFEST, inspect_original, verify_metadata, prepare
+from master_originals import MANIFEST, PUBLIC_MANIFEST, inspect_original, verify_metadata, prepare, public_wav_links, source_url
 
 class OriginalTest(unittest.TestCase):
     def setUp(self):
@@ -53,11 +53,11 @@ class OriginalTest(unittest.TestCase):
             source=root/"fixture.wav"
             output=root/"master.ogg"
             subprocess.run(["ffmpeg","-v","error","-y","-f","lavfi","-i",
-                "anoisesrc=color=pink:amplitude=0.25:seed=27:r=48000:d=55",
-                "-f","lavfi","-i","anoisesrc=color=pink:amplitude=0.18:seed=72:r=48000:d=55",
+                "anoisesrc=color=pink:amplitude=0.25:seed=27:r=48000:d=56",
+                "-f","lavfi","-i","anoisesrc=color=pink:amplitude=0.18:seed=72:r=48000:d=56",
                 "-filter_complex","[0:a][1:a]amerge=inputs=2[a]","-map","[a]",
                 "-c:a","pcm_s16le",str(source)],check=True,capture_output=True,timeout=60)
-            c={**self.c,"format":"wav","duration":55,"start":1,"loop":48,
+            c={**self.c,"format":"wav","duration":56,"start":1,"loop":48,
                 "hp":45,"lp":10000,"target":-17.5,"trim":0,"surge":False}
             row=prepare(c,source,output)
             self.assertAlmostEqual(row["seconds"],48,delta=.2)
@@ -66,3 +66,17 @@ class OriginalTest(unittest.TestCase):
             self.assertLessEqual(abs(row["lufs"]+17.5),.5)
             self.assertEqual(row["sha256"],hashlib.sha256(output.read_bytes()).hexdigest())
             self.assertEqual(row["listening_status"],"not approved")
+
+    def test_public_manifest_and_explicit_wav_link(self):
+        rows=json.loads(PUBLIC_MANIFEST.read_text())["candidates"]
+        self.assertEqual(len(rows),5)
+        for c in rows:
+            self.assertLess(c["start"]+c["loop"]+6,c["duration"])
+            self.assertEqual(c["sample_rate"],48000)
+            self.assertTrue(source_url(c).startswith("https://bigsoundbank.com/"))
+            path=f"/UPLOAD/bwf-en/{c['id']:04d}.wav"
+            body=f'<h1>{c["title"]}</h1><p>CC0 (public domain)</p><option value="{path}">WAV</option>'
+            self.assertEqual(public_wav_links(c,body),["https://bigsoundbank.com"+path])
+            for bad in (body.replace("CC0 (public domain)","CC BY"),body.replace(".wav",".mp3"),
+                        body.replace(path,"/UPLOAD/bwf-en/9999.wav")):
+                with self.assertRaises(ValueError): public_wav_links(c,bad)
