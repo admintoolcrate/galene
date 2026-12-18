@@ -48,7 +48,7 @@ cd docs && jekyll build                            # preview the website
 
 ### 18 Dec — Interaction and visual hierarchy
 
-- Reorganised home around a single fixed transport, immediate volume and timer, active mix, compact presets and filterable sound library. Advanced layer controls disclose on demand; visible state and sea line reflect solo/mute. Kept family palette, Geist, horizon and reduced-motion behavior. Added navigation/filter tests and compact/large-font screenshots; new visual CI runs actual screens. Updated guide and website walkthrough. No audio asset or DSP changes. Build and visual review pending.
+- Reorganised home around a single fixed transport, immediate volume and timer, active mix, compact presets and filterable sound library. Advanced layer controls disclose on demand; visible state and sea line reflect solo/mute. Kept family palette, Geist, horizon and reduced-motion behavior. Added navigation/filter tests and compact/large-font screenshots; new visual CI runs actual screens. Updated guide and website walkthrough. No audio asset or DSP changes. First build and visual rendering passed; 2x-font inspection exposed a split app name. Responsive header now measures text and moves timer status to a second line when required. Disclosure values stack at large text. Store screenshot framing and captions updated; revised visual checks pending.
 - #49 merged after Build and full-length field preview QA passed (40 cases, 4.6 dB solo spread, all five APK hashes verified).
 
 ### 18 Dec — Full-length public recording masters

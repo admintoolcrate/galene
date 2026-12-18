@@ -281,8 +281,15 @@ private fun DisclosureRow(title: String, summary: String, expanded: Boolean, onT
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        Text(summary, style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (LocalDensity.current.fontScale > 1.3f) {
+                Text(summary, style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (LocalDensity.current.fontScale <= 1.3f) {
+            Text(summary, style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(if (expanded) "−" else "+", style = MaterialTheme.typography.titleLarge)
     }
 }

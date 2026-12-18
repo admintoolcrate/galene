@@ -130,7 +130,7 @@ Settings are in the same order in every ToolCrate app. Galene has only these:
 - **Accent: Mono · Slate · Sage · Dusk · Tide.** A quiet colour for the buttons and for what
   you've chosen, each shown with a small swatch. Mono, plain black and white, to begin with. The widget
   follows it.
-- **Cover on opening.** On or off; on to begin with.
+- **Cover on opening.** Off to begin with; turn it on if you prefer the cover.
 - **Widget transparency**, from 0 % (the widget's own background) to 100 % (only its words and
   button, straight on your wallpaper), in steps of 10 %. The small picture above the slider
   shows how it will look.

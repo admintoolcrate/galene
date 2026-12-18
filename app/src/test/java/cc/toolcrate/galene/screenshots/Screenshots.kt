@@ -166,9 +166,9 @@ class StoreScreenshots {
     @Test fun s2() = shoot(rule, dir, "2-colours", {
         val baby = Preset.ReadyMade.first().mix
         HomeScreen(playing.copy(sound = baby.lead, layers = baby, timerMinutes = 0, timerLeftMs = 0), HomeActions())
-    })
+    }, before = { rule.onNodeWithText("Mixes").performScrollTo() })
     @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(mixing, HomeActions()) }, before = {
-        rule.onNodeWithText("Bubbles").performScrollTo()
+        rule.onNodeWithText("Sound library").performScrollTo()
     })
     @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }, before = {
         rule.onNodeWithText("Sleep timer").performScrollTo().performClick()
@@ -178,7 +178,7 @@ class StoreScreenshots {
     @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
     @Test fun s7() = shoot(rule, dir, "7-settings", {
         SettingsScreen(Appearance(widgetTransparency = 30), playing.copy(sound = Sound.Sea), SettingsActions())
-    })
+    }, before = { rule.onNodeWithText("Sleep fade").performScrollTo() })
 }
 
 // A compact phone and large font are explicit review targets, not just tall review canvases.

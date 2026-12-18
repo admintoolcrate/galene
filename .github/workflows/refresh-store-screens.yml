@@ -1,0 +1,48 @@
+name: Refresh store screenshots
+on:
+  push:
+    branches: ["design/playback-first-home"]
+    paths:
+      - ".github/workflows/refresh-store-screens.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/design/playback-first-home'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Render store screens
+        run: ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.screenshots.StoreScreenshots'
+      - name: Verify and commit seven PNGs to feature branch only
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct, shutil
+          expected = ["1-playing", "2-colours", "3-nature", "4-timer", "5-night", "6-about", "7-settings"]
+          source = Path("app/build/store-screenshots")
+          dest = Path("docs/play-store/screenshots")
+          for stem in expected:
+              p = source / (stem + ".png")
+              b = p.read_bytes()
+              assert b[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", b[16:24]) == (1080, 1920), p
+              shutil.copyfile(p, dest / p.name)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/play-store/screenshots/*.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh Galene store and website screenshots from actual screens"
+          git push origin HEAD:refs/heads/design/playback-first-home
+      - uses: actions/upload-artifact@v5
+        with:
+          name: galene-store-screens
+          path: docs/play-store/screenshots/
