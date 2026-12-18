@@ -108,7 +108,7 @@ def replace_once(path, old, new):
         raise ValueError(f"{path}: expected one occurrence of {old!r}")
     path.write_text(text.replace(old, new), encoding="utf-8")
 
-def stage(root, entries, out):
+def stage(root, entries, out, suffix='audition', name='Galene Audio Preview'):
     # Separate package and launcher name: can install beside the ordinary Galene.
     java = root / "app/src/main/java/cc/toolcrate/galene/sound/Sound.kt"
     res = root / "app/src/main/res/values/strings.xml"
@@ -131,14 +131,17 @@ def stage(root, entries, out):
     for entry in entries:
         sound = entry["sound"]
         old, new = replacements[sound]
-        credit = f'Recording("{sound}.ogg", "{entry["title"]}", "{entry["author"]}", "https://freesound.org/s/{entry["id"]}/")'
+        # Use the actual provider URL; do not misattribute public-source candidates.
+        url = entry.get("source_url") or f"https://freesound.org/s/{entry['id']}/"
+        values = [f"{sound}.ogg", entry["title"], entry["author"], url]
+        credit = "Recording(" + ", ".join(json.dumps(value, ensure_ascii=False).replace("$", r"\$") for value in values) + ")"
         replace_once(java, old, new.replace("{credit}", credit))
         (assets / f"{sound}.ogg").write_bytes((out / f"{sound}.ogg").read_bytes())
     # Only debug can build this modified checkout. No release task should be invoked.
-    replace_once(gradle, 'applicationId = "cc.toolcrate.galene"', 'applicationId = "cc.toolcrate.galene.audition"')
-    replace_once(gradle, 'versionName = "0.4.0"', 'versionName = "0.4.0-audition"')
-    replace_once(res, '<string name="app_name">Galene</string>', '<string name="app_name">Galene Audio Preview</string>')
-    replace_once(res, '<string name="widget_name">Galene</string>', '<string name="widget_name">Galene Audio Preview</string>')
+    replace_once(gradle, 'applicationId = "cc.toolcrate.galene"', f'applicationId = "cc.toolcrate.galene.{suffix}"')
+    replace_once(gradle, 'versionName = "0.4.0"', f'versionName = "0.4.0-{suffix}"')
+    replace_once(res, '<string name="app_name">Galene</string>', f'<string name="app_name">{name}</string>')
+    replace_once(res, '<string name="widget_name">Galene</string>', f'<string name="widget_name">{name}</string>')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -15,3 +15,6 @@ family Todoist coordination with the lead.
 ## First assignment
 
 Review galene#16 for overlap, then implement the approved horizon website opening and Tide accent. Verify explicit audio start and stop, keyboard controls, responsive layout and reduced motion.
+
+## Merge authorization (18 Dec 2026)
+The owner authorizes merging Galene pull requests once the relevant build, test and audio gates pass. Resolve ordinary failures independently; keep a feature branch and PR, do not force-push the published branch, and do not trigger a Play release without separate approval. This is specific to Galene and does not change shared family files or rules for other repositories.

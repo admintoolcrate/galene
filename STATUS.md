@@ -47,6 +47,12 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Full-length public recording masters
+
+- #48 merged; ordinary Android build, original intake tests and credential-free public retrieval all passed. All five full WAV originals were downloaded and mastered, with 100 s loops for sea, rain, wind and train and 55 s waterfall. Independently verified all five hashes and decoded stereo balance (worst absolute imbalance 0.13 dB), finite samples, and sample peaks below -2 dBFS. CI true peaks -2.6 to -6.7 dBTP. Source provenance and metrics are in artifact 17197257400 from run 50230520943.
+- New full-length field preview workflow pins original and master hashes, preserves accurate BigSoundBank credits, runs actual mixer QA and verifies APK contents. Separate package cc.toolcrate.galene.fieldpreview; no production asset change and no listening approval yet. Build pending.
+- Owner explicitly authorized merging Galene PRs after checks pass; keep independent branches, do not bypass CI, and do not initiate releases without separate approval.
+
 ### 18 Dec — Public-source alternatives
 
 - #47 merged; Android build passed, original-mastering fixture failed because its 55 s duration was exactly the cut plus overlap and lacked the required 0.1 s margin. Corrected fixture to 56 s; CI pending.
