@@ -113,7 +113,7 @@ foreground service from the background). The rest of the widget opens `MainActiv
   screenshots see it still); Play/Pause with a small square Stop; In the mix (a row per `Layer`:
   `SoundTile`, name, level slider saved when let go, a cross); Save as preset (a dialog for the
   name); Mixes (a scrolling row of cards, your presets then `Preset.ReadyMade`; a tap plays it
-  via `Playback.playPreset`, Edit or holding a personal preset opens rename, replace with current mix and confirmed deletion; edits preserve its position); every sound by `Group`, tap to toggle into the mix, hold
+  via `Playback.playPreset`, Manage presets or holding a personal preset opens rename, replace with current mix and confirmed deletion; edits preserve its position); every sound by `Group`, tap to toggle into the mix, hold
   (or TalkBack's long-press action) to play it alone; volume, timer. Dragging the line 40 dp
   steps the mix's colour (`Mix.withColour`) brighter or deeper; the same two are TalkBack custom
   actions. Nothing here starts playback. There is no colour scale or tick bar any more: the
