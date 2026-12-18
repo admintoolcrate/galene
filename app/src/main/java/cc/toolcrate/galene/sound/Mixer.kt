@@ -10,7 +10,8 @@ import kotlin.random.Random
  * timer's end. Pure Kotlin, so tests can listen to exactly what the speaker would get.
  *
  * Each sound's gain moves by power (its square), in a straight line: a sound going out and one
- * coming in add up to a steady loudness, as unrelated sounds do, so nothing dips or jumps.
+ * coming in add up by power, as unrelated sounds do. Fixed source trims reduce perceived
+ * loudness differences without changing the user’s layer percentages or the raw noise colours.
  *
  * Not thread-safe by itself; [cc.toolcrate.galene.playback.NoiseEngine] guards it.
  */
@@ -26,6 +27,7 @@ class Mixer(
     /** A sound and its source, with its power (gain squared) ramping to where the mix wants it. */
     private inner class Voice(val sound: Sound, power: Float) {
         val source = sound.source(sampleRate, random(), clips)
+        val trim = Loudness.gain(sound)
         val power = Ramp(power)
     }
 
@@ -118,7 +120,7 @@ class Mixer(
             for (j in voices.indices) {
                 val v = voices[j]
                 v.source.step()
-                val a = sqrt(v.power.next().coerceAtLeast(0f))
+                val a = sqrt(v.power.next().coerceAtLeast(0f)) * v.trim
                 l += v.source.left * a
                 r += v.source.right * a
             }
