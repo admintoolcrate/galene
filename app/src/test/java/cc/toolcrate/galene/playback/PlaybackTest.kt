@@ -7,6 +7,7 @@ import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Mixer
 import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
+import cc.toolcrate.galene.sound.Tone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -24,6 +25,7 @@ class PlaybackTest {
         val log = mutableListOf<String>()
         var pendingDone: (() -> Unit)? = null
         var level = -1f
+        var appliedTone = Tone.Original
         var refuse = false
         override fun start(mix: Mix, fadeMs: Int): Boolean {
             if (refuse) return false
@@ -32,6 +34,7 @@ class PlaybackTest {
         }
         override fun setMix(mix: Mix) { log += "sound ${name(mix)}" }
         override fun setVolume(level: Float) { this.level = level }
+        override fun setTone(tone: Tone) { appliedTone = tone }
         override fun fadeOutAndStop(fadeMs: Int, done: () -> Unit) { log += "fade $fadeMs"; pendingDone = done }
         override fun prepare(mix: Mix) { log += "prepare ${name(mix)}" }
         /** A sound alone logs as its name, as before mixing; a mix as its saved text. */
@@ -121,6 +124,19 @@ class PlaybackTest {
         assertEquals("sound brown:100,fan:50", sound.log.last())
         p.previousSound()
         assertEquals(Preset.ReadyMade.last().name, p.state.value.title)
+    }
+
+    @Test fun toneChangesWithoutStartingOrRestartingPlayback() {
+        p.setTone(Tone.Soft)
+        assertEquals(Status.Stopped, p.state.value.status)
+        assertEquals(Tone.Soft, sound.appliedTone)
+        p.play()
+        val log = sound.log.toList()
+        p.setTone(Tone.Deep)
+        assertEquals(Tone.Deep, p.state.value.tone)
+        assertEquals(Tone.Deep, sound.appliedTone)
+        assertEquals(log, sound.log)
+        assertEquals(Status.Playing, p.state.value.status)
     }
 
     @Test fun volumeIsShapedForTheEar() {

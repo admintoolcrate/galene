@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import cc.toolcrate.galene.sound.Mix
 import cc.toolcrate.galene.sound.Preset
 import cc.toolcrate.galene.sound.Sound
+import cc.toolcrate.galene.sound.Tone
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +85,14 @@ class PrefsTest {
         assertEquals(Appearance(), p.appearance.first())
         p.save(Settings(Sound.Sea, 20, 30)) // doesn't throw
         p.setTheme(ThemeChoice.Light)
+    }
+
+    @Test fun keepsToneAcrossLoads() = runBlocking {
+        val p = prefs(File(dir, "tone.preferences_pb"))
+        assertEquals(Tone.Original, p.load().tone)
+        p.save(Settings(tone = Tone.Deep))
+        assertEquals(Tone.Deep, p.load().tone)
+        assertEquals(Tone.Original, Tone.fromKey("unknown"))
     }
 
     @Test fun keepsACustomTimer() = runBlocking {

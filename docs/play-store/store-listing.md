@@ -25,7 +25,7 @@ Water, weather, outdoors and indoors: the sea, rain, a waterfall, wind, distant 
 Up to four sounds at once, each at its own level. Eight mixes come ready to tap, from Fussy baby to Rainy night; save your own beside them.
 >
 > **Gentle changes**\
-Each sound fades into the next. Adjust the level of each one in your mix.
+Each sound fades into the next. Adjust the level of each one in your mix. Soften the high frequencies of the whole mix with Soft or Deep tone.
 >
 > **Runs with the screen off**\
 Play, pause and next from the lock screen or the notification. It pauses when headphones come out or a call comes in.

@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Playback tone options
+
+- Audio settings offer Original (unchanged), Soft and Deep. Two gentle low-pass filters are blended into the stereo mix with 150 ms ramps; there is no boost, no network, and no change to the original noise filters. The choice is global, not stored in individual presets, and persists locally.
+- Added signal-level tests for transparency, spectral attenuation, channel balance and rapid changes, plus controller and persistence tests. Updated public copy and privacy/deletion descriptions. Review listening, screenshots (Settings and timer) and TalkBack before merge. PR #35's Android Build passed; the audition job was still in progress at the last check.
+
 ### 18 Dec — Custom sleep duration and audio audition preparation
 
 - Custom sleep timer accepts 1–480 minutes (eight hours), with the original quick choices and Off retained. Duration persists across restarts. Layer sliders respond with a 100 ms ramp when the sounds are unchanged.

@@ -55,6 +55,7 @@ import cc.toolcrate.galene.data.Appearance
 import cc.toolcrate.galene.data.ThemeChoice
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
+import cc.toolcrate.galene.sound.Tone
 import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
 import cc.toolcrate.galene.data.AccentChoice
@@ -79,6 +80,7 @@ class SettingsActions(
     val setCoverOnOpening: (Boolean) -> Unit = {},
     val setWidgetTransparency: (Int) -> Unit = {},
     val openAbout: () -> Unit = {},
+    val setTone: (Tone) -> Unit = {},
 )
 
 /**
@@ -111,6 +113,9 @@ fun SettingsScreen(appearance: Appearance, state: PlayerState, actions: Settings
                 Hairline(Modifier.padding(vertical = 8.dp))
                 TransparencyRow(appearance.widgetTransparency, state, actions.setWidgetTransparency)
 
+                SectionHeading(stringResource(R.string.audio_settings))
+                ToneRow(state.tone, actions.setTone)
+
                 SectionHeading(stringResource(R.string.privacy))
                 Text(
                     stringResource(R.string.privacy_settings_line),
@@ -133,6 +138,41 @@ fun SettingsScreen(appearance: Appearance, state: PlayerState, actions: Settings
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.version), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(BuildConfig.VERSION_NAME, style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ToneRow(tone: Tone, onSelect: (Tone) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        RowText(stringResource(R.string.tone), stringResource(R.string.tone_detail))
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Tone.entries.forEach { choice ->
+                val on = choice == tone
+                val label = stringResource(when (choice) {
+                    Tone.Original -> R.string.tone_original
+                    Tone.Soft -> R.string.tone_soft
+                    Tone.Deep -> R.string.tone_deep
+                })
+                Box(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.extraSmall)
+                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(choice) })
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
