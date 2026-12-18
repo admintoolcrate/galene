@@ -200,7 +200,10 @@ private class WindSource(private val rate: Int, private val random: Random) :
     private val bodyL = Svf(rate, 400f, 0.9f); private val bodyR = Svf(rate, 400f, 0.9f)
     private val airL = Svf(rate, 1200f, 1.6f); private val airR = Svf(rate, 1200f, 1.6f)
     private val lowL = OnePole(rate, 110f); private val lowR = OnePole(rate, 110f)
-    private val gust = Drift(rate, random, 0.15f, 1f, 0.2f, 0.16f)
+    // Keep a steady wind bed underneath gusts. A wider range let different
+    // random seeds vary by over 8 LUFS in 30 seconds; retain movement without
+    // the extreme lulls and surges (see tools/audio-audition.md).
+    private val gust = Drift(rate, random, 0.40f, 0.76f, 0.2f, 0.16f)
     private val pitch = Drift(rate, random, 220f, 620f, 0.3f, 0.2f)
     private val sway = Drift(rate, random, -0.5f, 0.5f, 0.15f, 0.12f)
     private var n = 0

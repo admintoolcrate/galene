@@ -47,6 +47,12 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Fix the real wind playback outlier
+
+- #45 ordinary Build passed (run 50227324814), fixing earlier UI regressions. Its preview actual-playback QA passed all 34 renders with 3.0 dB solo spread and exact packaged asset hashes. The ordinary actual-playback QA exposed a real problem: Wind at seed 317 measured -11.4 LUFS, versus -19.9 at seed 5, while the other solos were -19.7 to -17.2. Do not waive that failure.
+- Reproduced the exact procedural wind algorithm independently with local Kotlin and FFmpeg at seven seeds. Tightened the gust range from 0.15–1.0 to 0.40–0.76 and added a -4.5 dB synth-only trim. Local 30-second source measurements predict -20.2 to -17.2 LUFS (3.0 dB spread, versus 8.5 before); the actual revised integrated mixer checks are pending. Recorded wind is already separately mastered and receives no extra trim. No boost or dynamic compressor.
+- New QA renders six additional random wind sessions and gates their spread at 4 dB, retaining the 5 dB all-solo limit. Seed each voice independently in presets. Both ordinary and preview workflows export actual unnormalized mixer samples as FLAC listening packs. Added regression checks for seed-dependent wind level and recorded-vs-synth target handling. Device checks and production lossless originals still outstanding.
+
 ### 18 Dec — Playback acceptance and release readiness
 
 - #44's isolated five-recording APK and loudness audit succeeded. Independently checked the exact APK: all five mastered asset hashes match its report. Ordinary build failed on two preset UI interaction tests; move preset management outside the nested horizontal scroller, preserve long press, and test the visible shelf separately. Do not claim ordinary build green until verified.

@@ -137,3 +137,31 @@ The #40 audit (run 50223064084) passed: 9.2 dB raw spread, 2.4 dB predicted afte
 ## Actual playback acceptance
 
 The refined preview build from run 50226343081 succeeded. Independent ZIP extraction verified all five candidate SHA-256 hashes against the APK's bundled assets. The new playback QA pipeline feeds FFmpeg-decoded PCM to the actual Kotlin renderer, using runtime seam repair, source processing, mixer trims, tone, balance and peak control. Reports cover 34 renders (19 solo sounds, eight presets, seven controls), check sample/true peaks, a 5 dB solo spread limit and control invariants, and run in the ordinary and preview workflows. The source-only loudness audit is retained for diagnosis. This is a digital signal test, not headphone listening or an Android MediaCodec measurement. The new results are pending CI.
+
+## Multi-session wind correction (after #45)
+
+The first actual mixer audit found a failure, not a mere measurement disagreement: ordinary wind
+seed 317 was -11.4 LUFS while the original seed 5 source was -19.9 LUFS. The isolated field
+preview passed all 34 renders (3.0 dB solo spread). A local independent Kotlin reproduction of
+WindSource and its DSP dependencies, rendered for 30 s at seven deterministic seeds after 1 s
+settling, and measured with FFmpeg EBU R 128, produced the following results. Revised values
+include the proposed fixed -4.5 dB synthesizer trim by subtraction; these are not the new CI results.
+
+| Seed | Original raw LUFS | Revised raw LUFS | Revised estimated playback LUFS |
+| --- | ---: | ---: | ---: |
+| 5 | -19.9 | -15.7 | -20.2 |
+| 9 | -13.7 | -13.7 | -18.2 |
+| 17 | -12.2 | -13.0 | -17.5 |
+| 42 | -13.3 | -13.4 | -17.9 |
+| 317 | -11.4 | -12.7 | -17.2 |
+| 913 | -16.6 | -14.8 | -19.3 |
+| 1729 | -13.3 | -13.5 | -18.0 |
+
+Restrict gust amplitude from 0.15–1.0 to 0.40–0.76 and leave filter architecture and raw gain
+unchanged. The observed raw loudness range (LRA) went from 8.1–12.5 LU to 2.5–4.8 LU across
+those 30-second samples. Apply a fixed trim only when wind is synthesized, never to the
+already mastered wind recording. The actual mixer audit now renders 40 cases, with six extra
+wind sessions and an independent 4 dB session-spread gate. The 5 dB library gate includes all
+variants. Preset voices use independent deterministic seeds. Both workflows export first 15 s
+of each non-silent actual mixer render as lossless FLAC (16-bit, no further normalization).
+New integrated measurements and physical listening remain necessary before release.

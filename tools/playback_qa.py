@@ -54,17 +54,22 @@ def measure(path):
 def check():
     rows = {p.stem:measure(p) for p in sorted((BUILD/"render").glob("*.f32"))}
     failures=[]
+    wind_keys={f"wind-seed-{seed}" for seed in (5,9,17,42,913,1729)}
     solos={k:v for k,v in rows.items() if k.startswith("solo-")}
     presets={k:v for k,v in rows.items() if k.startswith("preset-")}
     expected={"tone-original","tone-soft","tone-deep","muted","balance-left","balance-right","half-volume"}
-    if len(solos)!=19 or len(presets)!=8 or not expected <= rows.keys():
-        failures.append("expected 19 solos, eight presets and seven control renders")
+    if len(solos)!=19 or len(presets)!=8 or not (expected | wind_keys) <= rows.keys():
+        failures.append("expected 19 solos, eight presets, seven controls and six wind variants")
     for name,r in rows.items():
         if r["sample_peak"]>=1: failures.append(f"{name}: clipped sample")
         # A reconstructed true peak over full scale is a separate failure from sample clipping.
         if r["dbtp"] is not None and r["dbtp"]>0: failures.append(f"{name}: true peak above 0 dBTP")
         if name!="muted" and r["lufs"] is None: failures.append(f"{name}: unintended silence")
-    levels=[r["lufs"] for r in solos.values() if r["lufs"] is not None]
+    variants={k:rows[k] for k in sorted(wind_keys) if k in rows}
+    levels=[r["lufs"] for r in list(solos.values()) + list(variants.values()) if r["lufs"] is not None]
+    wind_levels=[r["lufs"] for r in [solos.get("solo-wind", {})] + list(variants.values()) if r.get("lufs") is not None]
+    wind_span=round(max(wind_levels)-min(wind_levels),1) if wind_levels else None
+    if wind_span is None or wind_span>4: failures.append(f"wind session loudness span {wind_span}: exceeds 4 dB")
     span=round(max(levels)-min(levels),1) if levels else None
     if span is None or span>5: failures.append(f"solo loudness span {span}: exceeds 5 dB")
     if expected <= rows.keys():
@@ -76,12 +81,31 @@ def check():
         half=rows["half-volume"]["lufs"]
         if half is None or t[0] is None or abs((t[0]-half)-6.02)>.3:
             failures.append("half-volume gain differs from -6 dB")
-    report={"solo_span_db":span,"render_count":len(rows),"failures":failures,"sounds":rows}
+    report={"solo_span_db":span,"wind_session_span_db":wind_span,"render_count":len(rows),"failures":failures,"sounds":rows}
     (BUILD/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     for name,r in rows.items(): print(name,r["lufs"],r["dbtp"])
     print(f"Actual mixer: {len(rows)} renders, solo span {span} dB, {len(failures)} failures")
+    print(f"Wind across sessions: {wind_span} dB")
     for error in failures: print(error)
     return int(bool(failures))
+
+def listening_pack():
+    """Export the exact calibrated playback, not independently normalized source files."""
+    output = BUILD / "listening"
+    output.mkdir(parents=True, exist_ok=True)
+    for old in output.glob("*.flac"): old.unlink()
+    for path in sorted((BUILD/"render").glob("*.f32")):
+        if path.stem == "muted": continue
+        ff("-f","f32le","-ar",48000,"-ac",2,"-i",path,"-t",15,
+           "-c:a","flac","-sample_fmt","s16",output/(path.stem+".flac"))
+    (output/"README.txt").write_text(
+        "Actual Kotlin mixer output at its calibrated digital playback level.\n"
+        "First 15 seconds of each render (shorter for control checks).\n"
+        "No additional loudness normalization. Start at a low device volume.\n"
+        "Digital samples only; no physical speaker/headphone listening is implied.\n")
+    report=BUILD/"report.json"
+    if report.is_file(): (output/"report.json").write_bytes(report.read_bytes())
+    return 0
 
 def verify_apk(apk, report):
     candidates=json.loads(report.read_text())["candidates"]
@@ -96,11 +120,12 @@ def verify_apk(apk, report):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("action",choices=("prepare","check","verify-apk"))
+    p.add_argument("action",choices=("prepare","check","listening-pack","verify-apk"))
     p.add_argument("--apk",type=Path)
     p.add_argument("--masters",type=Path)
     a=p.parse_args()
     if a.action=="prepare": prepare(); return 0
     if a.action=="check": return check()
+    if a.action=="listening-pack": return listening_pack()
     return verify_apk(a.apk,a.masters)
 if __name__=="__main__": raise SystemExit(main())

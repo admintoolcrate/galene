@@ -65,6 +65,20 @@ class NatureSourcesTest {
         assertTrue("rain should be steady (was $rain dB)", rain < 4)
     }
 
+    @Test fun proceduralWindDoesNotJumpInLevelBetweenSessions() {
+        // Several distinct random sessions, including the formerly loud seed.
+        // This is a raw stereo RMS test; EBU R 128 multi-seed playback QA is separate.
+        if (Sound.Wind.recording != null) return
+        val levels = listOf(5, 9, 17, 42, 317, 913, 1729).map { seed ->
+            val (l, r) = renderStereo(Sound.Wind, 30, seed)
+            db(sqrt((rms(l) * rms(l) + rms(r) * rms(r)) / 2))
+        }
+        val span = levels.max() - levels.min()
+        assertTrue("wind session RMS spread $span dB", span < 3.5)
+        val swell = swell(render(Sound.Wind, 60, 317))
+        assertTrue("wind should still gust ($swell dB)", swell > 2)
+    }
+
     @Test fun leavesSwellAndTheCarriageStaysSteady() {
         val leaves = swell(render(Sound.Leaves, 45))
         val train = swell(render(Sound.Train, 45))

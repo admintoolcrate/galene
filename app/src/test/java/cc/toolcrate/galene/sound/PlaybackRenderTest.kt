@@ -26,8 +26,10 @@ class PlaybackRenderTest {
             Clip().apply { frames = pcm.copyOf(joinDecodedLoop(pcm, pcm.size)) }
         }
         val library = ClipLibrary { checkNotNull(clips[it]) }
-        fun render(name: String, mix: Mix, seconds: Int = 30, tone: Tone = Tone.Original, volume: Float = 1f) {
-            val m = Mixer(rate, mix, random = { Random(317) }, clips = library)
+        fun render(name: String, mix: Mix, seconds: Int = 30, tone: Tone = Tone.Original, volume: Float = 1f, seed: Int = 317) {
+            var voice = 0
+            // Avoid artificial correlations between different voices in a preset.
+            val m = Mixer(rate, mix, random = { Random(seed + 1009 * voice++) }, clips = library)
             m.setTone(tone, 0)
             m.setVolume(volume, 0)
             m.fadeTo(1f, 0)
@@ -49,6 +51,9 @@ class PlaybackRenderTest {
         Sound.entries.forEach { s ->
             val length = clips[s]?.frames?.size?.div(2 * rate) ?: 30
             render("solo-${s.key}", Mix.solo(s), maxOf(30, length + 1))
+        }
+        for (seed in listOf(5, 9, 17, 42, 913, 1729)) {
+            render("wind-seed-$seed", Mix.solo(Sound.Wind), seed = seed)
         }
         Preset.ReadyMade.forEachIndexed { index, preset -> render("preset-$index", preset.mix) }
         Tone.entries.forEach { render("tone-${it.key}", Mix.solo(Sound.White), 15, it) }

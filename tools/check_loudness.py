@@ -42,6 +42,8 @@ def main():
     sources = {p.stem: p for p in args.baseline.glob("*.wav")}
     sources.update({p.stem: p for p in (ROOT / "app/src/main/assets/sounds").glob("*.ogg")})
     table = trims()
+    if sources.get("wind") is not None and sources["wind"].suffix == ".ogg":
+        table["wind"] = 0.0  # separately mastered field recording
     if set(sources) != set(table):
         raise ValueError(f"source mismatch: {set(sources) ^ set(table)}")
     rows = {}
