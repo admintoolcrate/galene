@@ -7,8 +7,8 @@ import kotlin.math.pow
  * Derived from EBU R 128 measurements of 30-second synths and the full bundled recordings
  * (tools/audio-audition.md). Target -17.5 LUFS for the louder sounds, attenuation only.
  * Do not boost quiet sounds or dynamically compress away their natural dynamics.
- * Sea, rain, wind and waterfall were retuned after that measurement; leave them untouched
- * until their new output has been measured. Recheck whenever a source or asset changes.
+ * Updated after the #39 audit of the retuned water/wind sources. Recheck whenever
+ * a source or asset changes.
  */
 internal object Loudness {
     fun trimDb(sound: Sound): Float = when (sound) {
@@ -23,7 +23,10 @@ internal object Loudness {
         Sound.Leaves -> -3.6f
         Sound.Train -> -1.4f
         Sound.Bubbles -> -0.4f
-        Sound.Fan, Sound.Thunder, Sound.Sea, Sound.Rain, Sound.Wind, Sound.Waterfall -> 0f
+        Sound.Rain -> -1.1f
+        Sound.Sea -> -0.6f
+        Sound.Waterfall -> -0.5f
+        Sound.Fan, Sound.Thunder, Sound.Wind -> 0f
     }
 
     fun gain(sound: Sound): Float = 10f.pow(trimDb(sound) / 20f)

@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Final calibration and expanded recording audition
+
+- #39 merged; Android build and loudness audit passed. Raw span 9.2 dB; calibrated prediction 3.5 dB. Fresh measurements now support a further 1.1 dB rain, 0.6 dB sea and 0.5 dB waterfall attenuation. Expected span 2.4 dB; verify the new audit. Wind remains unboosted.
+- Preview tooling now attempts sea, rain, waterfall, wind and night train, with alternative candidates for rain and train, download retries, job-local reuse and duration-aware loops. Masters account for current mixer trims. Added five offline Python regression tests. Still conditional on retrieval/mastering; no new assets are committed to the normal app. Listen on device before production selection; no release.
+
 ### 18 Dec — Perceived loudness consistency
 
 - Actual measurements from the recorded-water artifact covered all 19 sounds: -20.6 to -10.7 LUFS before #38. Added fixed attenuation-only source trims towards -17.5 LUFS (no boost). Retuned water/wind remain untrimmed pending current measurements. Raw synthesis, saved mix levels, and tone controls are unchanged. Added mixer regression tests and a reproducible Loudness audit workflow. Verify new CI results and physical listening before merge.
