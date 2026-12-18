@@ -1,0 +1,57 @@
+name: Full-length field recording preview
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/stage_public_preview.py"
+      - ".github/workflows/field-preview.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - name: Retrieve verified original-source masters
+        uses: actions/download-artifact@v5
+        with:
+          name: galene-public-recording-candidates
+          run-id: 50230520943
+          github-token: ${{ github.token }}
+          path: build/public-candidates
+      - name: Verify and stage separate field preview
+        run: python3 tools/stage_public_preview.py --masters build/public-candidates --stage
+      - name: Decode bundled assets and check actual playback
+        run: |
+          python3 tools/playback_qa.py prepare
+          ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.sound.PlaybackRenderTest' --tests 'cc.toolcrate.galene.sound.RecordingsTest'
+          python3 tools/playback_qa.py check
+      - name: Export listening pack
+        if: success() || failure()
+        run: python3 tools/playback_qa.py listening-pack
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: galene-field-listening
+          path: app/build/audio-qa/listening/
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: galene-field-playback-qa
+          path: app/build/audio-qa/report.json
+      - run: ./gradlew assembleDebug
+      - name: Verify packaged audio
+        run: python3 tools/playback_qa.py verify-apk --apk app/build/outputs/apk/debug/app-debug.apk --masters build/public-candidates/original-candidate-report.json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: galene-field-preview
+          path: app/build/outputs/apk/debug/app-debug.apk

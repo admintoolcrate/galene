@@ -51,3 +51,7 @@ python3 tools/master_originals.py --provider bigsoundbank --originals /path/to/o
 ```
 
 No new source is approved until the decoded quality gates and listening review are complete. Credit Joseph SARDIN and the specific source page if promoted. Keep output directories separate for each provider.
+
+## Public retrieval result
+
+Run 50230520943 succeeded without credentials: all five originals were decoded and mastered; no errors. Artifact `galene-public-recording-candidates` (17197257400) contains the actual long loops and report. Sea, rain, wind and train are 100 seconds; waterfall is 55 seconds. True peak range -6.7 to -2.6 dBTP; independent decoded balance check found maximum absolute imbalance 0.13 dB. The `Full-length field recording preview` workflow uses these exact masters (not a further lossy transcode), validates provenance/hash and builds a separately installable APK with actual playback QA. The artifact is subject to GitHub retention; if expired, retrieve the originals again and review any changed hashes before updating pins. Subjective listening remains outstanding.

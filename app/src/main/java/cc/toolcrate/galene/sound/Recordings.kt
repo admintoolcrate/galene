@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 /**
  * A recording bundled in the app (never downloaded): its file under `assets/sounds/` and who
- * made it. Every one is CC0 (public domain) from Freesound; Galene credits them all the same.
+ * made it. Every one is CC0 (public domain); Galene credits the original source.
  * `tools/prepare_recordings.py` cuts, cleans, levels and loops them.
  */
 class Recording(val file: String, val title: String, val author: String, val url: String)
