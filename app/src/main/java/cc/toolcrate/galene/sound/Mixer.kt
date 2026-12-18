@@ -29,6 +29,7 @@ class Mixer(
         val source = sound.source(sampleRate, random(), clips)
         val trim = Loudness.gain(sound)
         val power = Ramp(power)
+        val balance = Ramp(0f)
     }
 
     private val voices = mutableListOf<Voice>()
@@ -38,7 +39,11 @@ class Mixer(
         private set
 
     init {
-        mix.gains().forEach { (s, g) -> voices += Voice(s, g * g) }
+        mix.gains().forEach { (s, g) ->
+            voices += Voice(s, g * g).apply {
+                balance.moveTo(mix.layers.first { it.sound == s }.balance / 100f, 0)
+            }
+        }
     }
 
     /** Overall gain, 0..1. Starts silent; call [fadeTo] to bring it in. */
@@ -102,7 +107,12 @@ class Mixer(
         voices.any { (gains[it.sound] ?: 0f) > 0f && (it.source as? LoopSource)?.isLoading == true }
 
     private fun applyGains(gains: Map<Sound, Float>, frames: Int) {
-        for (v in voices) v.power.moveTo(gains[v.sound]?.let { it * it } ?: 0f, frames)
+        for (v in voices) {
+            v.power.moveTo(gains[v.sound]?.let { it * it } ?: 0f, frames)
+            mix.layers.firstOrNull { it.sound == v.sound }?.let {
+                v.balance.moveTo(it.balance / 100f, frames)
+            }
+        }
     }
 
     /** Fill [out] with [frames] stereo frames, interleaved left, right. */
@@ -119,10 +129,14 @@ class Mixer(
             var r = 0f
             for (j in voices.indices) {
                 val v = voices[j]
-                v.source.step()
                 val a = sqrt(v.power.next().coerceAtLeast(0f)) * v.trim
-                l += v.source.left * a
-                r += v.source.right * a
+                val b = v.balance.next()
+                // Skip fully inaudible DSP; keep the source so unmute restores it.
+                if (a == 0f) continue
+                v.source.step()
+                // Attenuate only the opposite channel; centre is transparent.
+                l += v.source.left * a * (1f - maxOf(0f, b))
+                r += v.source.right * a * (1f + minOf(0f, b))
             }
             // Equal power controls average level, but peaks can coincide. Apply one
             // reduction to both channels so a transient cannot shift the stereo image.

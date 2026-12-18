@@ -106,6 +106,34 @@ class PlaybackTest {
         assertEquals(listOf("desk"), p.state.value.presets.map { it.name })
     }
 
+    @Test fun soloIsTemporaryAndMuteAndBalanceAreSavedInMix() {
+        p.toggleSound(Sound.Rain)
+        p.toggleMute(Sound.Rain)
+        p.setBalance(Sound.Rain, 75)
+        val original = p.state.value.mix
+        p.play()
+        p.toggleSolo(Sound.Rain)
+        assertEquals(Sound.Rain, p.state.value.soloLayer)
+        assertEquals(original, p.state.value.mix)
+        assertEquals(0f, p.state.value.audibleMix.gains()[Sound.Brown]!!, 0f)
+        assertEquals(0.6f, p.state.value.audibleMix.gains()[Sound.Rain]!!, 1e-6f)
+        p.savePreset("Night")
+        assertEquals(original, p.state.value.presets.first().mix)
+        p.clearSolo()
+        assertEquals(original, p.state.value.audibleMix)
+        p.toggleSolo(Sound.Rain)
+        p.stop()
+        assertEquals(null, p.state.value.soloLayer)
+    }
+
+    @Test fun loadingPresetClearsSolo() {
+        p.toggleSound(Sound.Rain)
+        p.toggleSolo(Sound.Rain)
+        p.playPreset(Preset.ReadyMade.first())
+        assertEquals(null, p.state.value.soloLayer)
+        assertEquals(Preset.ReadyMade.first().mix, p.state.value.audibleMix)
+    }
+
     @Test fun editPresetPreservesOrderAndDoesNotStartPlayback() {
         p.selectSound(Sound.Brown)
         p.savePreset("Night")

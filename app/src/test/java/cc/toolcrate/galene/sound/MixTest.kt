@@ -58,6 +58,27 @@ class MixTest {
         assertEquals(listOf(Sound.Pink), two.withColour(Sound.Pink).sounds)
     }
 
+    @Test fun muteAndBalanceRoundTripWithoutChangingLegacyEncoding() {
+        val m = brown.with(Sound.Rain, 40).withMute(Sound.Rain, true).withBalance(Sound.Brown, -70)
+        assertEquals("brown:100:0:-70,rain:40:1:0", m.encode())
+        assertEquals(m, Mix.decode(m.encode()))
+        assertEquals("brown:100,rain:60", brown.with(Sound.Rain).encode())
+        assertEquals(40, m.level(Sound.Rain))
+        assertEquals(0f, m.gains()[Sound.Rain]!!, 0f)
+        assertEquals(1f, m.gains()[Sound.Brown]!!, 0f)
+        assertEquals(100, Mix.decode("rain:20:1:999")!!.layers.first().balance)
+        assertEquals(m, Preset.decode(Preset.encode(listOf(Preset("Evening", m)))).first().mix)
+    }
+
+    @Test fun soloOverridesMuteWithoutAlteringSavedMix() {
+        val m = brown.with(Sound.Rain, 60).withMute(Sound.Rain, true)
+        val solo = m.audition(Sound.Rain)
+        assertEquals(0f, solo.gains()[Sound.Brown]!!, 0f)
+        assertEquals(0.6f, solo.gains()[Sound.Rain]!!, 1e-6f)
+        assertTrue(m.layers.last().muted)
+        assertEquals(m, m.audition(null))
+    }
+
     @Test fun savesAndReads() {
         val m = brown.with(Sound.Rain, 35).with(Sound.Fire)
         assertEquals(m, Mix.decode(m.encode()))

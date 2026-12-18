@@ -47,12 +47,16 @@ data class PlayerState(
     val presets: List<Preset> = emptyList(),
     val tone: Tone = Tone.Original,
     val sleepFadeSeconds: Int = SleepTimer.DEFAULT_FADE_SECONDS,
+    val soloLayer: Sound? = null,
 ) {
     /**
      * Everything playing. [sound] is its lead; a state given only a sound (or copied with a new
      * one) plays that sound alone, so the two can never disagree.
      */
     val mix: Mix get() = layers?.takeIf { it.lead == sound } ?: Mix.solo(sound)
+
+    /** Temporary isolation is never written to preferences or presets. */
+    val audibleMix: Mix get() = mix.audition(soloLayer)
 
     /** Every preset: the person's own first, then the ready-made ones. */
     val allPresets: List<Preset> get() = presets + Preset.ReadyMade
@@ -139,7 +143,7 @@ class Playback(
         loaded = true
         if (!requestFocus()) return
         resumeOnFocus = false
-        if (!engine.start(st.mix)) {
+        if (!engine.start(st.audibleMix)) {
             // No audio output to be had: stay as we were rather than show a silent "Playing".
             if (st.status == Status.Stopped) abandonFocus()
             return
@@ -179,7 +183,7 @@ class Playback(
         resumeOnFocus = false
         engine.fadeOutAndStop()
         abandonFocus()
-        _state.update { it.copy(status = Status.Stopped, fadingOut = false, timerLeftMs = 0) }
+        _state.update { it.copy(status = Status.Stopped, fadingOut = false, timerLeftMs = 0, soloLayer = null) }
     }
 
     fun toggle() = if (_state.value.status == Status.Playing && !_state.value.fadingOut) pause() else play()
@@ -188,15 +192,44 @@ class Playback(
     fun selectSound(sound: Sound) = setMix(Mix.solo(sound))
 
     /** Play [mix]: what's new fades in, what's gone fades out. Never starts playback by itself. */
-    fun setMix(mix: Mix) = setMix(mix, keep = true)
+    fun setMix(mix: Mix) = setMix(mix, keep = true, preserveSolo = false)
 
     /** [keep]: save it now; a level slider saves only when it's let go ([levelSettled]). */
-    private fun setMix(mix: Mix, keep: Boolean) {
+    private fun setMix(mix: Mix, keep: Boolean, preserveSolo: Boolean = true) {
         loaded = true
-        if (mix == _state.value.mix) return
-        _state.update { it.copy(sound = mix.lead, layers = mix) }
-        if (_state.value.status == Status.Playing) engine.setMix(mix) else engine.prepare(mix)
+        val old = _state.value
+        val solo = old.soloLayer?.takeIf { preserveSolo && it in mix }
+        if (mix == old.mix && solo == old.soloLayer) return
+        _state.update { it.copy(sound = mix.lead, layers = mix, soloLayer = solo) }
+        applyAudibleMix()
         if (keep) save()
+    }
+
+    private fun applyAudibleMix() {
+        val st = _state.value
+        if (st.status == Status.Playing) engine.setMix(st.audibleMix) else engine.prepare(st.audibleMix)
+    }
+
+    fun toggleMute(sound: Sound) {
+        val st = _state.value
+        val layer = st.mix.layers.firstOrNull { it.sound == sound } ?: return
+        setMix(st.mix.withMute(sound, !layer.muted), keep = true)
+    }
+
+    fun setBalance(sound: Sound, balance: Int) =
+        setMix(_state.value.mix.withBalance(sound, balance), keep = false)
+
+    fun toggleSolo(sound: Sound) {
+        val st = _state.value
+        if (sound !in st.mix || st.mix.isSolo) return
+        _state.update { it.copy(soloLayer = if (st.soloLayer == sound) null else sound) }
+        applyAudibleMix()
+    }
+
+    fun clearSolo() {
+        if (_state.value.soloLayer == null) return
+        _state.update { it.copy(soloLayer = null) }
+        applyAudibleMix()
     }
 
     /** Add [sound] to the mix, or take it out. */
@@ -303,7 +336,7 @@ class Playback(
         if (st.fadingOut) {
             // A new choice during the sleep fade: bring the noise back and start again.
             fadeGeneration++
-            engine.start(st.mix)
+            engine.start(st.audibleMix)
             _state.update { it.copy(fadingOut = false) }
         }
         refreshTimer()

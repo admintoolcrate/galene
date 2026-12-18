@@ -49,6 +49,38 @@ class MixerTest {
         assertEquals(1f, Loudness.gain(Sound.Wind), 0f)
     }
 
+    @Test fun mutedLayersAreSilentAndRestoreTheirLevel() {
+        val base = Mix.solo(Sound.White)
+        val m = Mixer(rate, base, random = { Random(7) })
+        m.fadeTo(1f, 0)
+        m.setMix(base.withMute(Sound.White, true))
+        render(m, Mixer.LEVEL_RAMP_MS)
+        assertTrue(render(m, 100).all { it == 0f })
+        m.setMix(base)
+        render(m, Mixer.LEVEL_RAMP_MS)
+        assertTrue(render(m, 100).any { abs(it) > 0.02f })
+    }
+
+    @Test fun stereoBalanceIsRampedAndDoesNotBoost() {
+        val clip = Clip().apply { frames = shortArrayOf(8000, 8000) }
+        val base = Mix.solo(Sound.Fire)
+        val m = Mixer(rate, base, clips = ClipLibrary { clip })
+        m.fadeTo(1f, 0)
+        render(m, 1000)
+        val centre = FloatArray(200).also { m.render(it) }
+        m.setMix(base.withBalance(Sound.Fire, -100))
+        val ramp = FloatArray(m.samples(Mixer.LEVEL_RAMP_MS) * 2).also { m.render(it) }
+        assertTrue(ramp[1] > 0f)
+        val left = FloatArray(200).also { m.render(it) }
+        assertEquals(centre[0], left[0], 1e-6f)
+        assertEquals(0f, left[1], 0f)
+        m.setMix(base.withBalance(Sound.Fire, 100))
+        render(m, Mixer.LEVEL_RAMP_MS)
+        val right = FloatArray(200).also { m.render(it) }
+        assertEquals(0f, right[0], 0f)
+        assertEquals(centre[1], right[1], 1e-6f)
+    }
+
     @Test fun startsSilentThenFadesIn() {
         val m = mixer()
         assertTrue(m.isSilent)
