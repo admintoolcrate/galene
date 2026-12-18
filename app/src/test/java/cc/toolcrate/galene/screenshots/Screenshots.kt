@@ -146,6 +146,13 @@ class Screenshots {
     @Test fun mixLight() = shoot(rule, dir, "light-home-mix", { HomeScreen(mixing, HomeActions()) })
     @Test fun mixDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-home-mix", { HomeScreen(mixing, HomeActions()) }) }
     @Test fun mixBig() { RuntimeEnvironment.setFontScale(2f); shoot(rule, dir, "big-home-mix", { HomeScreen(mixing, HomeActions()) }) }
+    @Test fun fullMixReplacement() = shoot(rule, dir, "light-replace-mix", {
+        val mix = Mix.solo(Sound.Sea).with(Sound.Rain).with(Sound.Wind).with(Sound.Fire)
+        HomeScreen(playing.copy(sound = mix.lead, layers = mix), HomeActions())
+    }, before = {
+        rule.onNodeWithText("Replace mix").performScrollTo().performClick()
+        rule.onNodeWithText("Choose one sound to replace the current mix. Saved presets stay unchanged.").performScrollTo()
+    })
     @Test fun expandedMixer() = shoot(rule, dir, "light-mixer-details", { HomeScreen(mixing, HomeActions()) }, before = {
         rule.onNodeWithText("Rain controls").performScrollTo().performClick()
     })

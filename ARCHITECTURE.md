@@ -204,3 +204,5 @@ publishes the site.
 ### Home interaction hierarchy
 
 The home header and one bottom transport stay fixed while the content scrolls. The sea line and tuning hint precede volume, a summary/disclosure for sleep timer, active mix rows with per-layer controls disclosed on demand, compact preset cards, and a category-filtered sound library. Filters/disclosures are saveable UI state, not persisted audio preferences. The line follows the audible mix; transport, timer, and mix mutations still use the same Playback controller. Compact 320 dp and 2x-font renders are review targets.
+
+The noise tuning buttons and horizon use the same controller action and stop at the scale endpoints or a full nature-only mix. The sound browser offers a one-shot, explicit Replace mix selection (transient UI state, cleared on choice), so full mixes never require a hidden gesture; unavailable additions expose disabled semantics.

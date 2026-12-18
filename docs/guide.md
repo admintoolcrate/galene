@@ -22,13 +22,13 @@ the widget.
 
 Everything you need to play is on the first page. **Play / Pause and Stop stay at the bottom** as you browse; the header shows the current state or timer countdown.
 
-- **What's playing:** the sound or preset name and the sea line. The line moves only while playing and stays still with system animations off. Drag up for brighter noise, down for deeper; TalkBack offers Brighter and Deeper. It reflects the audible mix, including temporary solo.
+- **What's playing:** the sound or preset name and the sea line. The line moves only while playing and stays still with system animations off. Use the labelled Brighter and Deeper buttons, or drag up for brighter noise and down for deeper. A full mix without a noise colour must lose a layer before you add one. It reflects the audible mix, including temporary solo.
 - **Volume:** immediately below the line. It changes Galene's level, not the phone's media volume.
 - **Sleep timer:** tap its row to reveal Off, 15, 30, 45, 60 or 90 minutes, or Custom (1 to 480 minutes). The row shows the selected duration when closed.
 - **In the mix:** adjust the level of each sound or take it out (the last stays). Tap a sound's controls row for Mute, Solo and stereo Balance. Mute retains its level, Solo temporarily isolates it, and Restore mix ends solo. Reset to centre restores the original stereo balance. Mute and balance are saved; solo is not.
 - **Save as preset:** name a mix or explicitly replace an existing personal preset; up to 12.
 - **Mixes:** swipe the compact cards and tap to play, your own first. Use Manage presets or hold a personal card to rename, replace its mix or delete it after confirmation.
-- **Sound library:** choose All or filter by Noise, Water, Weather, Outdoors or Indoors. Tap to add or remove a sound. Hold to select it alone, including when the mix is full. Up to four sounds play at once.
+- **Sound library:** choose All or filter by Noise, Water, Weather, Outdoors or Indoors. Tap to add or remove a sound. To select a single sound instead, choose **Replace mix**, then tap a sound. This one-shot choice never edits saved presets or starts playback by itself. Holding an available sound is also a shortcut. With four layers, unavailable additions are disabled until you remove a layer or choose Replace mix.
 
 ## The sounds
 
