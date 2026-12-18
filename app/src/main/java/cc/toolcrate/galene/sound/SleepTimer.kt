@@ -52,6 +52,9 @@ class SleepTimer {
 
     companion object {
         const val MAX_MINUTES = 480
+        const val DEFAULT_FADE_SECONDS = 20
+        val FadeChoices = listOf(5, DEFAULT_FADE_SECONDS, 60, 180, 300)
+        fun fadeSeconds(value: Int?): Int = value?.takeIf { it in FadeChoices } ?: DEFAULT_FADE_SECONDS
         val Choices = listOf(0, 15, 30, 45, 60, 90)
     }
 }

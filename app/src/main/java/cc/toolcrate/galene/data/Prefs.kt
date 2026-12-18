@@ -38,6 +38,7 @@ data class Settings(
     val timerMinutes: Int = 0,
     val mix: Mix = Mix.solo(sound),
     val tone: Tone = Tone.Original,
+    val sleepFadeSeconds: Int = SleepTimer.DEFAULT_FADE_SECONDS,
 ) {
     companion object {
         const val DEFAULT_VOLUME = 60
@@ -101,6 +102,7 @@ class Prefs(private val store: DataStore<Preferences>) {
     private val volume = intPreferencesKey("volume")
     private val timer = intPreferencesKey("timer_minutes")
     private val tone = stringPreferencesKey("tone")
+    private val sleepFade = intPreferencesKey("sleep_fade_seconds")
     private val theme = stringPreferencesKey("theme")
     private val accent = stringPreferencesKey("accent")
     private val cover = booleanPreferencesKey("cover_on_opening")
@@ -116,6 +118,7 @@ class Prefs(private val store: DataStore<Preferences>) {
             volume = (p[volume] ?: Settings.DEFAULT_VOLUME).coerceIn(0, 100),
             timerMinutes = (p[timer] ?: 0).takeIf { it in 0..SleepTimer.MAX_MINUTES } ?: 0,
             tone = Tone.fromKey(p[tone]),
+            sleepFadeSeconds = SleepTimer.fadeSeconds(p[sleepFade]),
         )
     }
 
@@ -125,6 +128,7 @@ class Prefs(private val store: DataStore<Preferences>) {
         it[volume] = s.volume
         it[timer] = s.timerMinutes
         it[tone] = s.tone.key
+        it[sleepFade] = SleepTimer.fadeSeconds(s.sleepFadeSeconds)
     }
 
     /** The saved mixes, by the names the person gave them. */

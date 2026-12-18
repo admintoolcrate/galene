@@ -46,6 +46,7 @@ data class PlayerState(
     /** The saved mixes, in the order they were saved. */
     val presets: List<Preset> = emptyList(),
     val tone: Tone = Tone.Original,
+    val sleepFadeSeconds: Int = SleepTimer.DEFAULT_FADE_SECONDS,
 ) {
     /**
      * Everything playing. [sound] is its lead; a state given only a sound (or copied with a new
@@ -93,6 +94,8 @@ class Playback(
 
     private val timer = SleepTimer()
     private var tick: Job? = null
+    // An old completion may arrive after playback restarts and a second fade begins.
+    private var fadeGeneration = 0L
     private var resumeOnFocus = false
     /** Galene may play now. */
     private var hasFocus = false
@@ -110,7 +113,7 @@ class Playback(
             if (!loaded) {
                 loaded = true
                 timer.set(s.timerMinutes, ticker.now())
-                _state.update { it.copy(sound = s.mix.lead, layers = s.mix, volume = s.volume, timerMinutes = s.timerMinutes, tone = s.tone) }
+                _state.update { it.copy(sound = s.mix.lead, layers = s.mix, volume = s.volume, timerMinutes = s.timerMinutes, tone = s.tone, sleepFadeSeconds = s.sleepFadeSeconds) }
                 engine.prepare(s.mix)
                 engine.setVolume(shaped(s.volume))
                 engine.setTone(s.tone)
@@ -142,7 +145,10 @@ class Playback(
             return
         }
         if (st.status == Status.Stopped) timer.set(st.timerMinutes, ticker.now())
-        if (st.fadingOut) timer.set(st.timerMinutes, ticker.now()) // play again: a fresh timer
+        if (st.fadingOut) {
+            fadeGeneration++
+            timer.set(st.timerMinutes, ticker.now()) // play again: a fresh timer
+        }
         timer.resume(ticker.now())
         _state.update { it.copy(status = Status.Playing, fadingOut = false) }
         refreshTimer()
@@ -168,6 +174,7 @@ class Playback(
     fun stop() {
         if (_state.value.status == Status.Stopped) return
         tick?.cancel()
+        fadeGeneration++
         timer.reset()
         resumeOnFocus = false
         engine.fadeOutAndStop()
@@ -258,6 +265,15 @@ class Playback(
         save()
     }
 
+    /** Change the next sleep fade without restarting or extending the active timer. */
+    fun setSleepFade(seconds: Int) {
+        loaded = true
+        _state.update { it.copy(sleepFadeSeconds = SleepTimer.fadeSeconds(seconds)) }
+        save()
+        // If a fade is already underway, keep its original end time and envelope.
+        if (_state.value.status == Status.Playing && !_state.value.fadingOut) onTick()
+    }
+
     fun setTimer(minutes: Int) {
         loaded = true
         val st = _state.value
@@ -266,6 +282,7 @@ class Playback(
         _state.update { it.copy(timerMinutes = timer.minutes) }
         if (st.fadingOut) {
             // A new choice during the sleep fade: bring the noise back and start again.
+            fadeGeneration++
             engine.start(st.mix)
             _state.update { it.copy(fadingOut = false) }
         }
@@ -307,10 +324,12 @@ class Playback(
         if (st.status != Status.Playing) return
         refreshTimer()
         val left = timer.remaining(ticker.now())
-        if (timer.isSet && !st.fadingOut && left <= Mixer.SLEEP_FADE_MS) {
+        if (timer.isSet && !st.fadingOut && left <= st.sleepFadeSeconds * 1000L) {
+            val generation = ++fadeGeneration
             _state.update { it.copy(fadingOut = true) }
+            // Never extend a short timer to the full selected fade duration.
             engine.fadeOutAndStop(left.toInt().coerceAtLeast(Mixer.FADE_MS)) {
-                if (_state.value.fadingOut) stop()
+                if (fadeGeneration == generation && _state.value.fadingOut) stop()
             }
         }
     }
@@ -318,7 +337,7 @@ class Playback(
     private fun save() {
         val p = prefs ?: return
         val st = _state.value
-        scope.launch { p.save(Settings(st.mix.lead, st.volume, st.timerMinutes, st.mix, st.tone)) }
+        scope.launch { p.save(Settings(st.mix.lead, st.volume, st.timerMinutes, st.mix, st.tone, st.sleepFadeSeconds)) }
     }
 
     // Audio focus: another app's sound (a call, a video) pauses Galene; a short interruption

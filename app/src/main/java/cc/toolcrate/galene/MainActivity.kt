@@ -89,6 +89,7 @@ class MainActivity : ComponentActivity() {
                                 setWidgetTransparency = { scope.launch { prefs.setWidgetTransparency(it) } },
                                 openAbout = { page = Page.About },
                                 setTone = playback::setTone,
+                                setSleepFade = playback::setSleepFade,
                             ))
                         }
                         Page.About -> {

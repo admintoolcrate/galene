@@ -165,6 +165,59 @@ class PlaybackTest {
         assertEquals(15, p.state.value.timerMinutes) // kept for next time
     }
 
+    @Test fun selectedSleepFadeBeginsAtTheRightTime() {
+        p.setSleepFade(180)
+        p.setTimer(15)
+        p.play()
+        now += 12 * 60_000 - 1
+        p.onTick()
+        assertFalse(p.state.value.fadingOut)
+        now++
+        p.onTick()
+        assertTrue(p.state.value.fadingOut)
+        assertEquals("fade 180000", sound.log.last())
+        p.setSleepFade(5)
+        assertEquals(5, p.state.value.sleepFadeSeconds)
+        assertEquals("fade 180000", sound.log.last())
+        sound.pendingDone!!.invoke()
+        assertEquals(Status.Stopped, p.state.value.status)
+    }
+
+    @Test fun longerFadeIsCappedByShortTimer() {
+        p.setSleepFade(300)
+        p.setTimer(1)
+        p.play()
+        p.onTick()
+        assertEquals("fade 60000", sound.log.last())
+        assertTrue(p.state.value.fadingOut)
+    }
+
+    @Test fun changingFadeDoesNotResetTimer() {
+        p.setTimer(15)
+        p.play()
+        now += 13 * 60_000
+        p.setSleepFade(180)
+        assertEquals(120000L, p.state.value.timerLeftMs)
+        assertEquals("fade 120000", sound.log.last())
+        assertEquals(15, p.state.value.timerMinutes)
+    }
+
+    @Test fun staleFadeCannotStopAnotherFade() {
+        p.setSleepFade(60)
+        p.setTimer(1)
+        p.play()
+        p.onTick()
+        val old = sound.pendingDone!!
+        p.play()
+        p.onTick()
+        val current = sound.pendingDone!!
+        old()
+        assertEquals(Status.Playing, p.state.value.status)
+        assertTrue(p.state.value.fadingOut)
+        current()
+        assertEquals(Status.Stopped, p.state.value.status)
+    }
+
     @Test fun playingDuringTheFadeBringsItBack() {
         p.setTimer(15)
         p.play()

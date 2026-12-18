@@ -66,9 +66,9 @@
     <string name="about_recording_credit">%1$s: “%2$s” by %3$s, %4$s</string>
     <string name="about_playing_title">How it plays</string>
     <string name="about_playing">All but the four recordings are made on your phone, live, from random numbers. They never loop, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next go through your presets (or the sounds, if you have none). You can play up to four sounds at once, each at its own level. It pauses by itself when headphones come out or a call comes in.</string>
-    <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. Over the last twenty seconds the noise fades away. You can change the timer at any point.</string>
+    <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. The noise fades away at the end, for the duration chosen in Settings. You can change the timer at any point.</string>
     <string name="about_private_title">Private</string>
-    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last mix, volume, tone and timer, the presets you save, and how you like it to look.</string>
+    <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last mix, volume, tone, timer and sleep fade, the presets you save, and how you like it to look.</string>
     <string name="about_family_title">The family</string>
     <string name="about_family">Galene is one of five apps from ToolCrate. All free, all private.</string>
     <!-- The family row: the same lines as `family:` in docs/_config.yml (toolcrate-family's design/copy.md). -->
@@ -88,6 +88,9 @@
     <string name="tone_original">Original</string>
     <string name="tone_soft">Soft</string>
     <string name="tone_deep">Deep</string>
+    <string name="sleep_fade">Sleep fade</string>
+    <string name="sleep_fade_detail">How gently the sound ends when the timer runs out. A change during a fade applies to the next one.</string>
+    <string name="fade_seconds">%1$d sec</string>
     <string name="theme">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -106,7 +109,7 @@
     <string name="widget_transparency_detail">How much of your wallpaper shows through the widget.</string>
     <string name="widget_transparency_value">%1$d%%</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_settings_line">Nothing leaves this phone. Galene has no internet access, so there is nothing to lock or back up: it keeps only your last mix, volume, tone, timer, your presets and these settings.</string>
+    <string name="privacy_settings_line">Nothing leaves this phone. Galene has no internet access, so there is nothing to lock or back up: it keeps only your last mix, volume, tone, timer, sleep fade, your presets and these settings.</string>
     <string name="about_detail">What Galene is, the sounds and the people who recorded them.</string>
     <string name="version">Version</string>
 

@@ -31,7 +31,7 @@ Each sound fades into the next. Adjust the level of each one in your mix. Soften
 Play, pause and next from the lock screen or the notification. It pauses when headphones come out or a call comes in.
 >
 > **A timer that fades**\
-1 to 480 minutes, counted only while it plays. The last twenty seconds fade to silence.
+1 to 480 minutes, counted only while it plays. Choose a gentle fade to silence from five seconds to five minutes.
 >
 > **A one-button widget**\
 The sound that's set, and Play or Pause.

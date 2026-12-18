@@ -106,8 +106,10 @@ to keep your version.
 ## The sleep timer
 
 Choose how long Galene should play. The timer counts **only while something is playing**: pause
-for ten minutes and the timer waits too. Over the last twenty seconds the sound fades away and
-Galene stops. You can change the timer at any point; choosing a new length during the fade
+for ten minutes and the timer waits too. The sound fades away at the end and Galene stops.
+In **Settings → Audio → Sleep fade**, choose 5 seconds, 20 seconds (the default), or 1, 3 or
+5 minutes. The fade is part of the timer, not extra time; if the timer is shorter, the fade
+uses only the remaining time. Changing the fade while it is already underway affects the next one. You can change the timer at any point; choosing a new length during the fade
 brings the sound back and starts the timer again. Galene remembers the length you chose for next
 time.
 
@@ -173,7 +175,7 @@ and who recorded the nature sounds. The version number is below it.
 
 ## What Galene keeps
 
-Only your last mix, volume, tone and timer, your presets, and the Appearance settings, on your phone. No
+Only your last mix, volume, tone, timer and sleep fade, your presets, and the Appearance settings, on your phone. No
 history, no sound recorded, nothing sent anywhere. Uninstalling removes it all; see
 [delete your data]({{ '/delete-data/' | relative_url }}).
 
