@@ -142,6 +142,10 @@ class HomeActions(
     /** A sound's level in the mix, 0..100, while its slider moves; [levelSettled] when let go. */
     val setLevel: (Sound, Int) -> Unit = { _, _ -> },
     val levelSettled: () -> Unit = {},
+    val toggleMute: (Sound) -> Unit = {},
+    val toggleSolo: (Sound) -> Unit = {},
+    val clearSolo: () -> Unit = {},
+    val setBalance: (Sound, Int) -> Unit = { _, _ -> },
     /** The colour scale and the sea line: set the mix's noise colour. */
     val tuneColour: (Sound) -> Unit = {},
     val loadPreset: (Preset) -> Unit = {},
@@ -405,10 +409,17 @@ private fun Controls(state: PlayerState, actions: HomeActions) {
  * What's playing, a row for each sound: its icon, its name, its level, and a way to take it out
  * (not the last one: something always plays). Then Save as preset.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MixList(state: PlayerState, actions: HomeActions) {
     val mix = state.mix
+    var expanded by remember { mutableStateOf<Sound?>(null) }
     Column {
+        state.soloLayer?.let { solo ->
+            TextButton(onClick = actions.clearSolo, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.end_solo, solo.shortName))
+            }
+        }
         mix.layers.forEach { layer ->
             val name = layer.sound.label
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -416,7 +427,7 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(layer.sound.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Text("${layer.level} %", style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (layer.muted && state.soloLayer != layer.sound) stringResource(R.string.muted) else "${layer.level} %", style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     val levelLabel = stringResource(R.string.level_of, name)
                     QuietSlider(
@@ -429,6 +440,47 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                 if (!mix.isSolo) {
                     IconButton(onClick = { actions.toggleSound(layer.sound) }) {
                         Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.take_out, name))
+                    }
+                }
+            }
+            FlowRow(Modifier.fillMaxWidth()) {
+                val muteLabel = stringResource(if (layer.muted) R.string.unmute_sound else R.string.mute_sound, name)
+                TextButton(onClick = { actions.toggleMute(layer.sound) },
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = muteLabel }) {
+                    Text(stringResource(if (layer.muted) R.string.unmute else R.string.mute))
+                }
+                if (!mix.isSolo) {
+                    val soloOn = state.soloLayer == layer.sound
+                    val soloLabel = stringResource(if (soloOn) R.string.unsolo_sound else R.string.solo_sound, name)
+                    TextButton(onClick = { actions.toggleSolo(layer.sound) },
+                        modifier = Modifier.heightIn(min = 48.dp).semantics {
+                            contentDescription = soloLabel
+                            selected = soloOn
+                        }) {
+                        Text(stringResource(if (soloOn) R.string.unsolo else R.string.solo))
+                    }
+                }
+                val balanceLabel = stringResource(R.string.balance_of, name)
+                TextButton(onClick = { expanded = if (expanded == layer.sound) null else layer.sound },
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = balanceLabel }) {
+                    Text(stringResource(R.string.balance))
+                }
+            }
+            if (expanded == layer.sound) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                    val position = when {
+                        layer.balance < 0 -> stringResource(R.string.balance_left, -layer.balance)
+                        layer.balance > 0 -> stringResource(R.string.balance_right, layer.balance)
+                        else -> stringResource(R.string.balance_center)
+                    }
+                    Text(position, style = MaterialTheme.typography.bodyMedium)
+                    val balanceLabel = stringResource(R.string.balance_of, name)
+                    Slider(value = layer.balance.toFloat(), valueRange = -100f..100f,
+                        onValueChange = { actions.setBalance(layer.sound, it.roundToInt()) },
+                        onValueChangeFinished = actions.levelSettled,
+                        modifier = Modifier.semantics { contentDescription = balanceLabel })
+                    TextButton(onClick = { actions.setBalance(layer.sound, 0); actions.levelSettled() }) {
+                        Text(stringResource(R.string.balance_center))
                     }
                 }
             }

@@ -44,6 +44,9 @@ class HomeScreenTest {
                     deletePreset = { log += "delete ${it.name}" },
                     editPreset = { preset, name, replace -> log += "edit ${preset.name} $name $replace" },
                     setTimer = { log += "timer $it" },
+                    toggleMute = { log += "mute $it" },
+                    toggleSolo = { log += "solo $it" },
+                    setBalance = { sound, value -> log += "balance $sound $value" },
                 ))
             }
         }
@@ -76,6 +79,15 @@ class HomeScreenTest {
         rule.onNode(hasSetTextAction()).performTextReplacement("127")
         rule.onNodeWithText("Set timer").performClick()
         assertEquals(listOf("timer 127"), log)
+    }
+
+    @Test fun layerControlsAreDiscoverableAndAccessible() {
+        val log = show(Sound.Brown, PlayerState(layers = Mix.solo(Sound.Brown).with(Sound.Rain)))
+        rule.onNodeWithContentDescription("Mute Rain").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Solo Rain").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Stereo balance for Rain").performScrollTo().performClick()
+        rule.onNodeWithText("Centre").assertExists()
+        assertEquals(listOf("mute Rain", "solo Rain"), log)
     }
 
     @Test fun editPresetCanRenameAndUseCurrentMix() {

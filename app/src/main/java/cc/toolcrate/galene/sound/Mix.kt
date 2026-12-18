@@ -3,7 +3,12 @@ package cc.toolcrate.galene.sound
 import kotlin.math.sqrt
 
 /** One sound in a [Mix], at [level] 0..100 of its full loudness. */
-data class Layer(val sound: Sound, val level: Int = Mix.FULL)
+data class Layer(
+    val sound: Sound, val level: Int = Mix.FULL,
+    val muted: Boolean = false, val balance: Int = 0,
+) {
+    val audibleLevel: Int get() = if (muted) 0 else level
+}
 
 /**
  * What plays: one sound alone, or up to [MAX] at once, noise colours and nature together, each
@@ -36,6 +41,17 @@ class Mix private constructor(val layers: List<Layer>) {
     fun withLevel(sound: Sound, level: Int): Mix =
         Mix(layers.map { if (it.sound == sound) it.copy(level = level.coerceIn(0, FULL)) else it })
 
+    fun withMute(sound: Sound, muted: Boolean): Mix =
+        Mix(layers.map { if (it.sound == sound) it.copy(muted = muted) else it })
+
+    fun withBalance(sound: Sound, balance: Int): Mix =
+        Mix(layers.map { if (it.sound == sound) it.copy(balance = balance.coerceIn(-100, 100)) else it })
+
+    /** Temporary listening isolation. The stored mix is never modified. */
+    fun audition(sound: Sound?): Mix =
+        if (sound == null || sound !in this) this
+        else Mix(layers.map { it.copy(muted = it.sound != sound) })
+
     /**
      * The colour set to [colour]: the mix's colour replaced at the same level, or, with no colour
      * in the mix, [colour] added. A solo nature sound becomes [colour] alone, as before mixing.
@@ -56,9 +72,9 @@ class Mix private constructor(val layers: List<Layer>) {
      * power (unrelated sounds), and when the sum passes one sound's power, all come down together.
      */
     fun gains(): Map<Sound, Float> {
-        val power = layers.sumOf { (it.level / 100.0) * (it.level / 100.0) }
+        val power = layers.sumOf { (it.audibleLevel / 100.0) * (it.audibleLevel / 100.0) }
         val scale = 1.0 / sqrt(maxOf(1.0, power))
-        return layers.associate { it.sound to (it.level / 100.0 * scale).toFloat() }
+        return layers.associate { it.sound to (it.audibleLevel / 100.0 * scale).toFloat() }
     }
 
     /** "Brown noise" alone; together "Brown + Rain", "Brown + Rain + Fire". */
@@ -68,7 +84,11 @@ class Mix private constructor(val layers: List<Layer>) {
     val shortName: String get() = layers.joinToString(" + ") { it.sound.shortName }
 
     /** For saving: "brown:100,rain:60". */
-    fun encode(): String = layers.joinToString(",") { "${it.sound.key}:${it.level}" }
+    fun encode(): String = layers.joinToString(",") {
+        val base = "${it.sound.key}:${it.level}"
+        if (!it.muted && it.balance == 0) base
+        else "$base:${if (it.muted) 1 else 0}:${it.balance}"
+    }
 
     override fun equals(other: Any?): Boolean = other is Mix && other.layers == layers
     override fun hashCode(): Int = layers.hashCode()
@@ -86,7 +106,7 @@ class Mix private constructor(val layers: List<Layer>) {
 
         /** Duplicates dropped, at most [MAX], levels kept in 0..100; null if nothing is left. */
         fun of(layers: List<Layer>): Mix? {
-            val clean = layers.distinctBy { it.sound }.take(MAX).map { it.copy(level = it.level.coerceIn(0, FULL)) }
+            val clean = layers.distinctBy { it.sound }.take(MAX).map { it.copy(level = it.level.coerceIn(0, FULL), balance = it.balance.coerceIn(-100, 100)) }
             return if (clean.isEmpty()) null else Mix(clean)
         }
 
@@ -94,9 +114,11 @@ class Mix private constructor(val layers: List<Layer>) {
         fun decode(text: String?): Mix? {
             if (text.isNullOrBlank()) return null
             val layers = text.split(',').mapNotNull { part ->
-                val (key, level) = part.split(':').let { it.getOrNull(0) to it.getOrNull(1)?.toIntOrNull() }
+                val fields = part.split(':')
+                val key = fields[0]
+                val level = fields.getOrNull(1)?.toIntOrNull() ?: FULL
                 val sound = Sound.entries.firstOrNull { it.key == key } ?: (if (key == "stream") Sound.Bubbles else null)
-                sound?.let { Layer(it, level ?: FULL) }
+                sound?.let { Layer(it, level, fields.getOrNull(2) == "1", fields.getOrNull(3)?.toIntOrNull() ?: 0) }
             }
             return of(layers)
         }

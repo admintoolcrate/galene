@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Mixer studio controls and efficiency
+
+- Per-layer mute, temporary solo and smooth stereo balance. Mute and balance persist in mixes and presets; solo never persists and is cleared by selecting another mix or stopping. Legacy mix encoding is preserved for unchanged layers. Fully inaudible sources skip per-frame DSP. Added model, mixer, controller and UI regression tests. Device, accessibility, battery and CI checks pending.
+- #42 merged; build still running when checked. Expanded field-recording audition remains independent; no production audio replacements.
+
 ### 18 Dec — Personal preset management
 
 - Personal mix cards expose an Edit button and long-press action. Rename a saved preset without changing its sound, optionally replace it with the current mix, or delete after confirmation. Case-insensitive duplicate names are rejected during edits; save shows an explicit Replace action for existing names and allows replacement at the 12-slot limit. Edits and replacements keep the original position, do not start playback, and leave the ready-made presets intact. Added controller and Compose tests; UI screenshots and device checks pending.
@@ -335,3 +340,5 @@ then update `ARCHITECTURE.md`, this file and, if the app changed, the screenshot
 - No release and no visual changes without the owner's say-so while the family look settles.
 - Galene is first in the family's work order (Galene, Stagira, Lyceum, Kairos, Telos); see
   `STATUS.md` and `NEXT.md` in `admintoolcrate/toolcrate-family`.
+
+Audio output ownership: retiring audio threads cannot continue rendering into a new session or replace its track. Decode loops now abandon a stalled codec rather than monopolising the single worker. These changes require physical route-change and battery testing.

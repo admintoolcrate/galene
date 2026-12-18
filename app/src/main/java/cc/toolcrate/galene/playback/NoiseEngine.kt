@@ -116,9 +116,10 @@ class NoiseEngine(
         var t = first
         val buf = FloatArray(CHUNK * 2) // stereo, interleaved
         try {
-            while (running) {
+            while (true) {
                 var finished: (() -> Unit)? = null
                 synchronized(lock) {
+                    if (!running || mixer !== m) return
                     m.render(buf)
                     if (m.isSilent && onSilent != null) {
                         finished = onSilent; onSilent = null; running = false
@@ -130,8 +131,11 @@ class NoiseEngine(
                     // a new one, rather than spinning on a dead one.
                     val cb = finished
                     if (cb != null) { main.post(cb); break }
-                    val next = replace(t)
-                    if (next == null) { running = false; break }
+                    val next = replace(t, m)
+                    if (next == null) {
+                        synchronized(lock) { if (mixer === m) running = false }
+                        break
+                    }
                     t = next
                     continue
                 }
@@ -147,28 +151,35 @@ class NoiseEngine(
                     }
                     main.post(cb)
                 }
+                if (finished != null) break
             }
         } finally {
             runCatching { t.pause(); t.flush() }
-            t.release()
+            runCatching { t.release() }
             synchronized(lock) {
-                if (track === t) { track = null; mixer = null }
+                if (mixer === m) { track = null; mixer = null; running = false }
             }
         }
     }
 
     /** Let [old] go and open a new track, trying again every little while until one comes. */
-    private fun replace(old: AudioTrack): AudioTrack? {
+    private fun replace(old: AudioTrack, owner: Mixer): AudioTrack? {
         runCatching { old.release() }
-        while (running) {
+        while (synchronized(lock) { running && mixer === owner }) {
             try {
                 Thread.sleep(RETRY_MS)
             } catch (e: InterruptedException) {
                 return null
             }
             val fresh = openTrack() ?: continue
-            synchronized(lock) { if (track === old) track = fresh }
-            return fresh
+            synchronized(lock) {
+                if (running && mixer === owner && track === old) {
+                    track = fresh
+                    return fresh
+                }
+            }
+            runCatching { fresh.release() }
+            return null
         }
         return null
     }

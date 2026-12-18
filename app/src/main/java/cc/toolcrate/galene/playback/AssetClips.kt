@@ -66,10 +66,13 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
                 codec.start()
                 val info = MediaCodec.BufferInfo()
                 var inputDone = false
+                var idle = 0
                 while (true) {
+                    var progressed = false
                     if (!inputDone) {
                         val i = codec.dequeueInputBuffer(TIMEOUT_US)
                         if (i >= 0) {
+                            progressed = true
                             val n = extractor.readSampleData(codec.getInputBuffer(i)!!, 0)
                             if (n < 0) {
                                 codec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
@@ -82,8 +85,10 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
                     }
                     val o = codec.dequeueOutputBuffer(info, TIMEOUT_US)
                     if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        progressed = true
                         channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                     } else if (o >= 0) {
+                        progressed = true
                         val buf = codec.getOutputBuffer(o)!!
                         buf.position(info.offset); buf.limit(info.offset + info.size)
                         val s = buf.order(ByteOrder.nativeOrder()).asShortBuffer()
@@ -97,6 +102,8 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
                         codec.releaseOutputBuffer(o, false)
                         if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                     }
+                    idle = if (progressed) 0 else idle + 1
+                    check(idle < 500) { "Audio decoder stopped making progress" }
                 }
             } finally {
                 runCatching { codec.stop() }
