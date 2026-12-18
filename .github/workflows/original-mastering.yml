@@ -1,0 +1,42 @@
+name: Original recording mastering
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/master_originals.py"
+      - "tools/original_recordings.json"
+      - "tools/test_original_recordings.py"
+      - ".github/workflows/original-mastering.yml"
+  workflow_dispatch:
+    inputs:
+      sound:
+        description: Original to retrieve (all requires five full source files)
+        type: choice
+        options: [all, sea, rain, waterfall, wind, train]
+        default: all
+permissions:
+  contents: read
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install mastering dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - name: Offline original intake tests
+        run: python3 -m unittest discover -s tools -p test_original_recordings.py
+      - name: Retrieve authenticated originals and master candidates
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          FREESOUND_ACCESS_TOKEN: ${{ secrets.FREESOUND_ACCESS_TOKEN }}
+          SELECTED: ${{ inputs.sound }}
+        run: |
+          args=()
+          if [ "$SELECTED" != all ]; then args+=(--sound "$SELECTED"); fi
+          python3 tools/master_originals.py --fetch --originals "$RUNNER_TEMP/galene-originals" --out build/original-candidates "${args[@]}"
+      - uses: actions/upload-artifact@v5
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: galene-original-candidates
+          path: build/original-candidates/

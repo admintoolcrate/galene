@@ -47,6 +47,12 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Original recording intake and release QA gate
+
+- #46 merged with green ordinary Android build, loudness audit and actual mixer QA: 40 renders, ordinary solo spread 3.0 dB; refined preview spread 3.2 dB, no failures. Both listening packs and refined APK were built.
+- Reviewed the five candidate source pages, CC0 licenses and full original formats. Added original-only intake with authenticated metadata checks or explicit operator-confirmed local files, exact duration/rate/channel checks, longer loop targets, provenance hashes and stricter decoded mastering checks. No preview fallback. Manual Actions workflow needs optional Freesound OAuth2 token; local path works without CI credentials. Offline tests added; no original retrieved yet. All candidates require listening approval.
+- Release CI now requires the actual mixer QA before signing/uploading. No release triggered or assets changed.
+
 ### 18 Dec — Fix the real wind playback outlier
 
 - #45 ordinary Build passed (run 50227324814), fixing earlier UI regressions. Its preview actual-playback QA passed all 34 renders with 3.0 dB solo spread and exact packaged asset hashes. The ordinary actual-playback QA exposed a real problem: Wind at seed 317 measured -11.4 LUFS, versus -19.9 at seed 5, while the other solos were -19.7 to -17.2. Do not waive that failure.

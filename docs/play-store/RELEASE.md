@@ -74,7 +74,11 @@ also carries the policy. This is done: GitHub Pages publishes `docs/` from the d
 
 Before entering them in Play Console, open both to check they load over HTTPS.
 
-## 6. On-device checks for testers
+## 6. Audio release acceptance
+
+The release workflow now requires the actual Kotlin mixer audio QA before signing or uploading a bundle. Review the report (`release-audio-qa`) and still perform the physical checks below. This automated gate does not imply subjective listening approval. Experimental preview recordings are not release assets. See `tools/original-recordings.md` for the process to obtain, master and review longer lossless originals. Do not commit credentials or promote preview excerpts.
+
+## 7. On-device checks for testers
 
 These can't be done in CI:
 
