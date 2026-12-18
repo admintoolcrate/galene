@@ -43,7 +43,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 - **No network at all.** The manifest removes `INTERNET`; `PrivacyTest` fails the build if
   `java.net`, sockets or WebViews appear in `src/main`. Don't add a feature that needs them.
 - No microphone, ever. Galene only plays sound.
-- Stores only the last mix, volume, tone and timer, the presets, and the Appearance settings (theme, accent, cover
+- Stores only the last mix, volume, tone, timer and sleep fade, the presets, and the Appearance settings (theme, accent, cover
   on opening, widget transparency) (`data/Prefs`). `allowBackup` stays false.
 - Nothing that startles: every start, pause, stop and sound change fades (`sound/Mixer`).
   No sudden sounds, no alarms, no red, no exclamation marks.
@@ -89,7 +89,7 @@ Where things stand and what's next: **`STATUS.md`**. Keep it up to date as work 
 - Listen after changing a sound: `-Pscreenshots=true` also writes 30 s of each synthesized sound
   to `app/build/sounds/*.wav` (the recordings are the `.ogg` files themselves).
 - Previous/next in media controls go through the presets; with none, within the current category, in `Sound` order.
-- The sleep timer counts only while playing; the last `Mixer.SLEEP_FADE_MS` fades out.
+- The sleep timer counts only while playing; it fades out over the chosen `SleepTimer.FadeChoices` duration (20 seconds by default), capped by remaining time.
 - Pause on audio-focus loss and on headphones out; resume only after a transient loss.
 
 ## Look

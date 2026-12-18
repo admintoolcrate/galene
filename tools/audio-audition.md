@@ -127,3 +127,5 @@ and failed attempts are recorded in the JSON report. Candidate selection is a te
 fallback, not a judgment of audible quality: review especially wind noise, birds, voices,
 announcements and train rhythms before approving an original. The existing artifact names
 are retained for compatibility. No production recording is added by this tooling.
+
+The #40 audit (run 50223064084) passed: 9.2 dB raw spread, 2.4 dB predicted after trims. All 19 sources were measured; device listening remains required.

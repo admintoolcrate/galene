@@ -56,6 +56,7 @@ import cc.toolcrate.galene.data.ThemeChoice
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
 import cc.toolcrate.galene.sound.Tone
+import cc.toolcrate.galene.sound.SleepTimer
 import cc.toolcrate.galene.ui.components.Hairline
 import cc.toolcrate.galene.ui.components.SectionHeading
 import cc.toolcrate.galene.data.AccentChoice
@@ -81,6 +82,7 @@ class SettingsActions(
     val setWidgetTransparency: (Int) -> Unit = {},
     val openAbout: () -> Unit = {},
     val setTone: (Tone) -> Unit = {},
+    val setSleepFade: (Int) -> Unit = {},
 )
 
 /**
@@ -115,6 +117,8 @@ fun SettingsScreen(appearance: Appearance, state: PlayerState, actions: Settings
 
                 SectionHeading(stringResource(R.string.audio_settings))
                 ToneRow(state.tone, actions.setTone)
+                Hairline(Modifier.padding(vertical = 8.dp))
+                SleepFadeRow(state.sleepFadeSeconds, actions.setSleepFade)
 
                 SectionHeading(stringResource(R.string.privacy))
                 Text(
@@ -162,6 +166,38 @@ private fun ToneRow(tone: Tone, onSelect: (Tone) -> Unit) {
                     Tone.Soft -> R.string.tone_soft
                     Tone.Deep -> R.string.tone_deep
                 })
+                Box(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.extraSmall)
+                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(choice) })
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = MaterialTheme.typography.titleSmall)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SleepFadeRow(seconds: Int, onSelect: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        RowText(stringResource(R.string.sleep_fade), stringResource(R.string.sleep_fade_detail))
+        Spacer(Modifier.height(12.dp))
+        FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SleepTimer.FadeChoices.forEach { choice ->
+                val on = choice == seconds
+                val label = if (choice < 60) stringResource(R.string.fade_seconds, choice)
+                    else stringResource(R.string.timer_minutes, choice / 60)
                 Box(
                     Modifier
                         .heightIn(min = 48.dp)

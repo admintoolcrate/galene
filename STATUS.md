@@ -47,6 +47,11 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Adjustable sleep fade
+
+- Settings → Audio → Sleep fade now offers 5 or 20 seconds, or 1, 3 or 5 minutes. Default is unchanged. The fade counts within the timer, not after it, and changing the setting during an active fade applies to the next one. Added a generation guard against stale completion callbacks and controller, preference and Compose tests. Updated public and privacy documentation. Screenshots, accessibility, device listening and new build still need verification.
+- #40 merged: Android build and audit passed; 9.2 dB raw versus 2.4 dB calibrated predicted spread, all 19 measured. The expanded recording audition was mastering candidates when checked; no production recordings changed.
+
 ### 18 Dec — Final calibration and expanded recording audition
 
 - #39 merged; Android build and loudness audit passed. Raw span 9.2 dB; calibrated prediction 3.5 dB. Fresh measurements now support a further 1.1 dB rain, 0.6 dB sea and 0.5 dB waterfall attenuation. Expected span 2.4 dB; verify the new audit. Wind remains unboosted.

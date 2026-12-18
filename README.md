@@ -15,7 +15,7 @@ with Stagira, Lyceum, Telos and Kairos. Website: https://galene.toolcrate.cc
   screen, and a home-screen widget with Play or Pause. Pauses when headphones come out or a call
   comes in. Unplugging headphones during a call keeps Galene paused until you press Play.
 - Optional Soft and Deep tone settings reduce high frequencies across the whole mix; Original leaves it unchanged.
-- A sleep timer (1 to 480 minutes) that counts only while playing and fades out at the end.
+- A sleep timer (1 to 480 minutes) that counts only while playing and fades out at the end with an adjustable 5-second to 5-minute fade.
 - Settings in the family's order: Theme (Light · Dark, follows the phone until chosen), Accent
   (Mono, the default, Slate, Sage, Dusk or Tide), Cover on opening, Widget transparency.
 - No ads, no accounts. Everything stays on your phone. No internet permission at all.

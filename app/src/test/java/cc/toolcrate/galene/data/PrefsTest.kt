@@ -95,6 +95,15 @@ class PrefsTest {
         assertEquals(Tone.Original, Tone.fromKey("unknown"))
     }
 
+    @Test fun keepsSleepFadeAndFallsBackForInvalidValues() = runBlocking {
+        val p = prefs(File(dir, "fade.preferences_pb"))
+        assertEquals(20, p.load().sleepFadeSeconds)
+        p.save(Settings(sleepFadeSeconds = 180))
+        assertEquals(180, p.load().sleepFadeSeconds)
+        p.save(Settings(sleepFadeSeconds = -1))
+        assertEquals(20, p.load().sleepFadeSeconds)
+    }
+
     @Test fun keepsACustomTimer() = runBlocking {
         val p = prefs(File(dir, "custom.preferences_pb"))
         p.save(Settings(Sound.Pink, 70, 127))
