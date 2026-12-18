@@ -8,6 +8,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
 import cc.toolcrate.galene.sound.Mix
@@ -161,14 +165,25 @@ class StoreScreenshots {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val dir = "build/store-screenshots"
 
+    /** Bring a section to the top of the scrolling viewport, not merely its bottom edge. */
+    private fun frameSection(label: String) {
+        val section = rule.onNodeWithText(label)
+        section.performScrollTo()
+        rule.waitForIdle()
+        val viewport = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        val delta = section.fetchSemanticsNode().boundsInRoot.top - viewport.fetchSemanticsNode().boundsInRoot.top
+        if (delta > 0) viewport.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, delta) }
+        rule.waitForIdle()
+    }
+
     // Dark first (docs/family-look.md, "Dark first").
     @Test fun s1() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "1-playing", { HomeScreen(mixing.copy(presets = emptyList()), HomeActions()) }) }
     @Test fun s2() = shoot(rule, dir, "2-colours", {
         val baby = Preset.ReadyMade.first().mix
         HomeScreen(playing.copy(sound = baby.lead, layers = baby, timerMinutes = 0, timerLeftMs = 0), HomeActions())
-    }, before = { rule.onNodeWithText("Mixes").performScrollTo() })
+    }, before = { frameSection("Mixes") })
     @Test fun s3() = shoot(rule, dir, "3-nature", { HomeScreen(mixing, HomeActions()) }, before = {
-        rule.onNodeWithText("Sound library").performScrollTo()
+        frameSection("Sound library")
     })
     @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }, before = {
         rule.onNodeWithText("Sleep timer").performScrollTo().performClick()
@@ -178,7 +193,7 @@ class StoreScreenshots {
     @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
     @Test fun s7() = shoot(rule, dir, "7-settings", {
         SettingsScreen(Appearance(widgetTransparency = 30), playing.copy(sound = Sound.Sea), SettingsActions())
-    }, before = { rule.onNodeWithText("Sleep fade").performScrollTo() })
+    }, before = { frameSection("Audio") })
 }
 
 // A compact phone and large font are explicit review targets, not just tall review canvases.
