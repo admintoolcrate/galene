@@ -48,7 +48,7 @@ cd docs && jekyll build                            # preview the website
 
 ### 18 Dec — Explicit sound selection and tuning
 
-- #50 merged; Android build and visual review passed, large-text header fixed, all seven store images refreshed. Added visible noise tuning buttons, meaningful disabled/full-mix states, and a one-shot Replace mix choice in the sound library. Long press remains an available shortcut. Added UI interaction tests and replacement screenshot; guide and site text updated. No audio or preference schema change. Initial visual review passed; independently inspected compact and 200% font, full-mix replacement, library and timer renders. Build exposed a stale initial gallery caption; fixed caption to match first slide. Refresh verified store images on feature branch only; re-run build.
+- #50 merged; Android build and visual review passed, large-text header fixed, all seven store images refreshed. Added visible noise tuning buttons, meaningful disabled/full-mix states, and a one-shot Replace mix choice in the sound library. Long press remains an available shortcut. Added UI interaction tests and replacement screenshot; guide and site text updated. No audio or preference schema change. Initial visual review passed; independently inspected compact and 200% font, full-mix replacement, library and timer renders. Build exposed a stale initial gallery caption; fixed caption to match first slide. All seven published-size PNGs refreshed and their Git blob hashes independently matched against the reviewed artifact. Remove temporary branch-only writer; final build pending.
 
 ### 18 Dec — Interaction and visual hierarchy
 
