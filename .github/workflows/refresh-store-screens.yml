@@ -1,0 +1,44 @@
+name: Refresh store screenshots
+on:
+  push:
+    branches: ["design/explicit-sound-selection"]
+    paths:
+      - ".github/workflows/refresh-store-screens.yml"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/design/explicit-sound-selection'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Retrieve reviewed renders from exact UI revision
+        uses: actions/download-artifact@v5
+        with:
+          name: galene-visual-review
+          run-id: 50274718252
+          github-token: ${{ github.token }}
+          path: build/reviewed-screens
+      - name: Verify and commit seven PNGs to feature branch only
+        run: |
+          set -eu
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct, shutil
+          expected = ["1-playing", "2-colours", "3-nature", "4-timer", "5-night", "6-about", "7-settings"]
+          source = Path("build/reviewed-screens/store-screenshots")
+          dest = Path("docs/play-store/screenshots")
+          for stem in expected:
+              p = source / (stem + ".png")
+              b = p.read_bytes()
+              assert b[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", b[16:24]) == (1080, 1920), p
+              shutil.copyfile(p, dest / p.name)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/play-store/screenshots/*.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh Galene store screens from reviewed renders"
+          git push origin HEAD:refs/heads/design/explicit-sound-selection
