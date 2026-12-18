@@ -235,9 +235,29 @@ class Playback(
     fun savePreset(name: String) {
         val clean = Preset.cleanName(name).ifEmpty { _state.value.mix.name }
         val st = _state.value
-        val kept = st.presets.filterNot { it.name.equals(clean, ignoreCase = true) }
-        if (kept.size >= Preset.MAX) return
-        setPresets(kept + Preset(clean, st.mix))
+        val index = st.presets.indexOfFirst { it.name.equals(clean, ignoreCase = true) }
+        if (index >= 0) {
+            setPresets(st.presets.toMutableList().apply { set(index, Preset(clean, st.mix)) })
+        } else if (st.presets.size < Preset.MAX) {
+            setPresets(st.presets + Preset(clean, st.mix))
+        }
+    }
+
+    /**
+     * Rename a personal preset, optionally replacing its contents with the current mix.
+     * Keep its position; neither edit starts playback or changes the live mix.
+     * Reject stale entries, empty names and case-insensitive collisions.
+     */
+    fun editPreset(preset: Preset, name: String, useCurrentMix: Boolean) {
+        if (preset.readyMade) return
+        val st = _state.value
+        val index = st.presets.indexOf(preset)
+        val clean = Preset.cleanName(name)
+        if (index < 0 || clean.isEmpty() || st.presets.withIndex().any {
+                it.index != index && it.value.name.equals(clean, ignoreCase = true)
+            }) return
+        val edited = preset.copy(name = clean, mix = if (useCurrentMix) st.mix else preset.mix)
+        setPresets(st.presets.toMutableList().apply { set(index, edited) })
     }
 
     fun deletePreset(preset: Preset) { if (!preset.readyMade) setPresets(_state.value.presets - preset) }

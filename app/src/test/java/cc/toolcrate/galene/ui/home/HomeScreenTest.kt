@@ -42,6 +42,7 @@ class HomeScreenTest {
                     savePreset = { log += "save $it" },
                     loadPreset = { log += "load ${it.name}" },
                     deletePreset = { log += "delete ${it.name}" },
+                    editPreset = { preset, name, replace -> log += "edit ${preset.name} $name $replace" },
                     setTimer = { log += "timer $it" },
                 ))
             }
@@ -77,6 +78,16 @@ class HomeScreenTest {
         assertEquals(listOf("timer 127"), log)
     }
 
+    @Test fun editPresetCanRenameAndUseCurrentMix() {
+        val night = Preset("Night", Mix.solo(Sound.Brown))
+        val log = show(Sound.Pink, PlayerState(sound = Sound.Pink, presets = listOf(night)))
+        rule.onNodeWithContentDescription("Edit Night").performScrollTo().performClick()
+        rule.onNode(hasSetTextAction()).performTextReplacement("Evening")
+        rule.onNodeWithText("Use current mix instead").performClick()
+        rule.onNodeWithText("Save").performClick()
+        assertEquals(listOf("edit Night Evening true"), log)
+    }
+
     @Test fun aMixCanBeSavedAndPresetsLoaded() {
         val night = Preset("Night", Mix.solo(Sound.Brown).with(Sound.Rain))
         val log = show(Sound.Brown, PlayerState(sound = Sound.Pink, layers = Mix.solo(Sound.Pink).with(Sound.Sea), presets = listOf(night)))
@@ -85,6 +96,7 @@ class HomeScreenTest {
         rule.onNodeWithText("Save").performClick()
         rule.onNodeWithText("Night").performScrollTo().performClick()
         rule.onNodeWithText("Night").performTouchInput { longClick() }
+        rule.onNodeWithText("Delete").performClick()
         rule.onNodeWithText("Delete").performClick()
         rule.onNodeWithText("Fussy baby").performScrollTo().performClick() // ready-made, one tap
         rule.onNodeWithText("Fussy baby").performTouchInput { longClick() } // holding just plays it: it can't be deleted
