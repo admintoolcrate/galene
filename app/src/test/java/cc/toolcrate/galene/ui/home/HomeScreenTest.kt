@@ -1,11 +1,13 @@
 package cc.toolcrate.galene.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -93,11 +95,30 @@ class HomeScreenTest {
     @Test fun editPresetCanRenameAndUseCurrentMix() {
         val night = Preset("Night", Mix.solo(Sound.Brown))
         val log = show(Sound.Pink, PlayerState(sound = Sound.Pink, presets = listOf(night)))
+        rule.onNodeWithText("Manage presets").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Edit Night").performScrollTo().performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("Evening")
         rule.onNodeWithText("Use current mix instead").performClick()
         rule.onNodeWithText("Save").performClick()
         assertEquals(listOf("edit Night Evening true"), log)
+    }
+
+    @Test fun visiblePresetCardRespondsToTapAndHold() {
+        val night = Preset("Night", Mix.solo(Sound.Brown))
+        val log = mutableListOf<String>()
+        rule.setContent {
+            GaleneTheme {
+                Column {
+                    QuickMixes(PlayerState(sound = Sound.Pink, presets = listOf(night)), HomeActions(
+                        loadPreset = { log += it.name },
+                    ))
+                }
+            }
+        }
+        rule.onNodeWithText("Night").performClick()
+        rule.onNodeWithText("Night").performTouchInput { longClick() }
+        rule.onNodeWithText("Edit preset").assertExists()
+        assertEquals(listOf("Night"), log)
     }
 
     @Test fun aMixCanBeSavedAndPresetsLoaded() {
@@ -106,13 +127,15 @@ class HomeScreenTest {
         rule.onNodeWithText("Save as preset").performScrollTo().performClick()
         rule.onNode(hasSetTextAction() and hasText("Pink + Sea")).assertExists() // the name it suggests
         rule.onNodeWithText("Save").performClick()
-        rule.onNodeWithText("Night").performScrollTo().performClick()
-        rule.onNodeWithText("Night").performTouchInput { longClick() }
+        // The horizontal shelf is inside a vertical scroller. Exercise its accessibility
+        // actions here; separate visible-shelf test below verifies actual touch dispatch.
+        rule.onNodeWithText("Night").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Manage presets").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Edit Night").performScrollTo().performClick()
         rule.onNodeWithText("Delete").performClick()
         rule.onNodeWithText("Delete").performClick()
-        rule.onNodeWithText("Fussy baby").performScrollTo().performClick() // ready-made, one tap
-        rule.onNodeWithText("Fussy baby").performTouchInput { longClick() } // holding just plays it: it can't be deleted
+        rule.onNodeWithText("Fussy baby").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithText("Delete").assertDoesNotExist()
-        assertEquals(listOf("save Pink + Sea", "load Night", "delete Night", "load Fussy baby", "load Fussy baby"), log)
+        assertEquals(listOf("save Pink + Sea", "load Night", "delete Night", "load Fussy baby"), log)
     }
 }

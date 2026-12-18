@@ -48,16 +48,20 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
     /** The whole file as interleaved stereo 16-bit frames, trailing padding trimmed. */
     private fun decode(path: String): ShortArray {
         val extractor = MediaExtractor()
-        assets.openFd(path).use { fd -> extractor.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
         try {
+            assets.openFd(path).use { fd -> extractor.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
             extractor.selectTrack(0)
             val format = extractor.getTrackFormat(0)
             var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
-            var out = ShortArray(((durationUs * 48_000 / 1_000_000) * 2 + 48_000).toInt().coerceAtLeast(96_000))
+            check(format.getInteger(MediaFormat.KEY_SAMPLE_RATE) == 48_000) { "Unexpected recording rate" }
+            check(channels in 1..2) { "Unexpected recording channels" }
+            check(durationUs in 0..MAX_DURATION_US) { "Recording exceeds decode budget" }
+            var out = ShortArray(((durationUs * 48_000 / 1_000_000) * 2 + 48_000).toInt().coerceIn(96_000, MAX_SAMPLES))
             var size = 0
             fun append(v: Short) {
-                if (size == out.size) out = out.copyOf(out.size * 3 / 2)
+                check(size < MAX_SAMPLES) { "Recording exceeds decode budget" }
+                if (size == out.size) out = out.copyOf(minOf(MAX_SAMPLES, out.size * 3 / 2))
                 out[size++] = v
             }
             val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
@@ -87,6 +91,7 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
                     if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                         progressed = true
                         channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                        check(channels in 1..2 && codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE) == 48_000)
                     } else if (o >= 0) {
                         progressed = true
                         val buf = codec.getOutputBuffer(o)!!
@@ -119,6 +124,8 @@ class AssetClips(private val assets: AssetManager) : ClipLibrary {
 
     private companion object {
         const val KEEP = 4
+        const val MAX_DURATION_US = 120_000_000L
+        const val MAX_SAMPLES = 120 * 48_000 * 2
         const val TIMEOUT_US = 10_000L
     }
 }

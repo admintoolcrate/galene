@@ -1,0 +1,37 @@
+name: Actual playback QA
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "app/src/main/java/cc/toolcrate/galene/sound/**"
+      - "app/src/main/assets/sounds/**"
+      - "app/src/test/java/cc/toolcrate/galene/sound/PlaybackRenderTest.kt"
+      - "tools/playback_qa.py"
+      - ".github/workflows/playback-qa.yml"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install audio tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - name: Decode bundled assets
+        run: python3 tools/playback_qa.py prepare
+      - name: Render actual Kotlin mixer
+        run: ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.sound.PlaybackRenderTest'
+      - name: Check actual rendered audio
+        run: python3 tools/playback_qa.py check
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: galene-playback-qa
+          path: app/build/audio-qa/report.json

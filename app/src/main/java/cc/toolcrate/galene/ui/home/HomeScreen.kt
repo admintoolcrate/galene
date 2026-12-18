@@ -596,13 +596,19 @@ private fun EditPresetDialog(
  * ones. A tap plays it straight away. Edit or hold a personal preset to manage it.
  */
 @Composable
-private fun QuickMixes(state: PlayerState, actions: HomeActions) {
+internal fun QuickMixes(state: PlayerState, actions: HomeActions) {
+    var managing by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Preset?>(null) }
     var deleting by remember { mutableStateOf<Preset?>(null) }
     val cs = MaterialTheme.colorScheme
     val play = stringResource(R.string.play)
     val delete = stringResource(R.string.delete)
     val edit = stringResource(R.string.edit_preset)
+    if (state.presets.isNotEmpty()) {
+        TextButton(onClick = { managing = true }, modifier = Modifier.padding(horizontal = 20.dp).heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.manage_presets))
+        }
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -623,21 +629,16 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
                     .clip(MaterialTheme.shapes.large)
                     .background(cs.surface)
                     .border(if (on) 1.5.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = play,
+                        onClick = { actions.loadPreset(preset) },
+                        onLongClickLabel = if (preset.readyMade) null else edit,
+                        onLongClick = if (preset.readyMade) null else ({ editing = preset }),
+                    )
+                    .semantics { selected = on }
+                    .padding(14.dp),
             ) {
-                // Keep Play and Edit as sibling actions: a merged clickable parent
-                // otherwise exposes Edit's label but dispatches the Play action.
-                Column(
-                    Modifier.fillMaxWidth()
-                        .combinedClickable(
-                            role = Role.Button,
-                            onClickLabel = play,
-                            onClick = { actions.loadPreset(preset) },
-                            onLongClickLabel = if (preset.readyMade) null else edit,
-                            onLongClick = if (preset.readyMade) null else ({ editing = preset }),
-                        )
-                        .semantics { selected = on }
-                        .padding(14.dp),
-                ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     preset.mix.sounds.forEach { SoundIcon(it, cs.onSurface, Modifier.size(20.dp)) }
                 }
@@ -651,17 +652,29 @@ private fun QuickMixes(state: PlayerState, actions: HomeActions) {
                     minLines = 2,
                     maxLines = 3,
                 )
-                }
-                if (!preset.readyMade) {
-                    val editLabel = stringResource(R.string.edit_named_preset, preset.name)
-                    TextButton(
-                        onClick = { editing = preset },
-                        modifier = Modifier.padding(horizontal = 14.dp).heightIn(min = 48.dp).semantics { contentDescription = editLabel },
-                        contentPadding = PaddingValues(horizontal = 0.dp),
-                    ) { Text(stringResource(R.string.edit)) }
-                }
             }
         }
+    }
+    if (managing) {
+        AlertDialog(
+            onDismissRequest = { managing = false },
+            title = { Text(stringResource(R.string.manage_presets)) },
+            text = {
+                Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    state.presets.forEach { preset ->
+                        val label = stringResource(R.string.edit_named_preset, preset.name)
+                        TextButton(
+                            onClick = { managing = false; editing = preset },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label },
+                        ) {
+                            Text(preset.name, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.edit))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { managing = false }) { Text(stringResource(R.string.manage_done)) } },
+        )
     }
     editing?.let { preset ->
         EditPresetDialog(preset, state.presets, state.mix,

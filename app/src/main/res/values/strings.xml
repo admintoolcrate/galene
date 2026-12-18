@@ -26,6 +26,8 @@
     <string name="edit">Edit</string>
     <string name="edit_preset">Edit preset</string>
     <string name="edit_named_preset">Edit %1$s</string>
+    <string name="manage_presets">Manage presets</string>
+    <string name="manage_done">Done</string>
     <string name="mute">Mute</string>
     <string name="unmute">Unmute</string>
     <string name="muted">Muted</string>
@@ -85,12 +87,12 @@
     <string name="about_colours_title">The colours</string>
     <string name="about_colours">White noise has the same energy at every pitch: a steady hiss, like static. Pink noise is softer at the top, falling 3 dB with each octave, and sounds like steady rain or wind. Brown noise falls faster, 6 dB an octave, into a deep rumble like a far-off waterfall. Blue noise is pink turned over, rising 3 dB an octave into an airy hiss, and violet rises fastest of all. Drag the line on the first page up for a brighter colour, down for a deeper one.</string>
     <string name="about_nature_title">Nature</string>
-    <string name="about_nature">The sea, rain, wind, bubbles, waterfall, thunder, wind chimes, leaves, night train and fan are made in the same way, from random numbers shaped into waves, drops, gusts, rolls and ringing tubes, so they never loop either. Thunder is a storm far off: its rolls swell in slowly and never crack. The brook, birds, crickets and fire are recordings, carried inside the app. They do loop, but each is joined end to start, so you can\'t hear the turn. Sounds fade into one another when you switch.</string>
+    <string name="about_nature">Synthesized nature sounds use random numbers shaped into waves, drops, gusts, rolls and ringing tubes, so they never loop. Thunder is a storm far off: its rolls swell in slowly and never crack. Recorded sounds are carried inside the app and loop with their ends joined to their starts. The credits below identify every bundled recording. Sounds fade into one another when you switch.</string>
     <string name="about_recordings_title">Recordings</string>
     <string name="about_recordings">The recordings were given to the public domain (CC0) by their makers on Freesound. Thank you to them.</string>
     <string name="about_recording_credit">%1$s: “%2$s” by %3$s, %4$s</string>
     <string name="about_playing_title">How it plays</string>
-    <string name="about_playing">All but the four recordings are made on your phone, live, from random numbers. They never loop, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next go through your presets (or the sounds, if you have none). You can play up to four sounds at once, each at its own level. It pauses by itself when headphones come out or a call comes in.</string>
+    <string name="about_playing">The synthesized sounds are made on your phone, live, from random numbers. They never loop, so there is no seam to listen for. It keeps going with the screen locked or another app open, and you can pause it from the notification or the lock screen, where previous and next go through your presets (or the sounds, if you have none). You can play up to four sounds at once, each at its own level. It pauses by itself when headphones come out or a call comes in.</string>
     <string name="about_timer">Choose how long it should play. The timer counts only while the noise is playing and holds while it is paused. The noise fades away at the end, for the duration chosen in Settings. You can change the timer at any point.</string>
     <string name="about_private_title">Private</string>
     <string name="about_private">No ads, no accounts. Everything stays on your phone. Galene has no internet access at all. It remembers only your last mix, volume, tone, timer and sleep fade, the presets you save, and how you like it to look.</string>

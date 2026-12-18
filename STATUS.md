@@ -47,6 +47,13 @@ cd docs && jekyll build                            # preview the website
 
 ## Recent work (newest first)
 
+### 18 Dec — Playback acceptance and release readiness
+
+- #44's isolated five-recording APK and loudness audit succeeded. Independently checked the exact APK: all five mastered asset hashes match its report. Ordinary build failed on two preset UI interaction tests; move preset management outside the nested horizontal scroller, preserve long press, and test the visible shelf separately. Do not claim ordinary build green until verified.
+- New offline acceptance workflow renders actual Kotlin Mixer output (19 solos, eight presets, three tones, mute, left/right balance, half volume) from decoded bundled PCM using the same seam repair. Verify clipping, true peak, loudness span and controls, also in isolated preview; verify packaged masters by SHA-256. Not a substitute for Android codec/device listening.
+- Handle short AudioTrack writes without dropping their tail; stop route recovery promptly when a pause/stop is pending. Limit decoded recordings to 120 seconds, validate sample rate/channels and close extractor on setup failure. Added writer regression tests. Physical route-change, memory and accessibility tests remain outstanding.
+- Normal production sound assets remain unchanged; 24-second rain, wind and train loops are experimental excerpts, not final lossless sources.
+
 ### 18 Dec — Audio verification fixes
 
 - Independently remastered the actual preview files and comparison excerpts: sea balance +2.75 to +0.09 dB (left minus right), loudness range 11.8 to 8.6 LU; waterfall -4.45 to -0.01 dB. Rain, wind and train now have 24-second audition-only loops from previously retrieved excerpts, not lossless originals. All five decoded masters passed local loudness, peak, size and balance gates. Reproducible isolated preview workflow reuses prior artifacts, avoiding timed-out downloads. No lossy candidate is promoted to production.
