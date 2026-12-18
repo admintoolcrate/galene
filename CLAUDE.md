@@ -99,7 +99,7 @@ Palette in `ui/theme/Color.kt` (`Mono`, the neutral greys, and `accentOf` for th
 themes), type in `Type.kt` (Geist and Geist Mono, `res/font/geist.ttf` and `geist_mono.ttf`), shapes
 `Shapes(4, 8, 10, 14, 20)`, hairlines between rows. The first page starts with `AppHeader` (mark,
 name, a mono state, Settings); "Cover on opening" is true black with the mark and name in white.
-Mark: a low moon over a level sea line. Play icon and feature graphic:
+Home hierarchy: header and fixed bottom transport, horizon and tuning hint, volume and timer, active mix, compact presets, filtered library. Disclose advanced controls rather than filling the default view. Mark: a low moon over a level sea line. Play icon and feature graphic:
 `python3 tools/family_graphics.py Galene "the noise machine" "Steady noise for focus and sleep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
 
 ## Build, test, commit

@@ -16,14 +16,13 @@ Last updated: 18 December 2026. Version 0.4.0 (not yet on Google Play).
   Telos, Kairos, Galene) which shares one design language.
 - **Repo:** `admintoolcrate/galene` (public). There is no `main`: the default branch is
   `claude/exciting-euler-mjnfev`, and **every push to it publishes galene.toolcrate.cc** (GitHub
-  Pages from `docs/`). Work on your own branch and open a PR; merge only with the owner's say-so.
+  Pages from `docs/`). Work on a feature branch and open a PR; the owner authorized Galene merges after relevant checks pass on 18 Dec 2026.
 - **Last verified** on 17 December 2026. The default branch included #29, #31 and the
   reconciled handover in #30 (`addfe20`). Check `git ls-remote --symref origin HEAD` and
   review open PRs before starting work.
 - **Before release**, check playback on a real phone, refresh the Settings slide and follow
   the owner-only Play Console steps in `docs/play-store/RELEASE.md`.
-- **The owner** is the only one who releases, merges to the default branch, deletes branches or
-  touches Play Console. Ask; don't assume.
+- **The owner** is the only one who releases, deletes branches or touches Play Console. Galene PR merges are authorized after relevant checks pass; do not bypass CI.
 
 ## Build, run, test
 
@@ -46,6 +45,11 @@ cd docs && jekyll build                            # preview the website
 - Never commit `local.properties`, `keystore.properties` or `*.jks`.
 
 ## Recent work (newest first)
+
+### 18 Dec — Interaction and visual hierarchy
+
+- Reorganised home around a single fixed transport, immediate volume and timer, active mix, compact presets and filterable sound library. Advanced layer controls disclose on demand; visible state and sea line reflect solo/mute. Kept family palette, Geist, horizon and reduced-motion behavior. Added navigation/filter tests and compact/large-font screenshots; new visual CI runs actual screens. Updated guide and website walkthrough. No audio asset or DSP changes. First build and visual rendering passed; 2x-font inspection exposed a split app name. Responsive header now measures text and moves timer status to a second line when required. Disclosure values stack at large text. Revised Build, visual review and screenshot refresh all passed. Independently inspected the 320 dp / 200% render: the app name and timer are now on separate readable lines. Reframed and regenerated all seven 1080 × 1920 store/website screenshots; checked the actual images against their captions. Physical TalkBack and device checks remain outstanding.
+- #49 merged after Build and full-length field preview QA passed (40 cases, 4.6 dB solo spread, all five APK hashes verified).
 
 ### 18 Dec — Full-length public recording masters
 

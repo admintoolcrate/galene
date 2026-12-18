@@ -20,6 +20,14 @@
     </plurals>
 
     <string name="in_the_mix">In the mix</string>
+    <string name="sound_library">Sound library</string>
+    <string name="all_sounds">All</string>
+    <string name="horizon_hint">Drag up for brighter noise, down for deeper.</string>
+    <string name="disclosure_expanded">Expanded</string>
+    <string name="disclosure_collapsed">Collapsed</string>
+    <string name="layer_details_of">%1$s controls</string>
+    <string name="layer_details_default">Centre</string>
+    <string name="layer_isolated_out">Isolated out</string>
     <string name="mixes">Mixes</string>
     <string name="delete">Delete</string>
     <string name="delete_preset_title">Delete %1$s?</string>

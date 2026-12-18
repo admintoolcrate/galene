@@ -20,38 +20,15 @@ the widget.
 
 ## The home page
 
-Everything you need to play is on the first page, from the top:
+Everything you need to play is on the first page. **Play / Pause and Stop stay at the bottom** as you browse; the header shows the current state or timer countdown.
 
-- **The header**: Galene's name; what it's doing (ready, playing, paused, fading out), or with
-  the sleep timer on, the time left ("28:14 left"); and the gear for Settings.
-- **What's playing**, large: a sound's name (Brown, Sea), the sounds of a mix (Brown + Rain), or
-  the name of a preset.
-- **The sea line.** A line across the page, drawn from what's playing: brown rolls slowly, white
-  shivers, the sea swells, rain is pocked with drops, a fire flickers, and a mix draws a bit of
-  each. It moves only while something plays, and stays still if your phone's animations are
-  off. With the sleep timer on, it sinks slowly as the time runs out, and the sound fades with
-  it.
-- **Tune with the line.** Hold the line and drag up for a brighter colour of noise, down for a
-  deeper one: violet, blue, white, pink, brown. It changes the colour in your mix and leaves the
-  other sounds as they are; with no colour in the mix, it adds one. With TalkBack, the line has
-  two actions, Brighter and Deeper.
-- **Play** or **Pause**, and beside it a small square, **Stop**, while there's a sound.
-- **Mixes**: a row of cards to play with one tap, your own first, then the ready-made ones. Swipe
-  the row for more. A tap plays the mix straight away; the one playing has a dark outline. Touch
-  and hold one of your own to delete it (the ready-made ones stay).
-- **In the mix**: each sound playing, with its icon, its name and a slider for its level. The
-  cross takes a sound out (the last one stays: something always plays).
-- **Save as preset** keeps the mix under a name you choose; it joins the Mixes row. If you enter an existing personal preset's name, choose Replace explicitly. You can keep up to 12 personal presets.
-- **Layer controls**: Mute retains a sound's level; Solo temporarily isolates it without modifying the saved mix. Restore mix ends solo. Balance moves a layer towards the left or right speaker without boosting it. Centre restores its original stereo image. Mute and balance are saved in presets; solo is not.
-- **Edit a preset** using Manage presets above the cards, or by holding the card. Rename it, optionally replace its sounds and levels with the current mix, or delete it after confirmation. Editing does not start playback; the eight ready-made presets stay unchanged.
-- **The sounds**, in five groups (Noise, Water, Weather, Outdoors, Indoors), each with its icon.
-  **Tap** a sound to add it to the mix, tap again to take it out. **Touch and hold** a sound to
-  play it alone. Up to four play at once. If something is playing, a new sound fades in and an
-  old one fades out. Galene adjusts the combined level as you add sounds.
-- **Volume**, a slider from 0 to 100 %. It changes only Galene, not your phone's media volume, so
-  if it's still too loud at the bottom, turn the phone's volume down as well. With Galene open,
-  the phone's volume buttons set the media volume, even before you press Play.
-- **Sleep timer**: Off, 15, 30, 45, 60 or 90 minutes, or Custom (1 to 480 minutes).
+- **What's playing:** the sound or preset name and the sea line. The line moves only while playing and stays still with system animations off. Drag up for brighter noise, down for deeper; TalkBack offers Brighter and Deeper. It reflects the audible mix, including temporary solo.
+- **Volume:** immediately below the line. It changes Galene's level, not the phone's media volume.
+- **Sleep timer:** tap its row to reveal Off, 15, 30, 45, 60 or 90 minutes, or Custom (1 to 480 minutes). The row shows the selected duration when closed.
+- **In the mix:** adjust the level of each sound or take it out (the last stays). Tap a sound's controls row for Mute, Solo and stereo Balance. Mute retains its level, Solo temporarily isolates it, and Restore mix ends solo. Reset to centre restores the original stereo balance. Mute and balance are saved; solo is not.
+- **Save as preset:** name a mix or explicitly replace an existing personal preset; up to 12.
+- **Mixes:** swipe the compact cards and tap to play, your own first. Use Manage presets or hold a personal card to rename, replace its mix or delete it after confirmation.
+- **Sound library:** choose All or filter by Noise, Water, Weather, Outdoors or Indoors. Tap to add or remove a sound. Hold to select it alone, including when the mix is full. Up to four sounds play at once.
 
 ## The sounds
 
@@ -153,7 +130,7 @@ Settings are in the same order in every ToolCrate app. Galene has only these:
 - **Accent: Mono · Slate · Sage · Dusk · Tide.** A quiet colour for the buttons and for what
   you've chosen, each shown with a small swatch. Mono, plain black and white, to begin with. The widget
   follows it.
-- **Cover on opening.** On or off; on to begin with.
+- **Cover on opening.** Off to begin with; turn it on if you prefer the cover.
 - **Widget transparency**, from 0 % (the widget's own background) to 100 % (only its words and
   button, straight on your wallpaper), in steps of 10 %. The small picture above the slider
   shows how it will look.
