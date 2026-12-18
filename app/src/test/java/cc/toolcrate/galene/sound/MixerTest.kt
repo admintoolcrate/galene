@@ -46,7 +46,7 @@ class MixerTest {
     @Test fun loudnessTrimNeverBoostsAnySource() {
         Sound.entries.forEach { assertTrue(Loudness.gain(it) in 0.45f..1f) }
         assertEquals(1f, Loudness.gain(Sound.Fan), 0f)
-        assertEquals(1f, Loudness.gain(Sound.Wind), 0f)
+        assertEquals(if (Sound.Wind.recording == null) -4.5f else 0f, Loudness.trimDb(Sound.Wind), 0f)
     }
 
     @Test fun mutedLayersAreSilentAndRestoreTheirLevel() {

@@ -30,8 +30,16 @@ jobs:
         run: ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.sound.PlaybackRenderTest'
       - name: Check actual rendered audio
         run: python3 tools/playback_qa.py check
+      - name: Export listening pack from actual playback
+        if: success() || failure()
+        run: python3 tools/playback_qa.py listening-pack
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: galene-playback-qa
           path: app/build/audio-qa/report.json
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: galene-playback-listening
+          path: app/build/audio-qa/listening/

@@ -41,11 +41,11 @@ def loop_length(src, start, preferred, minimum=30):
         raise ValueError(f"source only permits a {length}s loop; need {minimum}s")
     return length
 
-def playback_target(baseline, trim):
-    """Match the current calibrated sound, with a ceiling of -17.5 LUFS.
-    Return the raw master target because the mixer still applies its existing trim.
-    """
-    return min(baseline + trim, -17.5) - trim
+def playback_target(baseline, trim, recorded_trim=None):
+    """Match the calibrated baseline, accounting for the new recording's own trim."""
+    if recorded_trim is None:
+        recorded_trim = trim
+    return min(baseline + trim, -17.5) - recorded_trim
 
 
 def run(*args):
@@ -183,8 +183,9 @@ def main():
                 else:
                     raise ValueError("original missing")
                 baseline = levels[sound]["lufs"]
-                trim = table[sound]
-                target = playback_target(baseline, trim)
+                baseline_trim = table[sound]
+                trim = 0.0 if sound == "wind" else baseline_trim
+                target = playback_target(baseline, baseline_trim, trim)
                 length = loop_length(src, start, length)
                 data = master(src, start, length, hp, lp, target, dest)
                 entries.append({"sound": sound, "id": sid, "author": author, "title": title,

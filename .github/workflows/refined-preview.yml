@@ -63,6 +63,14 @@ jobs:
         run: |
           ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.sound.PlaybackRenderTest' --tests 'cc.toolcrate.galene.sound.RecordingsTest'
           python3 tools/playback_qa.py check
+      - name: Export calibrated listening pack
+        if: success() || failure()
+        run: python3 tools/playback_qa.py listening-pack
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: galene-preview-listening
+          path: app/build/audio-qa/listening/
       - uses: actions/upload-artifact@v5
         if: always()
         with:

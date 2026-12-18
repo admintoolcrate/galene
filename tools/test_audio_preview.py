@@ -43,6 +43,7 @@ class PreviewTest(unittest.TestCase):
         self.assertAlmostEqual(playback_target(-16.4, -1.1), -16.4)
         self.assertAlmostEqual(playback_target(-16.1, -1.4) - 1.4, -17.5)
         self.assertAlmostEqual(playback_target(-19.9, 0), -19.9)
+        self.assertAlmostEqual(playback_target(-15.7, -4.5, 0), -20.2)
 
 if __name__ == "__main__":
     unittest.main()
