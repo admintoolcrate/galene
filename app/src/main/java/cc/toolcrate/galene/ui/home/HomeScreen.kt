@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -58,6 +59,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -166,86 +168,122 @@ class HomeActions(
  */
 @Composable
 fun HomeScreen(state: PlayerState, actions: HomeActions) {
+    var timerExpanded by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-      Column(Modifier.fillMaxSize()) {
-        AppHeader(
-            GaleneIdentity,
-            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
-            // The state, or with the sleep timer on, the time left ("28:14 left"): a figure in mono,
-            // not a bar (a bar read as loading; the line sinking shows the same).
-            meta = (timerLine(state) ?: statusLabel(state)).lowercase(),
-        ) {
-            IconButton(onClick = actions.openSettings) {
-                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
-            }
-        }
-        // The line is a horizon: the page above it, and everything under it on the sea (card colour)
-        // down to the bottom of the page, so the sea has no edge of its own.
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Column(
-                Modifier
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(horizontal = 20.dp),
+        Column(Modifier.fillMaxSize()) {
+            AppHeader(
+                GaleneIdentity,
+                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
+                meta = (timerLine(state) ?: statusLabel(state)).lowercase(),
             ) {
-                SoundName(state.shortTitle)
+                IconButton(onClick = actions.openSettings) {
+                    Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
+                }
             }
-            SeaLine(state, actions.tuneColour)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
-            ) {
-                Gap(16.dp)
-                Controls(state, actions)
-            }
-            // Mixes run edge to edge, so the row scrolls under the page's margins.
-            SectionHeading(
-                stringResource(R.string.mixes),
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(horizontal = 20.dp),
-            )
-            QuickMixes(state, actions)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
-            ) {
-
-                SectionHeading(stringResource(R.string.in_the_mix))
-                MixList(state, actions)
-                SoundList(state.mix, actions)
-                SectionHeading(stringResource(R.string.volume))
-                VolumeRow(state.volume, actions)
-                SectionHeading(stringResource(R.string.sleep_timer))
-                TimerChoices(state.timerMinutes, actions.setTimer)
-                Gap(8.dp)
-                Text(
-                    stringResource(R.string.timer_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Only the content scrolls. A single transport remains reachable at every scroll position.
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                Column(
+                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(horizontal = 20.dp),
+                ) {
+                    SoundName(state.shortTitle)
+                    Text(
+                        stringResource(R.string.horizon_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                SeaLine(state, actions.tuneColour)
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(horizontal = 20.dp),
+                ) {
+                    Gap(8.dp)
+                    Text(stringResource(R.string.volume), style = MaterialTheme.typography.titleMedium)
+                    VolumeRow(state.volume, actions)
+                    Hairline()
+                    val timerValue = if (state.timerMinutes == 0) stringResource(R.string.timer_off)
+                        else stringResource(R.string.timer_minutes, state.timerMinutes)
+                    DisclosureRow(
+                        title = stringResource(R.string.sleep_timer),
+                        summary = timerValue,
+                        expanded = timerExpanded,
+                        onToggle = { timerExpanded = !timerExpanded },
+                    )
+                    if (timerExpanded) {
+                        TimerChoices(state.timerMinutes) { minutes ->
+                            actions.setTimer(minutes)
+                            timerExpanded = false
+                        }
+                        Gap(8.dp)
+                        Text(
+                            stringResource(R.string.timer_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Gap(12.dp)
+                    }
+                    Hairline()
+                    SectionHeading(stringResource(R.string.in_the_mix))
+                    MixList(state, actions)
+                }
+                SectionHeading(
+                    stringResource(R.string.mixes),
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(horizontal = 20.dp),
                 )
-                Gap(40.dp)
+                QuickMixes(state, actions)
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+                ) {
+                    SectionHeading(stringResource(R.string.sound_library))
+                    SoundList(state.mix, actions)
+                    Gap(24.dp)
+                    Hairline()
+                    Gap(16.dp)
+                    Text(
+                        stringResource(R.string.privacy_line),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+            ) {
                 Hairline()
-                Gap(16.dp)
-                Text(
-                    stringResource(R.string.privacy_line),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                    Controls(state, actions)
+                }
             }
         }
-      }
+    }
+}
+
+/** Text-labelled disclosure, with the current value and an accessible expanded state. */
+@Composable
+private fun DisclosureRow(title: String, summary: String, expanded: Boolean, onToggle: () -> Unit) {
+    val state = stringResource(if (expanded) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = state }
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(summary, style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(if (expanded) "−" else "+", style = MaterialTheme.typography.titleLarge)
     }
 }
 
@@ -283,7 +321,7 @@ private const val MIN_NAME = 44f
  * phone's animations are off. With the sleep timer running it sinks as the time runs out.
  */
 @Composable
-private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 72.dp) {
+private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 64.dp) {
     val reduced = LocalReducedMotion.current
     val playing = state.status == Status.Playing && !state.fadingOut
     var time by remember { mutableFloatStateOf(0f) }
@@ -310,7 +348,7 @@ private fun SeaLine(state: PlayerState, onTune: (Sound) -> Unit, height: Dp = 72
     val described = stringResource(R.string.sea_line, state.title)
     val ink = MaterialTheme.colorScheme.onSurface
     val below = MaterialTheme.colorScheme.surfaceContainerLow
-    val points = horizon(state.mix, time)
+    val points = horizon(state.audibleMix, time)
 
     Canvas(
         Modifier
@@ -413,7 +451,7 @@ private fun Controls(state: PlayerState, actions: HomeActions) {
 @Composable
 private fun MixList(state: PlayerState, actions: HomeActions) {
     val mix = state.mix
-    var expanded by remember { mutableStateOf<Sound?>(null) }
+    var expanded by rememberSaveable { mutableStateOf<Sound?>(null) }
     Column {
         state.soloLayer?.let { solo ->
             TextButton(onClick = actions.clearSolo, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -427,14 +465,23 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(layer.sound.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Text(if (layer.muted && state.soloLayer != layer.sound) stringResource(R.string.muted) else "${layer.level} %", style = GaleneType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            when {
+                                state.soloLayer == layer.sound -> stringResource(R.string.solo)
+                                state.soloLayer != null -> stringResource(R.string.layer_isolated_out)
+                                layer.muted -> stringResource(R.string.muted)
+                                else -> "${layer.level} %"
+                            },
+                            style = GaleneType.meta,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     val levelLabel = stringResource(R.string.level_of, name)
                     QuietSlider(
                         value = layer.level,
                         onValueChange = { actions.setLevel(layer.sound, it) },
                         onValueChangeFinished = actions.levelSettled,
-                        modifier = Modifier.height(32.dp).semantics { contentDescription = levelLabel },
+                        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = levelLabel },
                     )
                 }
                 if (!mix.isSolo) {
@@ -443,7 +490,18 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                     }
                 }
             }
-            FlowRow(Modifier.fillMaxWidth()) {
+            val layerDetails = stringResource(R.string.layer_details_of, name)
+            val summary = when {
+                layer.muted -> stringResource(R.string.muted)
+                layer.balance < 0 -> stringResource(R.string.balance_left, -layer.balance)
+                layer.balance > 0 -> stringResource(R.string.balance_right, layer.balance)
+                else -> stringResource(R.string.layer_details_default)
+            }
+            DisclosureRow(layerDetails, summary, expanded == layer.sound) {
+                expanded = if (expanded == layer.sound) null else layer.sound
+            }
+            if (expanded == layer.sound) {
+              FlowRow(Modifier.fillMaxWidth()) {
                 val muteLabel = stringResource(if (layer.muted) R.string.unmute_sound else R.string.mute_sound, name)
                 TextButton(onClick = { actions.toggleMute(layer.sound) },
                     modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = muteLabel }) {
@@ -460,14 +518,9 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                         Text(stringResource(if (soloOn) R.string.unsolo else R.string.solo))
                     }
                 }
-                val balanceLabel = stringResource(R.string.balance_of, name)
-                TextButton(onClick = { expanded = if (expanded == layer.sound) null else layer.sound },
-                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = balanceLabel }) {
-                    Text(stringResource(R.string.balance))
-                }
-            }
-            if (expanded == layer.sound) {
+              }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+                    Text(stringResource(R.string.balance), style = MaterialTheme.typography.titleSmall)
                     val position = when {
                         layer.balance < 0 -> stringResource(R.string.balance_left, -layer.balance)
                         layer.balance > 0 -> stringResource(R.string.balance_right, layer.balance)
@@ -478,7 +531,7 @@ private fun MixList(state: PlayerState, actions: HomeActions) {
                     Slider(value = layer.balance.toFloat(), valueRange = -100f..100f,
                         onValueChange = { actions.setBalance(layer.sound, it.roundToInt()) },
                         onValueChangeFinished = actions.levelSettled,
-                        modifier = Modifier.semantics { contentDescription = balanceLabel })
+                        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = balanceLabel })
                     TextButton(onClick = { actions.setBalance(layer.sound, 0); actions.levelSettled() }) {
                         Text(stringResource(R.string.balance_reset))
                     }
@@ -619,16 +672,16 @@ internal fun QuickMixes(state: PlayerState, actions: HomeActions) {
             .height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Every card as tall as the tallest, so the row reads as one shelf.
+        // Compact shelf; labels may wrap at larger system font sizes.
         state.allPresets.forEach { preset ->
             val on = preset == state.preset
             Column(
                 Modifier
-                    .width(164.dp)
+                    .width(148.dp)
                     .fillMaxHeight()
                     .clip(MaterialTheme.shapes.large)
-                    .background(cs.surface)
-                    .border(if (on) 1.5.dp else 1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
+                    .background(if (on) cs.secondaryContainer else cs.surface)
+                    .border(1.dp, if (on) cs.primary else cs.outlineVariant, MaterialTheme.shapes.large)
                     .combinedClickable(
                         role = Role.Button,
                         onClickLabel = play,
@@ -637,20 +690,18 @@ internal fun QuickMixes(state: PlayerState, actions: HomeActions) {
                         onLongClick = if (preset.readyMade) null else ({ editing = preset }),
                     )
                     .semantics { selected = on }
-                    .padding(14.dp),
+                    .padding(12.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     preset.mix.sounds.forEach { SoundIcon(it, cs.onSurface, Modifier.size(20.dp)) }
                 }
-                Gap(12.dp)
+                Gap(8.dp)
                 Text(preset.name, style = MaterialTheme.typography.titleMedium)
-                Gap(2.dp)
+                Gap(4.dp)
                 Text(
-                    preset.line.ifEmpty { preset.mix.shortName },
+                    preset.mix.shortName,
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
-                    minLines = 2,
-                    maxLines = 3,
                 )
             }
         }
@@ -697,8 +748,30 @@ internal fun QuickMixes(state: PlayerState, actions: HomeActions) {
  * Every sound, with its icon: tap to add it to the mix or take it out; hold to play it alone.
  * The colours first, then nature, in one list: any of them goes with any other.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SoundList(mix: Mix, actions: HomeActions) {
+    var filter by rememberSaveable { mutableStateOf<Group?>(null) }
+    FlowRow(
+        Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        (listOf<Group?>(null) + Group.entries).forEach { group ->
+            val on = group == filter
+            FilterChip(
+                selected = on,
+                onClick = { filter = group },
+                label = { Text(group?.label ?: stringResource(R.string.all_sounds)) },
+                shape = MaterialTheme.shapes.extraSmall,
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
+                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = on,
+                    borderColor = MaterialTheme.colorScheme.outline, selectedBorderColor = MaterialTheme.colorScheme.outline),
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+        }
+    }
+    Gap(8.dp)
     if (mix.isFull) {
         Gap(16.dp)
         Text(
@@ -709,8 +782,8 @@ private fun SoundList(mix: Mix, actions: HomeActions) {
         )
     }
     val alone = stringResource(R.string.play_alone)
-    Group.entries.forEach { group ->
-      SectionHeading(group.label)
+    Group.entries.filter { filter == null || it == filter }.forEach { group ->
+      if (filter == null) SectionHeading(group.label)
       Column {
         Sound.entries.filter { it.group == group }
             .sortedBy { if (it.category == Category.Noise) Sound.Scale.indexOf(it) else it.ordinal }
@@ -722,14 +795,13 @@ private fun SoundList(mix: Mix, actions: HomeActions) {
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .combinedClickable(
-                        enabled = enabled,
                         role = Role.Checkbox,
                         onLongClickLabel = alone,
                         onLongClick = { actions.selectSound(c) },
-                        onClick = { actions.toggleSound(c) },
+                        onClick = { if (enabled) actions.toggleSound(c) },
                     )
                     .semantics { toggleableState = ToggleableState(on) }
-                    .alpha(if (enabled) 1f else 0.4f),
+                    .alpha(if (enabled) 1f else 0.65f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SoundTile(c, selected = on)
@@ -777,12 +849,13 @@ private fun timerLine(state: PlayerState): String? = when {
 @Composable
 private fun VolumeRow(volume: Int, actions: HomeActions) {
     val label = stringResource(R.string.volume_percent, volume)
+    val volumeName = stringResource(R.string.volume)
     Row(verticalAlignment = Alignment.CenterVertically) {
         QuietSlider(
             value = volume,
             onValueChange = actions.setVolume,
             onValueChangeFinished = actions.volumeSettled,
-            modifier = Modifier.weight(1f).semantics { stateDescription = label },
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = volumeName; stateDescription = label },
         )
         Spacer(Modifier.width(16.dp))
         Text(label, style = GaleneType.meta.copy(fontSize = 14.sp), maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 48.dp))

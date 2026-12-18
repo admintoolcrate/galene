@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -75,8 +77,27 @@ class HomeScreenTest {
         assertEquals(listOf("toggle Crickets", "alone Fire"), log)
     }
 
+    @Test fun transportRemainsVisibleWhileBrowsing() {
+        show(Sound.Brown)
+        rule.onNodeWithText("Crickets").performScrollTo()
+        rule.onNodeWithText("Play").assertExists()
+        rule.onNodeWithText("Play").performClick()
+    }
+
+    @Test fun soundLibraryCanBeFiltered() {
+        show(Sound.Brown)
+        rule.onNodeWithText("Sound library").performScrollTo()
+        // The group headings and chips share labels in the unfiltered list.
+        rule.onNodeWithText("All").performScrollTo().performClick()
+        rule.onNode(hasText("Outdoors") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+            .performScrollTo().performClick()
+        rule.onNodeWithText("Crickets").assertExists()
+        rule.onNodeWithText("Waterfall").assertDoesNotExist()
+    }
+
     @Test fun customTimerCanBeEntered() {
         val log = show(Sound.Brown)
+        rule.onNodeWithText("Sleep timer").performScrollTo().performClick()
         rule.onNodeWithText("Custom").performScrollTo().performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("127")
         rule.onNodeWithText("Set timer").performClick()
@@ -85,9 +106,11 @@ class HomeScreenTest {
 
     @Test fun layerControlsAreDiscoverableAndAccessible() {
         val log = show(Sound.Brown, PlayerState(layers = Mix.solo(Sound.Brown).with(Sound.Rain)))
+        rule.onNodeWithContentDescription("Mute Rain").assertDoesNotExist()
+        rule.onNodeWithText("Rain controls").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Mute Rain").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Solo Rain").performScrollTo().performClick()
-        rule.onNodeWithContentDescription("Stereo balance for Rain").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Stereo balance for Rain").performScrollTo().assertExists()
         rule.onNodeWithText("Reset to centre").performScrollTo().assertExists()
         assertEquals(listOf("mute Rain", "solo Rain"), log)
     }

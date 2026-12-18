@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
 import cc.toolcrate.galene.playback.PlayerState
 import cc.toolcrate.galene.playback.Status
 import cc.toolcrate.galene.sound.Mix
@@ -141,6 +142,9 @@ class Screenshots {
     @Test fun mixLight() = shoot(rule, dir, "light-home-mix", { HomeScreen(mixing, HomeActions()) })
     @Test fun mixDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-home-mix", { HomeScreen(mixing, HomeActions()) }) }
     @Test fun mixBig() { RuntimeEnvironment.setFontScale(2f); shoot(rule, dir, "big-home-mix", { HomeScreen(mixing, HomeActions()) }) }
+    @Test fun expandedMixer() = shoot(rule, dir, "light-mixer-details", { HomeScreen(mixing, HomeActions()) }, before = {
+        rule.onNodeWithText("Rain controls").performScrollTo().performClick()
+    })
     @Test fun cover() = shoot(rule, dir, "cover", { CoverPage(GaleneIdentity) })
     @Test fun aboutDark() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "dark-about", { AboutScreen {} }) }
 }
@@ -167,11 +171,25 @@ class StoreScreenshots {
         rule.onNodeWithText("Bubbles").performScrollTo()
     })
     @Test fun s4() = shoot(rule, dir, "4-timer", { HomeScreen(playing, HomeActions()) }, before = {
-        rule.onNodeWithText("No ads, no accounts. Everything stays on your phone.").performScrollTo()
+        rule.onNodeWithText("Sleep timer").performScrollTo().performClick()
+        rule.onNodeWithText("Custom").performScrollTo()
     })
     @Test fun s5() { RuntimeEnvironment.setQualifiers("+night"); shoot(rule, dir, "5-night", { HomeScreen(playing.copy(sound = Sound.Rain), HomeActions()) }) }
     @Test fun s6() = shoot(rule, dir, "6-about", { AboutScreen {} })
     @Test fun s7() = shoot(rule, dir, "7-settings", {
         SettingsScreen(Appearance(widgetTransparency = 30), playing.copy(sound = Sound.Sea), SettingsActions())
     })
+}
+
+// A compact phone and large font are explicit review targets, not just tall review canvases.
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w320dp-h568dp-xxhdpi")
+class CompactScreenshots {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @Test fun compactHome() = shoot(rule, "build/screenshots", "compact-home", { HomeScreen(mixing, HomeActions()) })
+    @Test fun compactLargeText() {
+        RuntimeEnvironment.setFontScale(2f)
+        shoot(rule, "build/screenshots", "compact-large-text", { HomeScreen(mixing, HomeActions()) })
+    }
 }
