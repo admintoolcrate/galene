@@ -50,6 +50,20 @@ jobs:
         with:
           name: galene-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Install release audio QA dependencies
+        if: env.RELEASE == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - name: Require actual audio playback QA before release
+        if: env.RELEASE == 'true'
+        run: |
+          python3 tools/playback_qa.py prepare
+          ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'cc.toolcrate.galene.sound.PlaybackRenderTest'
+          python3 tools/playback_qa.py check
+      - uses: actions/upload-artifact@v5
+        if: always() && env.RELEASE == 'true'
+        with:
+          name: release-audio-qa
+          path: app/build/audio-qa/report.json
       - name: Check release build
         if: env.RELEASE == 'true'
         run: ./gradlew assembleRelease

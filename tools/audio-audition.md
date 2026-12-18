@@ -165,3 +165,7 @@ wind sessions and an independent 4 dB session-spread gate. The 5 dB library gate
 variants. Preset voices use independent deterministic seeds. Both workflows export first 15 s
 of each non-silent actual mixer render as lossless FLAC (16-bit, no further normalization).
 New integrated measurements and physical listening remain necessary before release.
+
+## Follow-up results and originals
+
+The #46 ordinary and refined preview actual mixer audits both passed all 40 renders: 3.0 dB and 3.2 dB solo spread respectively. The original source intake is documented in `tools/original-recordings.md`; full originals require authenticated retrieval or explicitly confirmed local inputs. This is separate from preview processing and cannot change the app assets. Release builds now gate signing on the actual mixer QA.
